@@ -16,7 +16,7 @@ const Harness = ({
   showReview: boolean;
   onViewChange: (view: AppView) => void;
 }) => {
-  useViewShortcuts({ enabled, showReview, onViewChange });
+  useViewShortcuts({ enabled, hiddenViews: new Set<AppView>(showReview ? [] : ["review"]), onViewChange });
   return null;
 };
 

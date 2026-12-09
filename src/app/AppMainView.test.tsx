@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppMainView, type AppMainViewProps } from "./AppMainView";
+import { ALL_LABS_ON } from "../domain/labs";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -221,7 +222,9 @@ const baseProps = (): AppMainViewProps => ({
   onOpenMonthRecap: noop,
   onOpenReportsRecap: noop,
   onOpenSavedRecap: noop,
-  onRecapSaved: noop
+  onRecapSaved: noop,
+  labs: ALL_LABS_ON,
+  handleLabsChange: noop
 });
 
 let container: HTMLDivElement;

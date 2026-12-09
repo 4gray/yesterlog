@@ -405,10 +405,6 @@
     width: auto;
   }
 
-  .settings-rail-text small {
-    display: none;
-  }
-
   .settings-content {
     padding: 20px 18px 36px;
   }
@@ -536,10 +532,6 @@
 
   .review-dialog-schedule-end-group {
     flex: 1 1 82px;
-  }
-
-  .settings-panel {
-    padding: 18px;
   }
 
   .release-notes-body {

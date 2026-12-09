@@ -1,38 +1,35 @@
 import {
-  Bell,
-  BadgeInfo,
-  Bot,
-  CalendarDays,
   Check,
-  Clock3,
   Cloud,
-  Database,
   Download,
   ExternalLink,
   Eye,
   EyeOff,
   FileText,
-  GitPullRequest,
-  KeyRound,
-  LockKeyhole,
   Loader2,
   Minus,
   Moon,
   Pencil,
   Plus,
   RefreshCw,
-  Repeat2,
   Save,
   ShieldCheck,
-  Sparkles,
   SunMedium,
   TestTube2,
   Trash2,
-  Upload,
-  type LucideIcon
+  Upload
 } from "lucide-react";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
-import type { AiProvider, AppSettings, AppUpdateInfo, RecurringEvent, WeekdayNumber } from "../../shared/types";
+import type {
+  AiProvider,
+  AppSettings,
+  AppUpdateInfo,
+  LabsFeature,
+  LabsSettings,
+  RecurringEvent,
+  WeekdayNumber
+} from "../../shared/types";
+import { ALL_LABS_ON, LABS_FEATURES } from "../domain/labs";
 import { DEFAULT_WORKING_DAYS, WEEKDAY_OPTIONS, normalizeWorkingDays } from "../../shared/weekdays";
 import { aiConnectionFromSettings, probeOllama, type OllamaStatus } from "../api/ollama";
 import { Button } from "./Button";
@@ -76,6 +73,10 @@ interface SettingsViewProps {
   onSaveRecurringEvent: (draft: RecurringEventDraft) => void | Promise<void>;
   onDeleteRecurringEvent: (id: string) => void | Promise<void>;
   onToggleRecurringEvent: (id: string) => void | Promise<void>;
+  /** Resolved Labs flags; toggles apply and save immediately (not via Save settings). */
+  labs?: LabsSettings;
+  isBitbucketReady?: boolean;
+  onLabsChange?: (feature: LabsFeature, enabled: boolean) => void;
   /** Section shown first; defaults to "jira". Primarily a test/deep-link seam. */
   initialSection?: SettingsSection;
 }
@@ -87,6 +88,7 @@ export type SettingsSection =
   | "tracking"
   | "recurring"
   | "appearance"
+  | "labs"
   | "data"
   | "about";
 
@@ -136,76 +138,64 @@ const EMPTY_RECURRING_FORM: RecurringEventDraft = {
 interface SectionMeta {
   id: SettingsSection;
   label: string;
-  hint: string;
   title: string;
   subtitle: string;
-  icon: LucideIcon;
 }
 
 const SECTIONS: SectionMeta[] = [
   {
     id: "jira",
     label: "Jira",
-    hint: "Cloud sign-in",
     title: "Jira connection",
-    subtitle: "Connect your Atlassian account to sync worklogs.",
-    icon: ShieldCheck
+    subtitle: "Connect your Atlassian account to sync worklogs."
   },
   {
     id: "bitbucket",
     label: "Bitbucket",
-    hint: "Review ledger",
     title: "Bitbucket connection",
-    subtitle: "Surface pull request review sessions from Bitbucket Cloud.",
-    icon: GitPullRequest
+    subtitle: "Surface pull request review sessions from Bitbucket Cloud."
   },
   {
     id: "reconstruct",
     label: "AI",
-    hint: "Optional provider",
     title: "Day Reconstruction · AI",
-    subtitle: "Reconstruction works without AI. Optionally connect a provider — on-device Ollama or the Claude / Codex CLI — to polish the drafts.",
-    icon: Bot
+    subtitle: "Reconstruction works without AI. Optionally connect a provider — on-device Ollama or the Claude / Codex CLI — to polish the drafts."
   },
   {
     id: "tracking",
     label: "Tracking",
-    hint: "Targets & reminders",
     title: "Tracking",
-    subtitle: "Set weekly expectations and schedule local reminders.",
-    icon: CalendarDays
+    subtitle: "Set weekly expectations and schedule local reminders."
   },
   {
     id: "recurring",
     label: "Recurring",
-    hint: "Local rituals",
     title: "Recurring local time",
-    subtitle: "Regular rituals that never get a Jira ticket — offered each day as a soft local suggestion.",
-    icon: Repeat2
+    subtitle: "Regular rituals that never get a Jira ticket — offered each day as a soft local suggestion."
   },
   {
     id: "appearance",
     label: "Appearance",
-    hint: "Theme",
     title: "Appearance",
-    subtitle: "Choose how Yesterlog looks.",
-    icon: SunMedium
+    subtitle: "Choose how Yesterlog looks."
+  },
+  {
+    id: "labs",
+    label: "Labs",
+    title: "Labs",
+    subtitle: "Optional features beyond logging time. Turning one off hides it everywhere; its local data stays."
   },
   {
     id: "data",
     label: "Data",
-    hint: "Import & export",
     title: "Data",
-    subtitle: "Back up all saved data and restore it on another computer.",
-    icon: Database
+    subtitle: "Back up all saved data and restore it on another computer."
   },
   {
     id: "about",
     label: "About",
-    hint: "Version & updates",
     title: "About",
-    subtitle: "Check your version and look for updates.",
-    icon: BadgeInfo
+    subtitle: "Check your version and look for updates."
   }
 ];
 
@@ -341,6 +331,9 @@ export const SettingsView = ({
   onSaveRecurringEvent,
   onDeleteRecurringEvent,
   onToggleRecurringEvent,
+  labs = ALL_LABS_ON,
+  isBitbucketReady = false,
+  onLabsChange = () => undefined,
   initialSection = "jira"
 }: SettingsViewProps) => {
   const [activeSection, setActiveSection] = useState<SettingsSection>(initialSection);
@@ -475,23 +468,10 @@ export const SettingsView = ({
 
   const renderJira = () => (
     <form className="settings-panel" onSubmit={(event) => event.preventDefault()}>
-      <div className="section-title">
-        <ShieldCheck size={16} />
-        <span>Jira Cloud sign-in</span>
-      </div>
-
-      <div className="auth-primer">
-        <div className="auth-primer-icon">
-          <KeyRound size={18} />
-        </div>
-        <div>
-          <strong>No Jira admin needed</strong>
-          <p>
-            Use your normal developer account plus a regular Atlassian API token. The app can only read worklogs
-            your user is already allowed to see.
-          </p>
-        </div>
-      </div>
+      <p className="settings-note">
+        <strong>No Jira admin needed.</strong> Use your normal developer account plus a regular Atlassian API token. The app can only read worklogs
+        your user is already allowed to see.
+      </p>
 
       <label>
         <span>Jira site</span>
@@ -540,10 +520,7 @@ export const SettingsView = ({
         </small>
       </label>
 
-      <div className="privacy-promise">
-        <LockKeyhole size={17} />
-        <p>Credentials stay in IndexedDB and are sent only to your Jira Cloud site during test or sync.</p>
-      </div>
+      <p className="settings-note">Credentials stay in IndexedDB and are sent only to your Jira Cloud site during test or sync.</p>
 
       <div className="inline-actions">
         <a className="secondary-button" href={API_TOKEN_URL} target="_blank" rel="noreferrer">
@@ -560,23 +537,10 @@ export const SettingsView = ({
 
   const renderBitbucket = () => (
     <form className="settings-panel" onSubmit={(event) => event.preventDefault()}>
-      <div className="section-title">
-        <GitPullRequest size={16} />
-        <span>Bitbucket Cloud review</span>
-      </div>
-
-      <div className="auth-primer">
-        <div className="auth-primer-icon">
-          <GitPullRequest size={18} />
-        </div>
-        <div>
-          <strong>Optional review ledger</strong>
-          <p>
-            Add a scoped Bitbucket token to surface PR review sessions. Yesterlog only reads Bitbucket activity and
-            never writes back to Bitbucket.
-          </p>
-        </div>
-      </div>
+      <p className="settings-note">
+        <strong>Optional review ledger.</strong> Add a scoped Bitbucket token to surface PR review sessions. Yesterlog only reads Bitbucket activity and
+        never writes back to Bitbucket.
+      </p>
 
       <label>
         <span>Bitbucket email</span>
@@ -670,10 +634,7 @@ export const SettingsView = ({
         <small className="field-hint-text">Used only when Review logs to a shared code-review Jira ticket.</small>
       </label>
 
-      <div className="privacy-promise">
-        <LockKeyhole size={17} />
-        <p>Bitbucket credentials stay in IndexedDB and are sent only to api.bitbucket.org during test or review sync.</p>
-      </div>
+      <p className="settings-note">Bitbucket credentials stay in IndexedDB and are sent only to api.bitbucket.org during test or review sync.</p>
 
       <div className="inline-actions">
         <a className="secondary-button" href={API_TOKEN_URL} target="_blank" rel="noreferrer">
@@ -723,25 +684,10 @@ export const SettingsView = ({
         ? "Blank uses the Codex CLI’s configured default model."
         : "Model alias or full name — e.g. sonnet, opus, haiku.";
 
-    const coreItems = [
-      "Collects commits, PRs, reviews, CI runs & Jira changelog",
-      "Estimates duration from commit & PR timestamps",
-      "Maps branch → ticket via YLOG-xxx keys",
-      "Places blocks on the timeline & flags gaps",
-      "Rule-based auto-distribute & confidence scoring"
-    ];
-    const aiItems = [
-      "Turns fix npe / wip into clean worklog prose",
-      "Collapses noisy commit runs into one entry",
-      "Reasons about what a gap likely was",
-      "Dedupes a commit + PR describing the same work",
-      "Normalizes tone & classifies work type for reports"
-    ];
 
     return (
       <div className="ai-card">
         <div className="ai-card-head">
-          <Bot size={17} strokeWidth={1.8} />
           <span className="ai-card-title">AI · {headTitle}</span>
           <span className="ai-card-spacer" />
           <span className="ai-pill-opt">OPTIONAL</span>
@@ -883,34 +829,6 @@ export const SettingsView = ({
           </div>
         )}
 
-        <div className="ai-compare-label">RECONSTRUCTION WORKS WITHOUT AI</div>
-        <div className="ai-compare">
-          <div className="ai-col is-core">
-            <div className="ai-col-head">
-              <Check size={15} strokeWidth={2} />
-              CORE · ALWAYS ON
-            </div>
-            <p>Built deterministically from Jira &amp; Bitbucket APIs — no model required:</p>
-            <ul>
-              {coreItems.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="ai-col is-ai">
-            <div className="ai-col-head">
-              <Sparkles size={15} strokeWidth={2} />
-              WITH AI · OPTIONAL
-            </div>
-            <p>A model polishes the raw signals into something send-ready:</p>
-            <ul>
-              {aiItems.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
         <div className="ai-toggle-row">
           <div>
             <strong>Use AI for day reconstruction</strong>
@@ -969,10 +887,7 @@ export const SettingsView = ({
   const renderTracking = () => (
     <>
       <div className="settings-panel">
-        <div className="section-title">
-          <CalendarDays size={16} />
-          <span>Weekly target</span>
-        </div>
+        <h2 className="section-title">Weekly target</h2>
 
         <label>
           <span>Target hours</span>
@@ -1010,18 +925,8 @@ export const SettingsView = ({
       </div>
 
       <div className="settings-panel timeline-settings-panel">
-        <div className="section-title">
-          <Clock3 size={16} />
-          <span>Day timeline</span>
-        </div>
+        <h2 className="section-title">Day timeline</h2>
 
-        <div className="timeline-hours-note">
-          <span>24H</span>
-          <div>
-            <strong>Every hour stays available</strong>
-            <small>Today and Week scroll to a useful starting point instead of hiding early or overnight work.</small>
-          </div>
-        </div>
 
         <label>
           <span>Default focus time</span>
@@ -1050,10 +955,7 @@ export const SettingsView = ({
       </div>
 
       <div className="settings-panel">
-        <div className="section-title">
-          <Bell size={16} />
-          <span>Reminder</span>
-        </div>
+        <h2 className="section-title">Reminder</h2>
 
         <label className="switch-row">
           <span>
@@ -1084,11 +986,6 @@ export const SettingsView = ({
 
   const renderAppearance = () => (
     <div className="settings-panel">
-      <div className="section-title">
-        <SunMedium size={16} />
-        <span>Appearance</span>
-      </div>
-
       <div className="appearance-row">
         <div>
           <strong>Theme</strong>
@@ -1121,11 +1018,6 @@ export const SettingsView = ({
 
   const renderData = () => (
     <div className="settings-panel">
-      <div className="section-title">
-        <Database size={16} />
-        <span>Data</span>
-      </div>
-
       <div className="data-transfer-row">
         <div>
           <strong>All saved data</strong>
@@ -1172,10 +1064,7 @@ export const SettingsView = ({
 
   const renderAbout = () => (
     <div className="settings-panel">
-      <div className="section-title">
-        <BadgeInfo size={16} />
-        <span>Version</span>
-      </div>
+      <h2 className="section-title">Version</h2>
 
       <div className="version-grid">
         <div className="version-stat">
@@ -1258,7 +1147,6 @@ export const SettingsView = ({
     return (
       <div className="settings-panel">
         <div className="section-title">
-          <Repeat2 size={16} />
           <span>Recurring local time</span>
           <span className="recurring-count">{recurringEvents.length}</span>
           <span className="settings-panel-spacer" />
@@ -1416,6 +1304,35 @@ export const SettingsView = ({
     );
   };
 
+  const renderLabs = () => (
+    <div className="settings-panel">
+      {LABS_FEATURES.map((feature) => {
+        const enabled = labs[feature.id];
+        const waitsForBitbucket = enabled && feature.needsBitbucket && !isBitbucketReady;
+        return (
+          <div className="switch-row labs-row" key={feature.id}>
+            <span>
+              <strong>{feature.label}</strong>
+              <small>
+                {feature.description}
+                {waitsForBitbucket ? " Shows up once Bitbucket is connected." : ""}
+              </small>
+            </span>
+            <button
+              type="button"
+              className={`switch ${enabled ? "on" : ""}`}
+              aria-pressed={enabled}
+              aria-label={`${feature.label}: ${enabled ? "on" : "off"}`}
+              onClick={() => onLabsChange(feature.id, !enabled)}
+            >
+              <span />
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+
   const renderSection = () => {
     switch (activeSection) {
       case "jira":
@@ -1430,6 +1347,8 @@ export const SettingsView = ({
         return renderRecurring();
       case "appearance":
         return renderAppearance();
+      case "labs":
+        return renderLabs();
       case "data":
         return renderData();
       case "about":
@@ -1468,7 +1387,6 @@ export const SettingsView = ({
       <div className="settings-body">
         <nav className="settings-rail" aria-label="Settings sections">
           {SECTIONS.map((section) => {
-            const Icon = section.icon;
             const isActive = section.id === activeSection;
 
             return (
@@ -1479,13 +1397,7 @@ export const SettingsView = ({
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => setActiveSection(section.id)}
               >
-                <span className="settings-rail-icon">
-                  <Icon size={16} />
-                </span>
-                <span className="settings-rail-text">
-                  <strong>{section.label}</strong>
-                  <small>{section.hint}</small>
-                </span>
+                {section.label}
               </button>
             );
           })}

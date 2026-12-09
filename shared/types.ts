@@ -44,7 +44,15 @@ export interface AppSettings {
   codexCliPath?: string;
   /** Model name passed to `codex exec -m`. Blank → the CLI's configured default. */
   codexModel?: string;
+  /**
+   * Optional features the user switched on or off in Settings → Labs. Missing on
+   * settings saved before Labs existed (and in the demo): every feature stays on.
+   */
+  labs?: Partial<LabsSettings>;
 }
+
+export type LabsFeature = "reconstruct" | "codeReview" | "notes" | "recap" | "insightReports";
+export type LabsSettings = Record<LabsFeature, boolean>;
 
 export interface WeekOverride {
   weekKey: string;

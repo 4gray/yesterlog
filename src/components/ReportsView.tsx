@@ -22,6 +22,8 @@ interface ReportsViewProps {
   weekStates?: WeekState[];
   reviewResult?: BitbucketReviewSyncResult;
   isBitbucketReady?: boolean;
+  /** Report tabs switched off in Labs (Code review tabs also need Bitbucket). */
+  hiddenReportTabs?: ReadonlySet<ReportTab>;
   issueUrlsByKey?: Record<string, string>;
   issueTypesByKey?: Record<string, JiraIssueTypeInfo>;
   onReportTabChange?: (tab: ReportTab) => void;
@@ -43,20 +45,24 @@ export const ReportsView = ({
   weekStates,
   reviewResult,
   isBitbucketReady = false,
+  hiddenReportTabs,
   issueUrlsByKey = {},
   issueTypesByKey = {},
   onReportTabChange = () => undefined,
   onPreviousWeek,
   onCurrentWeek,
   onNextWeek,
-  onOpenRecap = () => undefined
+  onOpenRecap
 }: ReportsViewProps) => {
   const nav = { onPreviousWeek, onCurrentWeek, onNextWeek };
+  const isTabHidden = (tab: ReportTab) =>
+    hiddenReportTabs ? hiddenReportTabs.has(tab) : (tab === "reviews" || tab === "pr-analytics") && !isBitbucketReady;
+  const showReviewReports = !isTabHidden("reviews");
 
   return (
     <div className="view view-scroll">
       <div className="report-tabs" role="tablist" aria-label="Reports pages">
-        {REPORT_TABS.filter((tab) => (tab.id !== "reviews" && tab.id !== "pr-analytics") || isBitbucketReady).map((tab) => (
+        {REPORT_TABS.filter((tab) => !isTabHidden(tab.id)).map((tab) => (
           <button
             key={tab.id}
             type="button"
@@ -69,7 +75,7 @@ export const ReportsView = ({
           </button>
         ))}
       </div>
-      {reportTab === "pr-analytics" && isBitbucketReady && settings ? (
+      {reportTab === "pr-analytics" && !isTabHidden("pr-analytics") && settings ? (
         <PrAnalyticsView settings={settings} currentDate={currentDate ?? new Date()} isDemo={isDemo} />
       ) : reportTab === "composition" ? (
         <ReportsComposition weekState={weekState} onOpenRecap={onOpenRecap} {...nav} />
@@ -77,7 +83,7 @@ export const ReportsView = ({
         <ReportsFocus weekState={weekState} weekStates={weekStates} {...nav} />
       ) : reportTab === "trends" ? (
         <ReportsTrends weekState={weekState} weekStates={weekStates} {...nav} />
-      ) : reportTab === "reviews" && isBitbucketReady ? (
+      ) : reportTab === "reviews" && showReviewReports ? (
         <ReportsReviews
           weekState={weekState}
           result={reviewResult}
@@ -90,7 +96,7 @@ export const ReportsView = ({
           weekState={weekState}
           weekStates={weekStates}
           reviewResult={reviewResult}
-          showReviewAnalytics={isBitbucketReady}
+          showReviewAnalytics={showReviewReports}
           onOpenReviewReport={() => onReportTabChange("reviews")}
           onOpenRecap={onOpenRecap}
           {...nav}

@@ -19,7 +19,7 @@ vi.mock("../components/Sidebar", () => ({
         data-testid="sidebar"
         data-view={String(props.view)}
         data-collapsed={String(props.collapsed)}
-        data-review={String(props.showReview)}
+        data-review={String(!(props.hiddenViews as Set<string> | undefined)?.has("review"))}
         data-sync-label={String(props.syncLabel)}
         data-sync-state={String(props.syncState)}
       >
@@ -47,7 +47,7 @@ const baseProps = (): AppShellFrameProps => ({
   onToggleSidebarCollapsed: noop,
   syncLabel: "SYNCED 9:30 AM",
   syncState: "synced",
-  showReview: true,
+  hiddenViews: new Set<AppView>(),
   children: <main data-testid="main-view" />,
   overlays: <section data-testid="overlays" />
 });
@@ -99,7 +99,7 @@ describe("AppShellFrame", () => {
       onToggleSidebarCollapsed,
       syncLabel: "SYNCING...",
       syncState: "syncing",
-      showReview: false
+      hiddenViews: new Set<AppView>(["review"])
     });
 
     const shell = container.querySelector<HTMLElement>(".app-shell");

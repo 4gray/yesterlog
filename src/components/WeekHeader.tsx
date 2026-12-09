@@ -38,7 +38,7 @@ export const WeekHeader = ({
   onSync,
   onAddTime,
   onOpenCommandPalette,
-  onOpenRecap = () => undefined,
+  onOpenRecap,
   savedRecapCount = 0,
   onOpenSavedRecap = () => undefined
 }: WeekHeaderProps) => {
@@ -85,10 +85,12 @@ export const WeekHeader = ({
       </div>
 
       <div className="week-actions">
-        <button type="button" className="calendar-recap-link" onClick={onOpenRecap}>
-          <Sparkles size={14} />
-          RECAP THIS WEEK
-        </button>
+        {onOpenRecap && (
+          <button type="button" className="calendar-recap-link" onClick={onOpenRecap}>
+            <Sparkles size={14} />
+            RECAP THIS WEEK
+          </button>
+        )}
         {savedRecapCount > 0 && (
           <button
             type="button"

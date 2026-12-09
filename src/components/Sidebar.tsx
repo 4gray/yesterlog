@@ -36,6 +36,8 @@ export type AppView =
 export type ReportTab = "summary" | "composition" | "focus" | "trends" | "reviews" | "pr-analytics";
 export type ThemeMode = "light" | "dark";
 
+export const NO_HIDDEN_VIEWS: ReadonlySet<AppView> = new Set();
+
 const NAV: Array<{ id: Exclude<AppView, "settings">; label: string; Icon: typeof Sun }> = [
   { id: "today", label: "TODAY", Icon: Sun },
   { id: "week", label: "WEEK", Icon: Calendar },
@@ -48,9 +50,12 @@ const NAV: Array<{ id: Exclude<AppView, "settings">; label: string; Icon: typeof
   { id: "recap", label: "RECAP", Icon: Sparkles }
 ];
 
-/** Visible primary-nav views in sidebar order — drives the ⌘1…⌘9 shortcuts. */
-export const getVisibleNavViews = (showReview: boolean) =>
-  NAV.filter((item) => item.id !== "review" || showReview).map(({ id, label }) => ({ id, label }));
+/**
+ * Visible primary-nav views in sidebar order — drives the ⌘1…⌘9 shortcuts.
+ * `hiddenViews` holds views switched off in Labs or missing a connection.
+ */
+export const getVisibleNavViews = (hiddenViews: ReadonlySet<AppView> = NO_HIDDEN_VIEWS) =>
+  NAV.filter((item) => !hiddenViews.has(item.id)).map(({ id, label }) => ({ id, label }));
 
 /** Reports sub-pages, in sidebar order. Estimates is intentionally deferred. */
 export const REPORT_TABS: Array<{ id: ReportTab; label: string }> = [
@@ -69,7 +74,7 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   syncLabel: string;
   syncState: AppSyncState;
-  showReview: boolean;
+  hiddenViews?: ReadonlySet<AppView>;
   settingsDirty: boolean;
 }
 
@@ -80,10 +85,10 @@ export const Sidebar = ({
   onToggleCollapse,
   syncLabel,
   syncState,
-  showReview,
+  hiddenViews = NO_HIDDEN_VIEWS,
   settingsDirty
 }: SidebarProps) => {
-  const visibleNav = NAV.filter((item) => item.id !== "review" || showReview);
+  const visibleNav = NAV.filter((item) => !hiddenViews.has(item.id));
 
   // Icon-only rail: labels are invisible, so each control gets a side tooltip.
   const withRailTip = (node: ReactNode, text: string) =>

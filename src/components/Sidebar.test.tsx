@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Sidebar } from "./Sidebar";
+import { Sidebar, type AppView } from "./Sidebar";
 
 const noop = () => undefined;
 
@@ -13,7 +13,7 @@ const renderSidebar = (showReview: boolean) =>
       onToggleCollapse={noop}
       syncLabel="SYNCED"
       syncState="synced"
-      showReview={showReview}
+      hiddenViews={new Set<AppView>(showReview ? [] : ["review"])}
       settingsDirty={false}
     />
   );

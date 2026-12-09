@@ -57,7 +57,7 @@ function Harness({
 
   api = useAppNavigation({
     currentDate,
-    isBitbucketReady,
+    hiddenViews: new Set<AppView>(isBitbucketReady ? [] : ["review"]),
     view: viewState,
     setView,
     setWeekStart,

@@ -28,7 +28,8 @@ interface ReportsSummaryProps {
   onPreviousWeek: () => void;
   onCurrentWeek: () => void;
   onNextWeek: () => void;
-  onOpenRecap: () => void;
+  /** Absent when Recap is switched off in Labs. */
+  onOpenRecap?: () => void;
 }
 
 const clampPct = (value: number) => `${Math.min(Math.max(value, 0), 100)}%`;
@@ -310,10 +311,12 @@ export const ReportsSummary = ({
         </div>
 
         <div className="reports-actions">
-          <button type="button" className="report-recap-link" onClick={onOpenRecap}>
-            <Sparkles size={14} />
-            WRITE THE RECAP →
-          </button>
+          {onOpenRecap && (
+            <button type="button" className="report-recap-link" onClick={onOpenRecap}>
+              <Sparkles size={14} />
+              WRITE THE RECAP →
+            </button>
+          )}
           <WeekNavigator onPreviousWeek={onPreviousWeek} onCurrentWeek={onCurrentWeek} onNextWeek={onNextWeek} />
         </div>
       </div>

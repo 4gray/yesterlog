@@ -31,6 +31,9 @@ export interface AppSettingsRouteProps {
   handleSaveRecurringEvent: SettingsViewProps["onSaveRecurringEvent"];
   handleDeleteRecurringEvent: SettingsViewProps["onDeleteRecurringEvent"];
   handleToggleRecurringEvent: SettingsViewProps["onToggleRecurringEvent"];
+  labs: SettingsViewProps["labs"];
+  isBitbucketReady: SettingsViewProps["isBitbucketReady"];
+  handleLabsChange: SettingsViewProps["onLabsChange"];
 }
 
 export const AppSettingsRoute = ({
@@ -60,7 +63,10 @@ export const AppSettingsRoute = ({
   recurringEvents,
   handleSaveRecurringEvent,
   handleDeleteRecurringEvent,
-  handleToggleRecurringEvent
+  handleToggleRecurringEvent,
+  labs,
+  isBitbucketReady,
+  handleLabsChange
 }: AppSettingsRouteProps) => (
   <SettingsView
     initialSection={initialSection}
@@ -90,5 +96,8 @@ export const AppSettingsRoute = ({
     onSaveRecurringEvent={handleSaveRecurringEvent}
     onDeleteRecurringEvent={handleDeleteRecurringEvent}
     onToggleRecurringEvent={handleToggleRecurringEvent}
+    labs={labs}
+    isBitbucketReady={isBitbucketReady}
+    onLabsChange={handleLabsChange}
   />
 );

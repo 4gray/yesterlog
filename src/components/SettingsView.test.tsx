@@ -75,7 +75,6 @@ describe("SettingsView", () => {
     const markup = renderSettings({ initialSection: "tracking" });
 
     expect(markup).toContain("Day timeline");
-    expect(markup).toContain("Every hour stays available");
     expect(markup).toContain("Default focus time");
     expect(markup).toContain('value="08:00"');
     expect(markup).toContain("Center on the current time");
@@ -95,7 +94,7 @@ describe("SettingsView", () => {
   it("renders optional Bitbucket review settings and required scope copy", () => {
     const markup = renderSettings({ initialSection: "bitbucket" });
 
-    expect(markup).toContain("Bitbucket Cloud review");
+    expect(markup).toContain("Optional review ledger");
     expect(markup).toContain("Choose Create API token with scopes");
     expect(markup).toContain("Select Bitbucket Cloud as the app.");
     expect(markup).toContain("read:user:bitbucket");
@@ -243,9 +242,7 @@ describe("SettingsView", () => {
 
     expect(markup).toContain("AI · OLLAMA · ON-DEVICE");
     expect(markup).toContain("OPTIONAL");
-    expect(markup).toContain("RECONSTRUCTION WORKS WITHOUT AI");
-    expect(markup).toContain("CORE · ALWAYS ON");
-    expect(markup).toContain("WITH AI · OPTIONAL");
+    expect(markup).toContain("Reconstruction works without AI");
     expect(markup).toContain("Use AI for day reconstruction");
     expect(markup).toContain("http://localhost:11434");
     // the provider picker lists all three backends
@@ -260,5 +257,32 @@ describe("SettingsView", () => {
     const markup = renderSettings({ initialSection: "reconstruct", draft: enabled });
 
     expect(markup).toContain("switch is-ai on");
+  });
+
+  it("lists every Labs feature with its current state", () => {
+    const markup = renderSettings({
+      initialSection: "labs",
+      labs: { reconstruct: true, codeReview: true, notes: false, recap: true, insightReports: false }
+    });
+
+    expect(markup).toContain("Day reconstruction");
+    expect(markup).toContain("Code review time");
+    expect(markup).toContain("Notes");
+    expect(markup).toContain("Recap");
+    expect(markup).toContain("Focus &amp; composition reports");
+    expect(markup).toContain('aria-label="Notes: off"');
+    expect(markup).toContain('aria-label="Recap: on"');
+    // code review is on but Bitbucket is not connected yet
+    expect(markup).toContain("Shows up once Bitbucket is connected.");
+    // Labs apply immediately, so there is no Save button
+    expect(markup).not.toContain("Save settings");
+  });
+
+  it("renders sections as flat groups without a rail icon or hint", () => {
+    const markup = renderSettings({ initialSection: "jira" });
+
+    expect(markup).not.toContain("settings-rail-icon");
+    expect(markup).not.toContain("Cloud sign-in");
+    expect(markup).toContain("No Jira admin needed.");
   });
 });

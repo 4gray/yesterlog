@@ -656,7 +656,7 @@ export const WeekView = ({
   onSkipRecurring,
   onDeleteRecurring,
   savedRecaps = [],
-  onOpenRecap = () => undefined,
+  onOpenRecap,
   onOpenSavedRecap = () => undefined
 }: WeekViewProps) => {
   const weekStart = fromLocalDateKey(weekState.weekKey);

@@ -1099,20 +1099,17 @@
 }
 
 /* ============================ Settings · Local AI card ============================ */
+/* Flat: the settings page is the container, so the card has no frame of its own. */
 .ai-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid color-mix(in srgb, var(--ai) 30%, var(--border));
-  border-radius: var(--radius-xl);
-  background: var(--bg-raised);
-  overflow: hidden;
 }
 
 .ai-card-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 20px 26px 18px;
+  padding: 0 0 16px;
   border-bottom: 1px solid var(--line);
   color: var(--ai);
 }
@@ -1173,7 +1170,7 @@
   grid-template-columns: 34px 1fr;
   gap: 14px;
   align-items: flex-start;
-  margin: 22px 26px 0;
+  margin: 22px 0 0;
   padding: 15px 16px;
   border: 1px solid color-mix(in srgb, var(--ai) 26%, transparent);
   background: color-mix(in srgb, var(--ai) 7%, transparent);
@@ -1225,7 +1222,7 @@
 /* Full-width provider picker above the per-provider fields. */
 .ai-provider-field {
   display: block;
-  margin: 22px 26px 0;
+  margin: 22px 0 0;
 }
 
 .ai-provider-field .ai-model-select {
@@ -1236,7 +1233,7 @@
   display: grid;
   grid-template-columns: 1.3fr 1fr;
   gap: 24px;
-  margin: 22px 26px 0;
+  margin: 22px 0 0;
 }
 
 .ai-field {
@@ -1315,102 +1312,14 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ai) 18%, transparent);
 }
 
-.ai-compare-label {
-  margin: 26px 26px 12px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--dim-2);
-}
-
-.ai-compare {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin: 0 26px;
-}
-
-.ai-col {
-  border-radius: var(--radius-lg);
-  padding: 16px 17px;
-}
-
-.ai-col.is-core {
-  border: 1px solid rgba(62, 207, 142, 0.3);
-  background: rgba(62, 207, 142, 0.05);
-}
-
-.ai-col.is-ai {
-  border: 1px solid color-mix(in srgb, var(--ai) 30%, transparent);
-  background: color-mix(in srgb, var(--ai) 5%, transparent);
-}
-
-.ai-col-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.05em;
-  font-weight: 700;
-}
-
-.ai-col.is-core .ai-col-head {
-  color: var(--green);
-}
-
-.ai-col.is-ai .ai-col-head {
-  color: var(--ai);
-}
-
-.ai-col p {
-  margin: 11px 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-.ai-col ul {
-  margin: 11px 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-
-.ai-col li {
-  position: relative;
-  padding-left: 17px;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--text-strong);
-}
-
-.ai-col li::before {
-  content: "›";
-  position: absolute;
-  left: 0;
-}
-
-.ai-col.is-core li::before {
-  color: var(--green);
-}
-
-.ai-col.is-ai li::before {
-  color: var(--ai);
-}
-
 .ai-toggle-row {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 14px;
-  margin: 18px 26px 0;
-  padding: 16px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-card);
+  margin: 22px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
 }
 
 .ai-toggle-row strong {
@@ -1439,7 +1348,7 @@
 }
 
 .ai-card .inline-actions {
-  margin: 22px 26px 0;
+  margin: 22px 0 0;
   align-items: center;
 }
 
@@ -1452,11 +1361,8 @@
 .ai-chain {
   display: flex;
   align-items: center;
-  margin: 24px 26px 24px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--bg-sunken);
+  margin: 22px 0 0;
+  padding: 0;
 }
 
 .ai-chain-step {

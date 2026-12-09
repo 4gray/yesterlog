@@ -10,7 +10,8 @@ interface ReportsCompositionProps {
   onPreviousWeek: () => void;
   onCurrentWeek: () => void;
   onNextWeek: () => void;
-  onOpenRecap: () => void;
+  /** Absent when Recap is switched off in Labs. */
+  onOpenRecap?: () => void;
 }
 
 const SparkleIcon = () => (
@@ -30,10 +31,12 @@ export const ReportsComposition = ({
   const report = useMemo(() => buildComposition(weekState), [weekState]);
   const navigator = (
     <div className="report-recap-controls">
-      <button type="button" className="report-recap-link" onClick={onOpenRecap}>
-        <SparkleIcon />
-        WRITE THE RECAP →
-      </button>
+      {onOpenRecap && (
+        <button type="button" className="report-recap-link" onClick={onOpenRecap}>
+          <SparkleIcon />
+          WRITE THE RECAP →
+        </button>
+      )}
       <WeekNavigator onPreviousWeek={onPreviousWeek} onCurrentWeek={onCurrentWeek} onNextWeek={onNextWeek} />
     </div>
   );

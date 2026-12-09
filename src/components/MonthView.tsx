@@ -25,7 +25,7 @@ export const MonthView = ({
   onCurrentMonth,
   onNextMonth,
   savedRecaps = [],
-  onOpenRecap = () => undefined,
+  onOpenRecap,
   onOpenSavedRecap = () => undefined
 }: MonthViewProps) => {
   const firstGapWeek = monthState.weeks.find((week) => week.days.some((day) => day.status === "gap"));
@@ -70,10 +70,12 @@ export const MonthView = ({
         </div>
 
         <div className="month-actions">
-          <button type="button" className="calendar-recap-link" onClick={onOpenRecap}>
-            <Sparkles size={14} />
-            RECAP THIS MONTH
-          </button>
+          {onOpenRecap && (
+            <button type="button" className="calendar-recap-link" onClick={onOpenRecap}>
+              <Sparkles size={14} />
+              RECAP THIS MONTH
+            </button>
+          )}
           {monthSavedRecaps.length > 0 && (
             <button
               type="button"
