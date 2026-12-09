@@ -598,18 +598,6 @@ export const AddTimeModal = ({
     }));
   };
 
-  // Escape is handled by the Modal shell; this only owns ⌘/Ctrl+Enter submit.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        void handleSubmit();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  });
-
   const updateRetrospectiveStart = (seconds: number) => {
     if (!isRetrospectiveEntry || isStartEdited || seconds <= 0 || seconds > dailyTargetSeconds) {
       return seconds;
@@ -706,6 +694,7 @@ export const AddTimeModal = ({
     <Modal
       label={isMovingWorklog ? "Move time entry" : isEditingWorklog ? "Edit time entry" : isEditingPersonalNote ? "Edit personal note" : mode === "note" ? "Personal note" : "Log time"}
       onClose={onClose}
+      onSubmitShortcut={() => void handleSubmit()}
       panelClassName="add-time-modal-panel"
     >
         <div className="modal-head">

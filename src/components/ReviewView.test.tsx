@@ -215,6 +215,30 @@ describe("ReviewView", () => {
     expect(markup).toContain("Log 0 sessions");
   });
 
+  it("keeps a deliberately cleared selection empty when sessions refresh", () => {
+    const result = {
+      ...reviewResult,
+      pullRequestCount: 2,
+      sessionCount: 2,
+      sessions: [
+        buildSession(214, { jiraIssueKey: "YLOG-328" }),
+        buildSession(215, { jiraIssueKey: "YLOG-329" })
+      ]
+    };
+    renderView({ result });
+    expect(getButtonByText("Log 2 sessions").disabled).toBe(false);
+
+    act(() => {
+      container.querySelector<HTMLButtonElement>("[aria-label='Select PR 214']")?.click();
+      container.querySelector<HTMLButtonElement>("[aria-label='Select PR 215']")?.click();
+    });
+    expect(getButtonByText("Log 0 sessions").disabled).toBe(true);
+
+    // A background sync hands over a fresh result object with the same sessions.
+    renderView({ result: { ...result, sessions: [...result.sessions] } });
+    expect(getButtonByText("Log 0 sessions").disabled).toBe(true);
+  });
+
   it("keeps the confirm dialog scoped to manually selected sessions after editing duration", async () => {
     const result = {
       ...reviewResult,

@@ -129,8 +129,10 @@ export const TodayView = ({
   const todayDate = useMemo(() => new Date(date), [date]);
   const remainingHours = Math.max(dailyTargetHours - todayTrackedHours, 0);
   const meterPct = dailyTargetHours > 0 ? Math.min((todayTrackedHours / dailyTargetHours) * 100, 100) : 0;
-  const trackedH = Math.floor(todayTrackedHours);
-  const trackedM = Math.round((todayTrackedHours - trackedH) * 60);
+  // Round total minutes first so 7.995h reads 8h00m, never 7h60m.
+  const trackedTotalMinutes = Math.round(todayTrackedHours * 60);
+  const trackedH = Math.floor(trackedTotalMinutes / 60);
+  const trackedM = trackedTotalMinutes % 60;
   const { open: dockOpen, shownCount: dockShown, toggleOpen: toggleDock, loadMore: loadMoreDock } = useActiveWorkDock(
     dockTickets.length
   );

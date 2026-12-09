@@ -11,35 +11,63 @@ export interface ModalProps {
   panelClassName?: string;
   /** Set false when the consumer owns the Escape key (e.g. nested pickers). */
   closeOnEscape?: boolean;
+  /** ⌘/Ctrl+Enter handler; fires only while this is the topmost dialog. */
+  onSubmitShortcut?: () => void;
   children: ReactNode;
 }
+
+// Open Modal panels, oldest first. Only the last one owns keyboard handling,
+// so Escape / Tab / ⌘Enter never reach a dialog stacked underneath.
+const openPanels: HTMLElement[] = [];
+
+/** True while any modal dialog is open (this shell or a hand-rolled aria-modal one). */
+export const isModalOpen = () => document.querySelector('[aria-modal="true"]') !== null;
 
 /**
  * The one dialog shell: renders the .modal-overlay / .modal-backdrop /
  * .modal-panel convention (position: fixed, so it renders in place), closes
  * on Escape and backdrop click, traps Tab focus inside the panel and
- * restores focus on unmount.
+ * restores focus on unmount. When dialogs stack, only the topmost handles keys.
  */
-export const Modal = ({ label, onClose, panelClassName, closeOnEscape = true, children }: ModalProps) => {
+export const Modal = ({ label, onClose, panelClassName, closeOnEscape = true, onSubmitShortcut, children }: ModalProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Latest callbacks in a ref: parents pass inline closures, and re-running the
+  // mount effect on every render would bounce focus to the opener and back.
+  const latest = useRef({ onClose, closeOnEscape, onSubmitShortcut });
+  useEffect(() => {
+    latest.current = { onClose, closeOnEscape, onSubmitShortcut };
+  });
 
   useEffect(() => {
     const panel = panelRef.current;
+    if (!panel) {
+      return undefined;
+    }
     const previouslyFocused = document.activeElement;
+    openPanels.push(panel);
 
     // Respect autoFocus inside the panel; otherwise focus the panel itself.
-    if (panel && !panel.contains(document.activeElement)) {
+    if (!panel.contains(document.activeElement)) {
       const target = panel.querySelector<HTMLElement>("[autofocus]") ?? panel;
       target.focus({ preventScroll: true });
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && closeOnEscape) {
-        event.stopPropagation();
-        onClose();
+      if (openPanels[openPanels.length - 1] !== panel) {
         return;
       }
-      if (event.key === "Tab" && panel) {
+      const { onClose: close, closeOnEscape: escapeCloses, onSubmitShortcut: submit } = latest.current;
+      if (event.key === "Escape" && escapeCloses) {
+        event.stopPropagation();
+        close();
+        return;
+      }
+      if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && submit) {
+        event.preventDefault();
+        submit();
+        return;
+      }
+      if (event.key === "Tab") {
         const focusable = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
           (el) => el.offsetParent !== null || el === document.activeElement
         );
@@ -64,11 +92,12 @@ export const Modal = ({ label, onClose, panelClassName, closeOnEscape = true, ch
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+      openPanels.splice(openPanels.indexOf(panel), 1);
       if (previouslyFocused instanceof HTMLElement) {
         previouslyFocused.focus({ preventScroll: true });
       }
     };
-  }, [onClose, closeOnEscape]);
+  }, []);
 
   return (
     <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={label}>

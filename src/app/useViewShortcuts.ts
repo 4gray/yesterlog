@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isModalOpen } from "../components/Modal";
 import { getVisibleNavViews, NO_HIDDEN_VIEWS, type AppView } from "../components/Sidebar";
 
 interface UseViewShortcutsOptions {
@@ -19,6 +20,10 @@ export const useViewShortcuts = ({ enabled, hiddenViews = NO_HIDDEN_VIEWS, onVie
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || (!event.metaKey && !event.ctrlKey) || event.shiftKey || event.altKey) {
+        return;
+      }
+      // Switching views unmounts the view behind an open dialog and drops its draft.
+      if (isModalOpen()) {
         return;
       }
       const digit = Number(event.key);

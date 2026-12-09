@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Tooltip } from "./Tooltip";
 import { Check, CircleHelp, ExternalLink, Loader2, RotateCw, X } from "lucide-react";
 import type {
@@ -525,6 +525,10 @@ export const ReviewView = ({
     [visibleSessions, settings, targetMode]
   );
   const [selectedIds, setSelectedIds] = useState<string[]>(() => selectableIds);
+  // Week whose selection the user has edited (toggle or a finished log). Until
+  // then the selection follows every selectable session; afterwards it is only
+  // pruned, so a deliberately empty selection never snaps back to "all".
+  const selectionEditedWeek = useRef<string | null>(null);
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const selectedSessions = visibleSessions.filter((session) => selectedSet.has(session.id));
   const selectedSeconds = selectedSessions.reduce((sum, session) => sum + session.estimatedSeconds, 0);
@@ -543,16 +547,17 @@ export const ReviewView = ({
   const canConfirmLog = logPreview.length > 0 && logPreview.every((item) => item.targetIssueKey);
 
   useEffect(() => {
+    const edited = selectionEditedWeek.current === weekKey;
     setSelectedIds((current) => {
-      if (current.length === 0) {
-        return selectableIds;
+      if (!edited) {
+        return areSameIds(current, selectableIds) ? current : selectableIds;
       }
 
       const selectableSet = new Set(selectableIds);
       const stillSelectable = current.filter((sessionId) => selectableSet.has(sessionId));
       return areSameIds(current, stillSelectable) ? current : stillSelectable;
     });
-  }, [selectableIds]);
+  }, [selectableIds, weekKey]);
 
   useEffect(() => {
     const knownSessionIds = new Set(sessions.map((session) => session.id));
@@ -567,6 +572,7 @@ export const ReviewView = ({
   }, [sessions]);
 
   const toggleSession = (sessionId: string) => {
+    selectionEditedWeek.current = weekKey;
     setSelectedIds((current) =>
       current.includes(sessionId) ? current.filter((candidate) => candidate !== sessionId) : [...current, sessionId]
     );
@@ -608,6 +614,7 @@ export const ReviewView = ({
     const loggedIds = selectedIds;
     const ok = await onLogSessions(loggedIds, targetMode, durationOverrides, startedISOOverrides);
     if (ok) {
+      selectionEditedWeek.current = weekKey;
       setSelectedIds([]);
       setDurationOverrides((current) => {
         const next = { ...current };
