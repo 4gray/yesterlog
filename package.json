@@ -159,5 +159,16 @@
         ]
       }
     }
+  },
+  "overrides": {
+    "@electron/asar": "^4.3.4",
+    "@electron/universal": "^3.0.6",
+    "tar": "^8.1.6",
+    "app-builder-lib": {
+      "minimatch": "^11.0.12"
+    },
+    "temp": {
+      "rimraf": "^6.1.4"
+    }
   }
 }
