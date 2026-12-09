@@ -105,9 +105,9 @@ export const ReleaseNotesDialog = ({
             <span className="modal-title">Release notes</span>
             <span className="modal-day">{formatReleaseVersion(updateInfo.latestVersion)}</span>
           </div>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Close release notes">
+          <Button variant="icon" onClick={onClose} aria-label="Close release notes">
             <X size={16} />
-          </button>
+          </Button>
         </div>
 
         <div className="modal-body release-notes-body">
@@ -157,9 +157,9 @@ export const ReleaseNotesDialog = ({
         <div className="modal-foot">
           <span className="modal-foot-hint">{updateInfo.downloadName ?? "GitHub release"}</span>
           <div className="modal-foot-actions">
-            <button type="button" className="modal-cancel" onClick={onClose}>
+            <Button variant="secondary" onClick={onClose}>
               Done
-            </button>
+            </Button>
             <Button variant="secondary" onClick={() => onOpenReleasePage(updateInfo.releasePageUrl)}>
               <ExternalLink size={16} />
               GitHub

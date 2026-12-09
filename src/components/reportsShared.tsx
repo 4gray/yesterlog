@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { formatDuration, formatWeekRangeCompact, fromLocalDateKey, getIsoWeekNumber } from "../utils/date";
 import { WeekNavigator } from "./WeekNavigator";
 import { EmptyState } from "./EmptyState";
+import { Button } from "./Button";
 
 /** Minutes → "1h 50m" / "45m", reusing the app's duration formatter. */
 export const formatMinutes = (minutes: number) => formatDuration(minutes / 60);
@@ -32,10 +33,10 @@ export const ReportWeekControls = ({
 }) => (
   <>
     {onOpenRecap ? (
-      <button type="button" className="report-recap-link" onClick={onOpenRecap}>
+      <Button type="button" variant="secondary" tone="accent" onClick={onOpenRecap}>
         <Sparkles size={14} />
         Write the recap
-      </button>
+      </Button>
     ) : null}
     {children}
     <WeekNavigator onPreviousWeek={onPreviousWeek} onCurrentWeek={onCurrentWeek} onNextWeek={onNextWeek} />

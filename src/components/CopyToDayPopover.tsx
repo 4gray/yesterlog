@@ -3,6 +3,7 @@ import type { CopyTarget, CopyTargetBlockedReason } from "../domain/worklogCopy"
 import { formatHours } from "../utils/date";
 import type { OverlayPoint } from "./overlay";
 import { Popover, PopoverAnchor, PopoverContent } from "./Popover";
+import { Button } from "./Button";
 
 /** The copy icon button of a log row, or a pointer position (context menu, centered request). */
 export type CopyPopoverAnchor = HTMLElement | OverlayPoint;
@@ -174,9 +175,9 @@ export const CopyToDayPopover = ({
             <span className="copy-pop-foot-hint">
               {selectedCount === 0 ? "Pick the days to book" : `${selectedCount} selected`}
             </span>
-            <button type="button" className="copy-pop-confirm" disabled={selectedCount === 0} onClick={confirmMany}>
+            <Button variant="primary" size="sm" disabled={selectedCount === 0} onClick={confirmMany}>
               Book on {selectedCount} {selectedCount === 1 ? "day" : "days"}
-            </button>
+            </Button>
           </div>
         )}
       </PopoverContent>

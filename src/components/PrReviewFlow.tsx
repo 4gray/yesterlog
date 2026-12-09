@@ -6,6 +6,7 @@ import { formatAnalyticsDuration as duration, type AnalyticsRange } from "../dom
 import { analyticsRangeLabel } from "../domain/prAnalyticsPeriods";
 import type { ReviewFlowEvidence, ReviewFlowExplanation, ReviewMetric } from "../domain/prReviewFlow";
 import { elapsedHours } from "../domain/prAnalytics";
+import { Button } from "./Button";
 
 interface Props {
   settings: AppSettings;
@@ -103,25 +104,25 @@ export function PrReviewFlow({
         </div>
         <div className="pa-table-controls">
           {result && (
-            <button
-              className="pa-button"
+            <Button
+              variant="secondary" size="sm"
               type="button"
               aria-expanded={!collapsed}
               onClick={() => setCollapsed(!collapsed)}
             >
               {collapsed ? "Show analysis" : "Collapse"}
               <ChevronDown size={13} />
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
-            className="pa-button"
+            variant="secondary" size="sm"
             disabled={busy || syncing || Boolean(evidence.blocked)}
             onClick={() => void analyze()}
           >
             <Sparkles size={13} />
             {busy ? "Analyzing…" : result ? "Analyze again" : "Analyze review flow"}
-          </button>
+          </Button>
         </div>
       </div>
       <p className="pa-ai-basis">
@@ -134,9 +135,9 @@ export function PrReviewFlow({
         <p className="pa-ai-basis">
           {evidence.blocked}{" "}
           {!previousComplete && (
-            <button type="button" className="pa-button" disabled={syncing} onClick={onLoadHistory}>
+            <Button type="button" variant="secondary" size="sm" disabled={syncing} onClick={onLoadHistory}>
               Load previous period
-            </button>
+            </Button>
           )}
         </p>
       )}

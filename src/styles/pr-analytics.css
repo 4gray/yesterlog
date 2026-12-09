@@ -8,28 +8,6 @@
   color: var(--muted);
   font-size: 12px;
 }
-.pa-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-raised);
-  color: var(--text-strong);
-  padding: 8px 12px;
-  font: 11px var(--font-sans);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.pa-button:hover:not(:disabled) {
-  background: var(--bg-active);
-  color: var(--text);
-}
-.pa-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
 .pr-analytics button:focus-visible,
 .pr-analytics select:focus-visible,
 .pr-analytics summary:focus-visible,

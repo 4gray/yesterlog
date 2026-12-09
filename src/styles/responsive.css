@@ -328,11 +328,6 @@
    * the strip, so the actions row only has to fit the command bar + 2 buttons.
    * The command bar takes the slack, but keeps enough width to read as a field.
    */
-  .sync-button,
-  .add-time-button {
-    flex: none;
-    justify-content: center;
-  }
 
   /* Gone from the week toolbar, but Month and Review still render it. */
   .week-divider {
@@ -398,7 +393,6 @@
   .review-header .sync-button,
   .review-header .review-log-button {
     flex: 1 1 142px;
-    justify-content: center;
   }
 
   .review-kpi {
@@ -588,7 +582,6 @@
 
   .snackbar-action {
     flex: 1 1 130px;
-    justify-content: center;
     white-space: normal;
   }
 

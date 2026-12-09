@@ -247,27 +247,6 @@
   color: var(--text-strong);
 }
 
-.welcome-primary {
-  width: 100%;
-  min-height: 50px;
-  margin-top: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border: none;
-  border-radius: var(--radius-lg);
-  background: var(--blue);
-  color: var(--on-accent);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 15px;
-}
-
-.welcome-primary:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-
 .welcome-error {
   margin-top: 14px;
   padding: 10px 12px;
@@ -404,5 +383,9 @@
   }
 }
 
-
 .welcome-restore-button { margin-bottom: 20px; }
+
+.welcome-primary {
+  width: 100%;
+  margin-top: 18px;
+}

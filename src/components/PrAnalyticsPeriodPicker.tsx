@@ -4,6 +4,7 @@ import type { AnalyticsPeriod, AnalyticsRange } from "../domain/prAnalytics";
 import { analyticsRangeLabel, customAnalyticsRange } from "../domain/prAnalyticsPeriods";
 import { addDays, toLocalDateKey } from "../utils/date";
 import { Popover, PopoverContent, PopoverTrigger } from "./Popover";
+import { Button } from "./Button";
 
 interface Props {
   period: AnalyticsPeriod | "custom";
@@ -89,12 +90,12 @@ export function PrAnalyticsPeriodPicker({ period, range, today, onPeriod, onAppl
                 </p>
               )}
               <div className="pa-date-actions">
-                <button className="pa-button" type="button" onClick={() => setOpen(false)}>
+                <Button variant="secondary" size="sm" type="button" onClick={() => setOpen(false)}>
                   Cancel
-                </button>
-                <button className="pa-button" type="submit" disabled={!validation.range}>
+                </Button>
+                <Button variant="secondary" size="sm" type="submit" disabled={!validation.range}>
                   Apply dates
-                </button>
+                </Button>
               </div>
             </form>
           </PopoverContent>

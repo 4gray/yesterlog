@@ -1,33 +1,6 @@
 /* ============================ REVIEW view ============================ */
 /* Mirrors .add-time-button (sans 13px 600, 38px tall); keeps the Review
    view's purple accent for identity. */
-.review-log-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  white-space: nowrap;
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--on-purple);
-  background: var(--purple);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  height: 38px;
-  padding: 0 18px;
-  box-shadow: 0 2px 14px color-mix(in srgb, var(--purple) 42%, transparent);
-  transition: filter 150ms ease, opacity 150ms ease;
-}
-
-.review-log-button:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-
-.review-log-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
 
 .review-kpis {
   flex: none;
@@ -65,24 +38,6 @@
 .review-filter-hint {
   justify-self: end;
   text-align: right;
-}
-
-.review-info-button {
-  display: grid;
-  place-items: center;
-  width: var(--icon-btn-lg);
-  height: var(--icon-btn-lg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--muted);
-  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
-}
-
-.review-info-button:hover {
-  color: var(--text-bright);
-  border-color: var(--border-strong);
-  background: var(--bg-active);
 }
 
 .review-target-row {
