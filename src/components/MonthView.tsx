@@ -107,14 +107,6 @@ export const MonthView = ({
 
       <div className="kpi-row">
         <div className="kpi">
-          <div className="kpi-label">Logged</div>
-          <div className="kpi-value">
-            {formatHours(monthState.trackedHours).replace("h", "")}
-            <span className="unit">h</span>
-          </div>
-          <div className="kpi-note">{monthState.loggedPct}% of month target</div>
-        </div>
-        <div className="kpi">
           <div className="kpi-label">Weeks on target</div>
           <div className="kpi-value">
             {monthState.weeksOnTarget} <span className="unit">/ {monthState.closedWeekCount}</span>
@@ -124,11 +116,6 @@ export const MonthView = ({
               ? `${monthState.firstMetWeekLabel} hit target`
               : "No full weeks yet"}
           </div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-label">Gaps to fill</div>
-          <div className={`kpi-value ${monthState.gapCount > 0 ? "is-amber" : ""}`}>{monthState.gapCount}</div>
-          <div className="kpi-note">past days under {monthState.gapThresholdHours}h</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">Avg / full week</div>

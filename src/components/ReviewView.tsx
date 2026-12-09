@@ -681,16 +681,6 @@ export const ReviewView = ({
           <div className="kpi-value">{stats.reviewedPullRequestCount}</div>
           <div className="kpi-note">across {stats.repositoryCount} repos</div>
         </div>
-        <div className="review-kpi">
-          <div className="kpi-label">Selected</div>
-          <div className="kpi-value">{formatDuration(selectedSeconds / 3600)}</div>
-          <div className="kpi-note">{selectedIds.length} sessions queued</div>
-        </div>
-        <div className="review-kpi">
-          <div className="kpi-label">Avg per session</div>
-          <div className="kpi-value">{formatClock(stats.averageSecondsPerSession)}</div>
-          <div className="kpi-note">estimated spans</div>
-        </div>
       </div>
 
       <div className="review-filter-row">

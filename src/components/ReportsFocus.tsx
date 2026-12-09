@@ -72,7 +72,7 @@ export const ReportsFocus = ({
       eyebrow={reportWeekEyebrow(weekState.weekKey)}
       figure={report.deepSharePct}
       unit="% deep work"
-      caption="focus blocks and context switches"
+      caption="of active time in blocks of 45 min or more"
       controls={navigator}
     />
   );
@@ -99,14 +99,6 @@ export const ReportsFocus = ({
           <div className="kpi-label">Longest focus block</div>
           <div className="kpi-value is-green">{formatMinutes(report.longestBlockMinutes)}</div>
           <div className="kpi-note">{report.longestBlockDayLabel ? `${report.longestBlockDayLabel} was deepest` : "—"}</div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-label">Deep-work share</div>
-          <div className="kpi-value">
-            {report.deepSharePct}
-            <span className="unit">%</span>
-          </div>
-          <div className="kpi-note">blocks ≥ 45 min</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">Context switches</div>
