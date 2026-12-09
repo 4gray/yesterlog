@@ -87,8 +87,8 @@ type ReviewDialogState =
 type ReviewDurationUnit = "m" | "h";
 
 const ownershipFilterCopy: Record<ReviewOwnershipFilter, string> = {
-  "reviewed-by-me": "REVIEWED BY ME",
-  "my-pull-requests": "MY PRS"
+  "reviewed-by-me": "Reviewed by me",
+  "my-pull-requests": "My PRs"
 };
 
 const reviewDurationPresets = [
@@ -99,14 +99,14 @@ const reviewDurationPresets = [
 ];
 
 const targetModeCopy: Record<BitbucketReviewTargetMode, string> = {
-  "reviewed-ticket": "THE REVIEWED TICKET",
-  "review-bucket": "CODE REVIEW BUCKET"
+  "reviewed-ticket": "The reviewed ticket",
+  "review-bucket": "Code review bucket"
 };
 
 const getTargetModeHint = (settings: AppSettings, mode: BitbucketReviewTargetMode) =>
   mode === "review-bucket"
     ? settings.bitbucketReviewBucketIssueKey.trim().toUpperCase() || "review bucket"
-    : "each review -> its PR ticket";
+    : "Each review goes to its PR ticket";
 
 const getSessionAuthorLabel = (session: BitbucketReviewSession) => {
   if (session.isPullRequestAuthor) {
@@ -689,7 +689,7 @@ export const ReviewView = ({
       </div>
 
       <div className="review-filter-row">
-        <span className="review-filter-label">SHOW</span>
+        <span className="review-filter-label">Show</span>
         <div className="review-filter-toggle" aria-label="Review ownership filter">
           {(["reviewed-by-me", "my-pull-requests"] as const).map((filter) => (
             <button
@@ -712,14 +712,14 @@ export const ReviewView = ({
       </div>
 
       <div className="review-target-row">
-        <span className="review-target-label">LOG REVIEW TIME TO</span>
+        <span className="review-target-label">Log review time to</span>
         <div className="review-target-toggle" aria-label="Review worklog target">
           <button
             type="button"
             className={targetMode === "reviewed-ticket" ? "active" : ""}
             onClick={() => openTargetDialog("reviewed-ticket")}
           >
-            THE REVIEWED TICKET
+            {targetModeCopy["reviewed-ticket"]}
           </button>
           <button
             type="button"
@@ -728,7 +728,7 @@ export const ReviewView = ({
             disabled={!hasBucket}
             title={hasBucket ? "Log to review bucket issue" : "Set a review bucket issue in Settings"}
           >
-            CODE REVIEW BUCKET
+            {targetModeCopy["review-bucket"]}
           </button>
         </div>
         <span className="review-target-hint">
@@ -746,7 +746,7 @@ export const ReviewView = ({
         ) : visibleSessions.length === 0 ? (
           <EmptyState
             title="Nothing matches this filter"
-            hint={`No review sessions match ${ownershipFilterCopy[ownershipFilter].toLowerCase()}.`}
+            hint={`No review sessions in “${ownershipFilterCopy[ownershipFilter]}”.`}
           />
         ) : (
           groupedSessions.map(([dateKey, daySessions]) => {
@@ -875,7 +875,7 @@ export const ReviewView = ({
         >
           <p className="review-dialog-copy">
             Yesterlog will create Jira worklogs for the selected Bitbucket review sessions using the current target mode:
-            <strong> {targetModeCopy[targetMode]}</strong>. Edit a date, start time, or duration below to change the exact
+            <strong> {targetModeCopy[targetMode].toLowerCase()}</strong>. Edit a date, start time, or duration below to change the exact
             local time range that will appear in Jira.
           </p>
           <ReviewPreviewList
@@ -892,7 +892,7 @@ export const ReviewView = ({
       {dialog?.kind === "target" ? (
         <ReviewDialogFrame
           title="Confirm review target"
-          eyebrow={targetModeCopy[dialog.mode]}
+          eyebrow={targetModeCopy[dialog.mode].toUpperCase()}
           onClose={() => setDialog(undefined)}
           footerHint="THIS ONLY CHANGES THE TARGET MODE; IT DOES NOT WRITE TO JIRA"
           actions={
@@ -901,13 +901,13 @@ export const ReviewView = ({
                 Cancel
               </button>
               <Button variant="primary" onClick={confirmTargetMode}>
-                {dialog.mode === targetMode ? "KEEP TARGET" : "USE TARGET"}
+                {dialog.mode === targetMode ? "Keep target" : "Use target"}
               </Button>
             </>
           }
         >
           <p className="review-dialog-copy">
-            Future review logging will use <strong>{targetModeCopy[dialog.mode]}</strong>. The preview below shows where the
+            Future review logging will use <strong>{targetModeCopy[dialog.mode].toLowerCase()}</strong>. The preview below shows where the
             currently selected sessions will go; if nothing is selected, it shows all visible unlogged sessions.
           </p>
           <ReviewPreviewList

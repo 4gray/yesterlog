@@ -168,8 +168,8 @@ describe("ReviewView", () => {
 
     expect(markup).toContain("REVIEW · WEEK 25");
     expect(markup).toContain("PR #214");
-    expect(markup).toContain("REVIEWED BY ME");
-    expect(markup).toContain("MY PRS");
+    expect(markup).toContain("Reviewed by me");
+    expect(markup).toContain("My PRs");
     expect(markup).toContain("How review time is estimated");
     expect(markup).toContain("APPROVED");
     expect(markup).toContain("Active interrupt handling for poller");
