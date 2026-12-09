@@ -12,6 +12,7 @@ import type {
 } from "../domain/ticketNotes";
 import { toLocalDateKey } from "../utils/date";
 import type { ScratchpadEditorValue } from "./ScratchpadEditor";
+import { APP_LOCALE } from "../utils/locale";
 
 /* Shared types, constants and pure helpers for the Notes workspace. */
 
@@ -131,7 +132,7 @@ export const formatRecency = (value: string, currentDate: Date) => {
   const yesterday = new Date(currentDate);
   yesterday.setDate(yesterday.getDate() - 1);
   if (dateKey === toLocalDateKey(yesterday)) return "yesterday";
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(APP_LOCALE, { month: "short", day: "numeric" }).format(date);
 };
 
 export const formatNoteDate = (value: string, currentDate: Date) => {
@@ -144,9 +145,9 @@ export const formatNoteDate = (value: string, currentDate: Date) => {
   if (dateKey === toLocalDateKey(yesterday)) return "Yesterday";
   const ageDays = Math.floor((currentDate.getTime() - date.getTime()) / 86_400_000);
   if (ageDays >= 0 && ageDays < 7) {
-    return new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date);
+    return new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" }).format(date);
   }
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(APP_LOCALE, { month: "short", day: "numeric" }).format(date);
 };
 
 export const jiraSnapshotFromTicket = (ticket: JiraTicket): NoteJiraSnapshot => ({

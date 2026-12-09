@@ -8,6 +8,7 @@ import {
   startOfWeekMonday,
   toLocalDateKey
 } from "../utils/date";
+import { APP_LOCALE } from "../utils/locale";
 
 // Day classifications drive the cell colour in the month grid.
 //  - full:   on target (tracked >= daily target)
@@ -77,8 +78,8 @@ export interface MonthState {
   weeks: MonthWeek[];
 }
 
-const MONTH_LABEL_FORMATTER = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
-const RANGE_MONTH_FORMATTER = new Intl.DateTimeFormat(undefined, { month: "short" });
+const MONTH_LABEL_FORMATTER = new Intl.DateTimeFormat(APP_LOCALE, { month: "long", year: "numeric" });
+const RANGE_MONTH_FORMATTER = new Intl.DateTimeFormat(APP_LOCALE, { month: "short" });
 
 export const getMonthAnchor = (input: Date) => new Date(input.getFullYear(), input.getMonth(), 1);
 

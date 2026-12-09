@@ -236,6 +236,15 @@ describe("buildTrends", () => {
     expect(report?.totalLogged.deltaTone).toBe("good");
   });
 
+  it("treats a prior week with nothing tracked as no baseline instead of +100%", () => {
+    const emptyPrior = week({ weekKey: "2026-06-08", trackedWeekHours: 0, days: [] });
+    const report = buildTrends([emptyPrior, sampleWeek()], "2026-06-15");
+    expect(report?.hasComparison).toBe(false);
+    expect(report?.headlinePct).toBeUndefined();
+    expect(report?.totalLogged.deltaLabel).toBeUndefined();
+    expect(report?.longestFocus.deltaLabel).toBeUndefined();
+  });
+
   it("marks more invisible work as a bad trend", () => {
     const report = buildTrends([priorWeek(), sampleWeek()], "2026-06-15");
     // 30% invisible this week vs 25% last => +5pp, bad.

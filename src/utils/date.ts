@@ -1,3 +1,4 @@
+import { APP_LOCALE } from "./locale";
 export const WEEKDAY_LABELS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 export const SHORT_WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
@@ -37,7 +38,7 @@ export const formatWeekRange = (weekStart: Date) => {
   const weekEnd = addDays(weekStart, 6);
   const sameYear = weekStart.getFullYear() === weekEnd.getFullYear();
   const sameMonth = weekStart.getMonth() === weekEnd.getMonth();
-  const monthFormatter = new Intl.DateTimeFormat(undefined, { month: "short" });
+  const monthFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: "short" });
 
   if (sameMonth && sameYear) {
     return `${monthFormatter.format(weekStart)} ${weekStart.getDate()} - ${weekEnd.getDate()}, ${weekEnd.getFullYear()}`;
@@ -51,7 +52,7 @@ export const formatWeekRange = (weekStart: Date) => {
 };
 
 export const formatShortDate = (date: Date) => {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     month: "short",
     day: "numeric"
   }).format(date);
@@ -71,7 +72,7 @@ export const getIsoWeekNumber = (date: Date) => {
 
 export const formatWeekRangeCompact = (weekStart: Date) => {
   const weekEnd = addDays(weekStart, 6);
-  const monthFormatter = new Intl.DateTimeFormat(undefined, { month: "short" });
+  const monthFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: "short" });
   const startMonth = monthFormatter.format(weekStart).toUpperCase();
 
   if (weekStart.getMonth() === weekEnd.getMonth()) {
@@ -84,7 +85,7 @@ export const formatWeekRangeCompact = (weekStart: Date) => {
 
 export const formatHours = (hours: number, maxFractions = 1) => {
   const safeHours = Number.isFinite(hours) ? hours : 0;
-  return `${safeHours.toLocaleString(undefined, {
+  return `${safeHours.toLocaleString(APP_LOCALE, {
     minimumFractionDigits: safeHours % 1 === 0 ? 0 : 1,
     maximumFractionDigits: maxFractions
   })}h`;

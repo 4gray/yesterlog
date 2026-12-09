@@ -450,6 +450,16 @@ input:focus {
   align-items: center;
 }
 
+/* .switch-row is a <label>, so its text span would otherwise inherit the
+   mono uppercase field-caption style from `label > span` above. */
+.switch-row > span {
+  font-family: var(--font-sans);
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  color: inherit;
+}
+
 .switch-row strong {
   display: block;
   font-family: var(--font-display);

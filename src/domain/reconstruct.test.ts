@@ -228,6 +228,15 @@ describe("buildReconstructDay", () => {
       sendBtnLabel: "Log 2 entries in Jira",
       dayTag: "PAST DAY"
     });
+
+    // Before anything is placed the header leads with accounted time and the
+    // footer offers the manual flow instead of "0m reconstructed" / "Log 0 entries".
+    expect(getReconstructSummary({ ...day, reconstructedMinutes: 0, sendCount: 0 })).toMatchObject({
+      bigLabel: "1h 15m",
+      bigWord: "accounted",
+      sub: "· of 8h target",
+      sendBtnLabel: "Log time manually"
+    });
   });
 
   it("reconstructs an active day from your own commits", () => {

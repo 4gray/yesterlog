@@ -34,6 +34,38 @@ afterEach(() => {
 });
 
 describe("AddTimeModal retrospective start", () => {
+  it("opens a new entry on the nearest free slot instead of on top of logged time", () => {
+    act(() => {
+      root.render(
+        <AddTimeModal
+          date={new Date(2026, 5, 17, 14, 37)}
+          dateOptions={["2026-06-17"]}
+          ticketOptions={[ticket]}
+          isConfigured={true}
+          isLogging={false}
+          prefill={{ retrospective: true }}
+          timelineWorklogs={[
+            {
+              id: "wl-noon",
+              issueId: "ticket-2",
+              issueKey: "TB-7",
+              issueSummary: "Already logged",
+              authorAccountId: "me",
+              started: new Date(2026, 5, 17, 12, 0).toISOString(),
+              timeSpentSeconds: 2 * 3600
+            }
+          ]}
+          onClose={() => undefined}
+          onLog={async () => true}
+        />
+      );
+    });
+
+    // 12:37–14:37 would overlap 12:00–14:00; the closest free 2h slot starts at 14:00.
+    expect(container.querySelector<HTMLInputElement>('input[type="time"]')?.value).toBe("14:00");
+    expect(container.querySelector(".add-time-timeline-conflict")).toBeNull();
+  });
+
   it("keeps a new Week worklog ending at the modal clock time when its duration changes", () => {
     act(() => {
       root.render(

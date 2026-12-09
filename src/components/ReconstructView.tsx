@@ -541,7 +541,7 @@ export const ReconstructView = ({
                 <span className="mono recon-foot-gap">{summary.gapLabel}</span> {summary.footerTail}
               </div>
               <div className="recon-foot-actions">
-                <Button variant="primary" className="recon-send-btn" onClick={onLogTime} disabled={isComplete} title={isComplete ? summary.sendBtnLabel : "Open the Add Time flow to log these entries"}>
+                <Button variant={day.sendCount > 0 ? "primary" : "secondary"} className="recon-send-btn" onClick={onLogTime} disabled={isComplete} title={isComplete ? summary.sendBtnLabel : "Open the Add Time flow to log these entries"}>
                   <Send size={15} strokeWidth={2.2} />
                   {summary.sendBtnLabel}
                 </Button>

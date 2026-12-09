@@ -37,6 +37,7 @@ import { DEFAULT_WORKING_DAYS, WEEKDAY_OPTIONS, normalizeWorkingDays } from "../
 import { aiConnectionFromSettings, probeOllama, type OllamaStatus } from "../api/ollama";
 import { Button } from "./Button";
 import type { ThemeMode } from "./Sidebar";
+import { APP_LOCALE } from "../utils/locale";
 
 export interface RecurringEventDraft {
   id?: string;
@@ -228,8 +229,9 @@ const formatCheckedAt = (checkedAt?: string) => {
     return "NOT CHECKED YET";
   }
 
-  return `CHECKED ${new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
+  return `CHECKED ${new Intl.DateTimeFormat(APP_LOCALE, {
+    hour: "2-digit",
+    hourCycle: "h23",
     minute: "2-digit"
   }).format(new Date(checkedAt)).toUpperCase()}`;
 };

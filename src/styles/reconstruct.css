@@ -1014,6 +1014,14 @@
   filter: brightness(1.06);
 }
 
+/* Nothing drafted yet: the footer button only opens the manual Add Time flow,
+   so it stops competing with "Place everything" as a filled primary. */
+.recon-send-btn.secondary-button {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
 /* ============================ drag & drop ============================ */
 .recon-sig[draggable="true"] {
   cursor: grab;

@@ -35,6 +35,7 @@ import {
   runBackgroundTask,
   type RunJiraSync
 } from "./backgroundJiraRefresh";
+import { APP_LOCALE } from "../utils/locale";
 
 export interface JiraWorklogsClient {
   addWorklog(request: AddWorklogRequest): Promise<AddWorklogResult>;
@@ -249,7 +250,7 @@ export const useJiraWorklogs = ({
       const issueKey = payloads[0].issueKey;
       const duration = formatDuration(payloads[0].timeSpentSeconds / 3600);
       const dayNames = payloads.map((payload) =>
-        new Date(payload.startedISO).toLocaleDateString(undefined, { weekday: "long" })
+        new Date(payload.startedISO).toLocaleDateString(APP_LOCALE, { weekday: "long" })
       );
       setIsLogging(true);
       setLogError(undefined);
