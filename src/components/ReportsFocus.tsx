@@ -96,12 +96,12 @@ export const ReportsFocus = ({
 
       <div className="kpi-row">
         <div className="kpi">
-          <div className="kpi-label">LONGEST FOCUS BLOCK</div>
+          <div className="kpi-label">Longest focus block</div>
           <div className="kpi-value is-green">{formatMinutes(report.longestBlockMinutes)}</div>
           <div className="kpi-note">{report.longestBlockDayLabel ? `${report.longestBlockDayLabel} was deepest` : "—"}</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">DEEP-WORK SHARE</div>
+          <div className="kpi-label">Deep-work share</div>
           <div className="kpi-value">
             {report.deepSharePct}
             <span className="unit">%</span>
@@ -109,7 +109,7 @@ export const ReportsFocus = ({
           <div className="kpi-note">blocks ≥ 45 min</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">CONTEXT SWITCHES</div>
+          <div className="kpi-label">Context switches</div>
           <div className="kpi-value">
             {report.contextSwitches}
             {switchesDelta !== undefined && switchesDelta !== 0 ? (

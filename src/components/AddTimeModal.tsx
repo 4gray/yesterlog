@@ -764,7 +764,7 @@ export const AddTimeModal = ({
           ) : isTicketView ? (
             <>
               <div className="modal-label-row">
-                <div className="modal-label">TICKET</div>
+                <div className="modal-label">Ticket</div>
                 {isEditingWorklog && (
                   <button
                     type="button"
@@ -868,7 +868,7 @@ export const AddTimeModal = ({
                 <div className="add-time-ticket-form">
                   <div className="modal-grid">
                     <div className="modal-col">
-                      <div className="modal-label">DURATION</div>
+                      <div className="modal-label">Duration</div>
                       <AddTimeDurationPicker
                         seconds={durationSeconds}
                         presets={PRESETS}
@@ -885,7 +885,7 @@ export const AddTimeModal = ({
                       />
                     </div>
                     <div className="modal-col">
-                      <div className="modal-label">STARTED</div>
+                      <div className="modal-label">Started</div>
                       <div className="modal-started">
                         <DaySelector dateOptions={selectableDateOptions} value={dateStr} onChange={selectStartedDate} />
                         <label className="input-chip">
@@ -939,7 +939,7 @@ export const AddTimeModal = ({
                     </div>
                   )}
 
-                  <div className="modal-label add-time-description-label">WORK DESCRIPTION</div>
+                  <div className="modal-label add-time-description-label">Work description</div>
                   <textarea
                     className="note-textarea"
                     placeholder={isEditingWorklog ? "Update the Jira worklog comment" : "Add a note… syncs to the Jira worklog comment"}
@@ -978,7 +978,7 @@ export const AddTimeModal = ({
                 rows={4}
               />
               <div className="personal-note-section">
-                <div className="modal-label">TYPE</div>
+                <div className="modal-label">Type</div>
                 <div className="note-category-tabs" role="radiogroup" aria-label="Note type">
                   <button
                     type="button"
@@ -1021,7 +1021,7 @@ export const AddTimeModal = ({
                 </label>
               </div>
               <div className="personal-note-duration">
-                <div className="modal-label">TIME SPENT</div>
+                <div className="modal-label">Time spent</div>
                 <AddTimeDurationPicker
                   seconds={durationSeconds}
                   presets={PERSONAL_NOTE_PRESETS}
@@ -1105,7 +1105,7 @@ export const AddTimeModal = ({
           )}
           <div className="modal-foot-actions">
             <button type="button" className="modal-cancel" onClick={onClose}>
-              CANCEL
+              Cancel
             </button>
             {(!isRecurringView || recurringCandidates.length > 0) && (
               <Button

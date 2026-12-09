@@ -182,7 +182,7 @@ describe("ReportsView", () => {
     expect(markup).toContain("Interview feedback");
     expect(markup).toContain("1:1 with Dana");
     expect(markup).toContain("LOCAL");
-    expect(markup).toContain("THIS WEEK");
+    expect(markup).toContain("This week");
     expect(markup).toContain("Previous week");
     expect(markup).toContain("Next week");
   });
@@ -481,7 +481,7 @@ describe("ReportsView Trends tab", () => {
     const weeks = [populatedWeek("2026-06-01", 22), populatedWeek("2026-06-08", 18), populatedWeek("2026-06-15", 24)];
     const markup = renderReports("trends", weeks[2], weeks);
 
-    expect(markup).toContain("TOTAL LOGGED");
+    expect(markup).toContain("Total logged");
     expect(markup).toContain("VS LAST WEEK");
     expect(markup).toContain("overlay-chart");
     expect(markup).toContain("spark-bars");

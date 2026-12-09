@@ -209,16 +209,16 @@ export const ReportsTrends = ({
 
   const kpis: Array<{ label: string; kpi: TrendKpiView; valueClass?: string }> = [
     {
-      label: "TOTAL LOGGED",
+      label: "Total logged",
       kpi: { ...report.totalLogged, figure: formatDuration(report.totalLoggedHours) }
     },
     {
-      label: "INVISIBLE WORK",
+      label: "Invisible work",
       kpi: { ...report.invisible, figure: `${report.invisiblePct}%` },
       valueClass: "is-purple"
     },
     {
-      label: "LONGEST FOCUS",
+      label: "Longest focus",
       kpi: { ...report.longestFocus, figure: formatDuration(report.longestFocusMinutes / 60) }
     }
   ];

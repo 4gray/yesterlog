@@ -88,7 +88,7 @@ export const WeekHeader = ({
         {onOpenRecap && (
           <button type="button" className="calendar-recap-link" onClick={onOpenRecap}>
             <Sparkles size={14} />
-            RECAP THIS WEEK
+            Recap this week
           </button>
         )}
         {savedRecapCount > 0 && (
@@ -110,7 +110,7 @@ export const WeekHeader = ({
         </Button>
         <Button variant="primary" className="add-time-button" onClick={() => onAddTime()}>
           <Plus size={13} strokeWidth={2.4} />
-          ADD TIME
+          Add time
         </Button>
       </div>
     </div>

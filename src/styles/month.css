@@ -61,9 +61,8 @@
   white-space: nowrap;
   flex: none;
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.05em;
   color: var(--text-strong);
   background: var(--bg-raised);
   border: 1px solid var(--border);

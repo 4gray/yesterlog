@@ -176,7 +176,7 @@ export const TicketDetailsDialog = ({
           </div>
 
           <div className="ticket-details-description">
-            <div className="modal-label">DESCRIPTION</div>
+            <div className="modal-label">Description</div>
             {details?.descriptionAdf ? (
               <AdfRenderer document={details.descriptionAdf} fallback={description} />
             ) : (

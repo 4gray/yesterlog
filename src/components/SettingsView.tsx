@@ -1166,7 +1166,7 @@ export const SettingsView = ({
           <div className="recurring-editor">
             <div className="recurring-editor-grid">
               <label className="recurring-field grow">
-                <span>TITLE</span>
+                <span>Title</span>
                 <input
                   type="text"
                   placeholder="e.g. Daily Standup"
@@ -1176,7 +1176,7 @@ export const SettingsView = ({
                 />
               </label>
               <label className="recurring-field">
-                <span>TIME</span>
+                <span>Time</span>
                 <input
                   type="time"
                   value={recurringForm.localTime}

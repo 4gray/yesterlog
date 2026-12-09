@@ -44,7 +44,7 @@ export const AddTimeRecurringForm = ({
 
     {candidates.length > 0 ? (
       <>
-        <div className="modal-label">SCHEDULED THIS DAY — NOT YET LOGGED</div>
+        <div className="modal-label">Scheduled this day — not yet logged</div>
         <div className="recurring-picker" role="radiogroup" aria-label="Recurring event">
           {candidates.map((event) => {
             const isSelected = event.id === selectedEvent?.id;
@@ -67,7 +67,7 @@ export const AddTimeRecurringForm = ({
         </div>
 
         <div className="personal-note-duration">
-          <div className="modal-label">TIME SPENT</div>
+          <div className="modal-label">Time spent</div>
           <div className="duration-picker">
             <div className="personal-note-time">{formatRecurringMinutes(minutes)}</div>
             <div className="modal-presets">

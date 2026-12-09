@@ -39,15 +39,15 @@ export type ThemeMode = "light" | "dark";
 export const NO_HIDDEN_VIEWS: ReadonlySet<AppView> = new Set();
 
 const NAV: Array<{ id: Exclude<AppView, "settings">; label: string; Icon: typeof Sun }> = [
-  { id: "today", label: "TODAY", Icon: Sun },
-  { id: "week", label: "WEEK", Icon: Calendar },
-  { id: "month", label: "MONTH", Icon: CalendarDays },
-  { id: "recon", label: "RECONSTRUCT", Icon: History },
-  { id: "review", label: "REVIEW", Icon: GitPullRequest },
-  { id: "tickets", label: "TICKETS", Icon: Tag },
-  { id: "notes", label: "NOTES", Icon: NotebookPen },
-  { id: "reports", label: "REPORTS", Icon: LineChart },
-  { id: "recap", label: "RECAP", Icon: Sparkles }
+  { id: "today", label: "Today", Icon: Sun },
+  { id: "week", label: "Week", Icon: Calendar },
+  { id: "month", label: "Month", Icon: CalendarDays },
+  { id: "recon", label: "Reconstruct", Icon: History },
+  { id: "review", label: "Review", Icon: GitPullRequest },
+  { id: "tickets", label: "Tickets", Icon: Tag },
+  { id: "notes", label: "Notes", Icon: NotebookPen },
+  { id: "reports", label: "Reports", Icon: LineChart },
+  { id: "recap", label: "Recap", Icon: Sparkles }
 ];
 
 /**
@@ -130,22 +130,22 @@ export const Sidebar = ({
         <button
           type="button"
           className={`nav-item ${view === "settings" ? "active" : ""}`}
-          aria-label="SETTINGS"
+          aria-label="Settings"
           onClick={() => onViewChange("settings")}
         >
           <Settings size={18} />
-          <span className="nav-label">SETTINGS</span>
+          <span className="nav-label">Settings</span>
           {settingsDirty && <span className="nav-dot" aria-label="Unsaved changes" />}
         </button>,
-        settingsDirty ? "SETTINGS · UNSAVED CHANGES" : "SETTINGS"
+        settingsDirty ? "Settings · unsaved changes" : "Settings"
       )}
 
       {withRailTip(
         <button type="button" className="nav-item sb-collapse" onClick={onToggleCollapse}>
           <ChevronsLeft className="collapse-ic" size={18} />
-          <span className="nav-label">COLLAPSE</span>
+          <span className="nav-label">Collapse</span>
         </button>,
-        "EXPAND SIDEBAR"
+        "Expand sidebar"
       )}
 
       <div className="sb-synced" title="Sync status">

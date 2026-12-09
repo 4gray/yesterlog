@@ -20,8 +20,8 @@ export interface WeekViewStripProps {
 }
 
 const VIEW_MODES: { mode: WeekViewMode; label: string; title: string }[] = [
-  { mode: "summary", label: "SUMMARY", title: "Show compact day summaries" },
-  { mode: "timeline", label: "TIMELINE", title: "Show days on a shared timeline" }
+  { mode: "summary", label: "Summary", title: "Show compact day summaries" },
+  { mode: "timeline", label: "Timeline", title: "Show days on a shared timeline" }
 ];
 
 /**

@@ -35,7 +35,7 @@ const renderStrip = (props: Partial<WeekViewStripProps> = {}) => {
 
 const findTodayButton = () =>
   Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
-    (button) => button.textContent === "TODAY"
+    (button) => button.textContent === "Today"
   );
 
 beforeEach(() => {
@@ -128,10 +128,10 @@ describe("WeekViewStrip", () => {
     const switcher = container.querySelector("[aria-label='Week view layout']");
     const summary = switcher?.querySelector<HTMLButtonElement>("button[aria-pressed='true']");
     const timeline = Array.from(switcher?.querySelectorAll("button") ?? []).find(
-      (button) => button.textContent === "TIMELINE"
+      (button) => button.textContent === "Timeline"
     );
 
-    expect(summary?.textContent).toBe("SUMMARY");
+    expect(summary?.textContent).toBe("Summary");
     act(() => timeline?.click());
     expect(onViewModeChange).toHaveBeenCalledWith("timeline");
   });

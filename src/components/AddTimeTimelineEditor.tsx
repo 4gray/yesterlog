@@ -137,7 +137,7 @@ export const AddTimeTimelineEditor = ({
     <section className="add-time-timeline" aria-label="Visual time range editor">
       <div className="add-time-timeline-head">
         <div>
-          <span className="modal-label">DAY MAP</span>
+          <span className="modal-label">Day map</span>
           <strong aria-live="polite">
             {minuteToLabel(liveRange.startMin)} <span aria-hidden="true">→</span> {endLabel(liveRange.endMin)}
             <em>{formatClock(Math.round((liveRange.endMin - liveRange.startMin) * 60))}</em>

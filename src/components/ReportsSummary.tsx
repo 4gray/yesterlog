@@ -299,13 +299,13 @@ export const ReportsSummary = ({
 
       <div className="kpi-row">
         <div className="kpi">
-          <div className="kpi-label">DAILY AVERAGE</div>
+          <div className="kpi-label">Daily average</div>
           <div className="kpi-value">{formatDuration(stats.dailyAverage)}</div>
           <DeltaChip value={deltas?.dailyAverage} unit="hours" graded={false} />
           <div className="kpi-note">across {stats.activeDayCount} active days</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">DAYS ON TARGET</div>
+          <div className="kpi-label">Days on target</div>
           <div className="kpi-value">
             {stats.completeDayCount} <span className="unit">/ {targetDayCount}</span>
           </div>
@@ -315,13 +315,13 @@ export const ReportsSummary = ({
           </div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">TICKETS TOUCHED</div>
+          <div className="kpi-label">Tickets touched</div>
           <div className="kpi-value">{stats.ticketCount}</div>
           <DeltaChip value={deltas?.ticketsTouched} unit="count" graded={false} />
           <div className="kpi-note">across {stats.projectCount || 0} projects</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">BILLABLE</div>
+          <div className="kpi-label">Billable</div>
           <div className="kpi-value">
             {billablePct}
             <span className="unit">%</span>

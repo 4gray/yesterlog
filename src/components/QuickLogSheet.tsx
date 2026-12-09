@@ -288,7 +288,7 @@ export const QuickLogSheet = ({
           </span>
           <div className="quicklog-actions">
             <button type="button" className="quicklog-cancel" onClick={onCancel}>
-              CANCEL
+              Cancel
             </button>
             <button
               type="button"
