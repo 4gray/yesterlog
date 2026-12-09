@@ -6,11 +6,11 @@ import { formatDuration } from "../utils/date";
 import {
   LegendChip,
   ReportEmpty,
-  ReportPageHeader,
   ReportPanel,
   ReportWeekControls,
   reportWeekEyebrow
 } from "./reportsShared";
+import { PageHeader } from "./PageHeader";
 
 interface ReportsCompositionProps {
   weekState: WeekState;
@@ -39,7 +39,7 @@ export const ReportsComposition = ({
   );
 
   const header = (
-    <ReportPageHeader
+    <PageHeader
       eyebrow={reportWeekEyebrow(weekState.weekKey)}
       figure={report.invisiblePct}
       unit="% invisible"

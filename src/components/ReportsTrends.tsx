@@ -7,11 +7,11 @@ import { formatDuration, formatHours } from "../utils/date";
 import {
   LegendChip,
   ReportEmpty,
-  ReportPageHeader,
   ReportPanel,
   ReportWeekControls,
   reportWeekEyebrow
 } from "./reportsShared";
+import { PageHeader } from "./PageHeader";
 
 interface ReportsTrendsProps {
   weekState: WeekState;
@@ -178,7 +178,7 @@ export const ReportsTrends = ({
       ? "0"
       : `${report.totalLogged.deltaUp ? "+" : "−"}${report.headlinePct}`;
   const header = (
-    <ReportPageHeader
+    <PageHeader
       eyebrow={reportWeekEyebrow(weekState.weekKey)}
       figure={headlineFigure}
       unit={report?.hasComparison ? (comparison === "4week" ? "% vs avg" : "% vs last") : undefined}

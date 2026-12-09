@@ -14,12 +14,12 @@ import { TicketKeyLink } from "./TicketKeyLink";
 import {
   LegendChip,
   ReportEmpty,
-  ReportPageHeader,
   ReportPanel,
   ReportWeekControls,
   reportWeekEyebrow
 } from "./reportsShared";
 import { APP_LOCALE } from "../utils/locale";
+import { PageHeader } from "./PageHeader";
 
 interface ReportsReviewsProps {
   weekState: WeekState;
@@ -100,7 +100,7 @@ export const ReportsReviews = ({
     />
   );
   const header = (
-    <ReportPageHeader
+    <PageHeader
       eyebrow={reportWeekEyebrow(weekState.weekKey)}
       figure={result ? formatSeconds(report.peerReview.totalSeconds) : "—"}
       unit={result ? "review effort" : undefined}

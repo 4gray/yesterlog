@@ -148,14 +148,13 @@
     flex: 1 1 50%;
   }
 
-  .review-header {
+  .page-header-row {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .review-actions {
-    width: 100%;
-    flex-wrap: wrap;
+  .page-actions {
+    justify-content: flex-start;
   }
 
   .review-kpis {
@@ -409,33 +408,8 @@
     padding: 20px 18px 36px;
   }
 
-  .review-header {
-    padding: 28px 30px 24px;
-  }
-
-  .review-header .big-figure {
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 52px;
-  }
-
-  .review-header .big-figure .unit {
-    font-size: 20px;
-  }
-
-  .review-figure-row {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .review-figure-row .sub {
-    max-width: 24ch;
-    line-height: 1.45;
-  }
-
-  .review-actions .sync-button,
-  .review-actions .review-log-button {
+  .review-header .sync-button,
+  .review-header .review-log-button {
     flex: 1 1 142px;
     justify-content: center;
   }

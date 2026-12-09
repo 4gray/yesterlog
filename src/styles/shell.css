@@ -27,9 +27,6 @@
 .week-header,
 .month-header,
 .today-header,
-.review-header,
-.tickets-header,
-.reports-header,
 .settings-header {
   -webkit-app-region: drag;
 }

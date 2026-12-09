@@ -23,6 +23,7 @@ import { EmptyState } from "./EmptyState";
 import { Modal } from "./Modal";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { WeekNavigator } from "./WeekNavigator";
+import { PageHeader } from "./PageHeader";
 import { APP_LOCALE } from "../utils/locale";
 
 interface ReviewViewProps {
@@ -641,28 +642,28 @@ export const ReviewView = ({
 
   return (
     <div className="view view-scroll">
-      <div className="review-header">
-        <div className="compact-header-row">
-          <div className="eyebrow">REVIEW — WEEK {weekNumber}</div>
-          <span className="compact-figure">{formatDuration(stats.unloggedSeconds / 3600)} to log</span>
-          <span className="sub">
-            {stats.unloggedCount} of {stats.sessionCount} sessions · {rangeLabel}
-          </span>
-        </div>
-
-        <div className="review-actions">
-          <Button variant="secondary" className="sync-button" onClick={onSync} disabled={isSyncing || !isConfigured} title={isConfigured ? "Sync Bitbucket reviews" : "Connect Bitbucket in settings to sync reviews"}>
-            {isSyncing ? <Loader2 className="spin" size={14} /> : <RotateCw size={14} strokeWidth={2} />}
-            Sync
-          </Button>
-          <Button variant="primary" className="review-log-button" onClick={openLogDialog} disabled={isLogging || selectedIds.length === 0}>
-            {isLogging ? <Loader2 className="spin" size={15} /> : <Check size={15} strokeWidth={2.4} />}
-            LOG {selectedIds.length} {selectedIds.length === 1 ? "SESSION" : "SESSIONS"}
-          </Button>
-          <div className="week-divider" />
-          <WeekNavigator onPreviousWeek={onPreviousWeek} onCurrentWeek={onCurrentWeek} onNextWeek={onNextWeek} />
-        </div>
-      </div>
+      <PageHeader
+        className="review-header"
+        eyebrow={`REVIEW · WEEK ${weekNumber} · ${rangeLabel}`}
+        figure={formatDuration(stats.unloggedSeconds / 3600)}
+        unit="to log"
+        accent="var(--purple)"
+        caption={`${stats.unloggedCount} of ${stats.sessionCount} ${stats.sessionCount === 1 ? "session" : "sessions"} not logged yet`}
+        controls={
+          <>
+            <Button variant="secondary" className="sync-button" onClick={onSync} disabled={isSyncing || !isConfigured} title={isConfigured ? "Sync Bitbucket reviews" : "Connect Bitbucket in settings to sync reviews"}>
+              {isSyncing ? <Loader2 className="spin" size={14} /> : <RotateCw size={14} strokeWidth={2} />}
+              Sync
+            </Button>
+            <Button variant="primary" className="review-log-button" onClick={openLogDialog} disabled={isLogging || selectedIds.length === 0}>
+              {isLogging ? <Loader2 className="spin" size={15} /> : <Check size={15} strokeWidth={2.4} />}
+              Log {selectedIds.length} {selectedIds.length === 1 ? "session" : "sessions"}
+            </Button>
+            <div className="week-divider" />
+            <WeekNavigator onPreviousWeek={onPreviousWeek} onCurrentWeek={onCurrentWeek} onNextWeek={onNextWeek} />
+          </>
+        }
+      />
 
       <div className="review-kpis">
         <div className="review-kpi">

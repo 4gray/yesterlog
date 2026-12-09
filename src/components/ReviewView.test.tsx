@@ -166,7 +166,7 @@ describe("ReviewView", () => {
       />
     );
 
-    expect(markup).toContain("REVIEW — WEEK 25");
+    expect(markup).toContain("REVIEW · WEEK 25");
     expect(markup).toContain("PR #214");
     expect(markup).toContain("REVIEWED BY ME");
     expect(markup).toContain("MY PRS");
@@ -175,7 +175,7 @@ describe("ReviewView", () => {
     expect(markup).toContain("Active interrupt handling for poller");
     expect(markup).toContain("author: Feature Author");
     expect(markup).toContain("YLOG-328");
-    expect(markup).toContain("LOG 1 SESSION");
+    expect(markup).toContain("Log 1 session");
   });
 
   it("renders logged review sessions with Jira target, actual duration, and estimate delta", () => {
@@ -212,7 +212,7 @@ describe("ReviewView", () => {
     expect(markup).toContain("suggested 45m");
     expect(markup).toContain("+15m");
     expect(markup).toContain("YLOG-328");
-    expect(markup).toContain("LOG 0 SESSIONS");
+    expect(markup).toContain("Log 0 sessions");
   });
 
   it("keeps the confirm dialog scoped to manually selected sessions after editing duration", async () => {
@@ -245,10 +245,10 @@ describe("ReviewView", () => {
       container.querySelector<HTMLButtonElement>("[aria-label='Select PR 215']")?.click();
     });
 
-    expect(getButtonByText("LOG 1 SESSION").disabled).toBe(false);
+    expect(getButtonByText("Log 1 session").disabled).toBe(false);
 
     act(() => {
-      getButtonByText("LOG 1 SESSION").click();
+      getButtonByText("Log 1 session").click();
     });
 
     expect(container.querySelectorAll(".review-dialog-item")).toHaveLength(1);
@@ -294,7 +294,7 @@ describe("ReviewView", () => {
     });
 
     act(() => {
-      getButtonByText("LOG 1 SESSION").click();
+      getButtonByText("Log 1 session").click();
     });
 
     const schedule = container.querySelector<HTMLElement>(".review-dialog-schedule");

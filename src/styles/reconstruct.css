@@ -20,17 +20,6 @@
 }
 
 /* ---- header ---- */
-.recon-header {
-  flex: none;
-  padding: 20px var(--header-pad-x) 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  border-bottom: 1px solid var(--line);
-  -webkit-app-region: drag;
-}
-
 .recon-controls {
   display: flex;
   align-items: center;

@@ -21,7 +21,7 @@ import { PrReviewFlow } from "./PrReviewFlow";
 import { customAnalyticsRange, previousAnalyticsRange } from "../domain/prAnalyticsPeriods";
 import { reviewFlowEvidence } from "../domain/prReviewFlow";
 import { demoPrAnalytics } from "../demo/prAnalytics";
-import { ReportPageHeader } from "./reportsShared";
+import { PageHeader } from "./PageHeader";
 
 interface Props {
   settings: AppSettings;
@@ -209,7 +209,7 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
   const rangeLabel = `${range.start.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} – ${addDays(range.end, -1).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
   return (
     <>
-      <ReportPageHeader
+      <PageHeader
         eyebrow={
           <>
             REPORTS · BITBUCKET {isDemo && <span className="pa-badge">Sample data</span>}

@@ -13,47 +13,6 @@ export const reportWeekEyebrow = (weekKey: string) => {
 };
 
 /**
- * The one header every Reports tab uses, so switching tabs never changes the
- * page's shape: eyebrow (where you are), one figure line of the same size on
- * every tab, an optional details row, and controls on the right. The active
- * tab already names the page, so the eyebrow does not repeat it.
- */
-export const ReportPageHeader = ({
-  eyebrow,
-  figure,
-  unit,
-  accent,
-  caption,
-  details,
-  controls
-}: {
-  eyebrow: ReactNode;
-  figure: ReactNode;
-  unit?: ReactNode;
-  /** Colour token for the figure, e.g. "var(--purple)". Defaults to bright. */
-  accent?: string;
-  caption?: ReactNode;
-  /** Optional second row under the figure (Summary's billable split and categories). */
-  details?: ReactNode;
-  controls?: ReactNode;
-}) => (
-  <div className="reports-header report-page-header">
-    <div className="report-page-heading">
-      <div className="eyebrow">{eyebrow}</div>
-      <div className="report-page-figure-row">
-        <span className="report-page-figure" style={accent ? { color: accent } : undefined}>
-          {figure}
-          {unit ? <span className="unit"> {unit}</span> : null}
-        </span>
-        {caption ? <span className="report-page-caption">{caption}</span> : null}
-      </div>
-      {details ? <div className="report-page-details">{details}</div> : null}
-    </div>
-    {controls ? <div className="reports-actions">{controls}</div> : null}
-  </div>
-);
-
-/**
  * Controls shared by every week-based tab: the recap action (absent when Recap
  * is off in Labs), any tab-specific control, then the week navigator.
  */

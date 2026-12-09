@@ -38,6 +38,7 @@ import { formatReconDuration } from "../domain/reconstruct";
 import type { AppSyncState } from "../app/useSyncControls";
 import type { AiProvider } from "../../shared/types";
 import { EmptyState } from "./EmptyState";
+import { PageHeader } from "./PageHeader";
 
 export interface ReconstructDateLabels {
   /** "WEDNESDAY 17 JUNE" */
@@ -193,16 +194,14 @@ export const ReconstructView = ({
   return (
     <div className="view recon-view">
       {/* ---- header ---- */}
-      <header className="recon-header">
-        {/* The stepper's day pill already carries the date, so the eyebrow stays short. */}
-        <div className="compact-header-row">
-          <div className="eyebrow">RECONSTRUCT</div>
-          <span className="compact-figure">
-            {summary.bigLabel} {summary.bigWord}
-          </span>
-          <span className="sub">{summary.sub}</span>
-        </div>
-
+      {/* The stepper's day pill already carries the date, so the eyebrow stays short. */}
+      <PageHeader
+        className="recon-header"
+        eyebrow="RECONSTRUCT"
+        figure={summary.bigLabel}
+        unit={summary.bigWord}
+        caption={summary.sub.replace(/^·\s*/, "")}
+        controls={
         <div className="recon-controls">
           <div className="recon-stepper">
             <button
@@ -273,7 +272,8 @@ export const ReconstructView = ({
             </button>
           ) : null}
         </div>
-      </header>
+        }
+      />
 
       {/* ---- banner ---- */}
       {isComplete && (
