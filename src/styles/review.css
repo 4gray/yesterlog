@@ -57,10 +57,9 @@
 
 .review-filter-label,
 .review-filter-hint {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--dim);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .review-filter-hint {
@@ -80,14 +79,14 @@
   border-radius: var(--radius-md);
   color: var(--muted);
   background: transparent;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .review-filter-toggle button.active {
+  font-weight: 600;
   color: var(--blue);
   border-color: rgba(79, 124, 255, 0.42);
   background: rgba(79, 124, 255, 0.1);
@@ -123,10 +122,9 @@
 
 .review-target-label,
 .review-target-hint {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--dim);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .review-target-hint {
@@ -145,14 +143,14 @@
   border-radius: var(--radius-md);
   color: var(--muted);
   background: transparent;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
 }
 
 .review-target-toggle button.active {
+  font-weight: 600;
   border-color: rgba(188, 155, 255, 0.72);
   color: #211536;
   background: var(--purple);
