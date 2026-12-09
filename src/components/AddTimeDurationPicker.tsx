@@ -1,4 +1,5 @@
 import { formatClock } from "../utils/date";
+import { Segmented } from "./Segmented";
 import type { JiraDurationUnit } from "../utils/date";
 
 export type DurationMode = "preset" | "custom";
@@ -98,19 +99,13 @@ export const AddTimeDurationPicker = ({
           onBlur={onCustomAmountBlur}
           aria-label={customAmountLabel}
         />
-        <div className="custom-unit-toggle" aria-label="Custom duration unit">
-          {CUSTOM_UNITS.map((unit) => (
-            <button
-              type="button"
-              key={unit.unit}
-              className={customUnit === unit.unit ? "active" : ""}
-              aria-pressed={customUnit === unit.unit}
-              onClick={() => onCustomUnitChange(unit.unit)}
-            >
-              {unit.label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Custom duration unit"
+          tone="accent"
+          value={customUnit}
+          onChange={onCustomUnitChange}
+          options={CUSTOM_UNITS.map((unit) => ({ value: unit.unit, label: unit.label }))}
+        />
         <span className="custom-duration-hint">1D = 8h · 1W = 40h</span>
       </div>
     )}

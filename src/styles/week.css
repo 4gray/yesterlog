@@ -1538,49 +1538,6 @@
   border-color: color-mix(in srgb, var(--amber) 40%, transparent);
 }
 
-/* ===================== Week · switchable shared timeline ===================== */
-
-.week-view-switch {
-  display: flex;
-  flex: none;
-  align-items: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.week-view-switch button {
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 500;
-  transition: color 120ms ease, background 120ms ease;
-}
-
-.week-view-switch button:hover {
-  color: var(--text-strong);
-}
-
-.week-view-switch button.is-active {
-  color: var(--text);
-  font-weight: 600;
-  background: var(--bg-active);
-}
-
-/* Inset, because the segmented container clips overflow. */
-.week-view-switch button:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: -2px;
-}
-
 .week-timeline {
   flex: 1;
   min-width: 0;

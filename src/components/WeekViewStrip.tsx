@@ -2,6 +2,7 @@ import { SYNC_DOT_STATE, type AppSyncState } from "../app/syncStatus";
 import { formatWeekRangeCompact } from "../utils/date";
 import type { WeekViewMode } from "./useWeekViewMode";
 import { WeekNavigator } from "./WeekNavigator";
+import { Segmented } from "./Segmented";
 
 export interface WeekViewStripProps {
   weekStart: Date;
@@ -66,20 +67,13 @@ export const WeekViewStrip = ({
           {syncLabel}
         </button>
 
-        <div className="week-view-switch" role="group" aria-label="Week view layout">
-          {VIEW_MODES.map(({ mode, label, title }) => (
-            <button
-              key={mode}
-              type="button"
-              className={viewMode === mode ? "is-active" : ""}
-              aria-pressed={viewMode === mode}
-              title={title}
-              onClick={() => onViewModeChange(mode)}
-            >
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Week view layout"
+          className="week-view-switch"
+          value={viewMode}
+          onChange={onViewModeChange}
+          options={VIEW_MODES.map(({ mode, label, title }) => ({ value: mode, label, title }))}
+        />
       </div>
     </div>
   );

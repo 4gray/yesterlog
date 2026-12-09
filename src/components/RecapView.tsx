@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
+import { Segmented } from "./Segmented";
 import {
   Bookmark, Check, ChevronLeft, ChevronRight, Copy, Download, ExternalLink, FileDown,
   Link2, Loader2, Pencil, Printer, RefreshCw, Save, Sparkles, Target, MessageSquare,
@@ -234,7 +235,7 @@ export const RecapView = ({ workspace: ws, onOpenCalendar }: RecapViewProps) => 
     <div className="recap-layout">
       <aside className="recap-controls">
         <section><h2>Format</h2><div className="recap-format-list">{FORMATS.map(({ id, Icon }) => <button key={id} className={ws.format === id ? "active" : ""} onClick={() => ws.setFormat(id)} disabled={Boolean(ws.selectedSaved)}><Icon size={15} /><span>{recapFormatMeta[id].label}</span>{ws.format === id && <Check size={14} />}</button>)}</div></section>
-        <hr /><section><h2>Period</h2><div className="recap-segments">{(["week", "month", "quarter"] as RecapPeriod[]).map((id) => <button key={id} className={ws.period === id ? "active" : ""} onClick={() => ws.setPeriod(id)} disabled={Boolean(ws.selectedSaved)}>{id}</button>)}</div>
+        <hr /><section><h2>Period</h2><Segmented label="Recap period" value={ws.period} onChange={ws.setPeriod} disabled={Boolean(ws.selectedSaved)} options={(["week", "month", "quarter"] as RecapPeriod[]).map((id) => ({ value: id, label: id[0].toUpperCase() + id.slice(1) }))} />
           <div className="recap-stepper"><button onClick={() => ws.stepInterval(-1)} disabled={Boolean(ws.selectedSaved)}><ChevronLeft size={14} /></button><span>{ws.interval.label}</span><button onClick={() => ws.stepInterval(1)} disabled={!ws.canStepNext || Boolean(ws.selectedSaved)}><ChevronRight size={14} /></button></div>
           {draft && <p className="recap-coverage">{draft.coverage.jiraWeeks}/{draft.coverage.elapsedWeeks ?? draft.coverage.requestedWeeks} elapsed Jira weeks · {draft.coverage.bitbucketWeeks} Bitbucket weeks</p>}</section>
         <section><h2>Length</h2><input type="range" min="0" max="2" step="1" value={DETAILS.indexOf(ws.detail)} aria-label="Recap detail" onChange={(event) => ws.setDetail(DETAILS[Number(event.target.value)])} disabled={Boolean(ws.selectedSaved)} /><div className="recap-detail-buttons">{DETAILS.map((id) => <button key={id} className={ws.detail === id ? "active" : ""} onClick={() => ws.setDetail(id)} disabled={Boolean(ws.selectedSaved)}>{DETAIL_LABELS[id]}</button>)}</div></section>

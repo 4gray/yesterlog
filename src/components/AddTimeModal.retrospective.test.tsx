@@ -230,7 +230,7 @@ describe("AddTimeModal retrospective start", () => {
       amountInput?.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
-    const weekButton = [...container.querySelectorAll<HTMLButtonElement>(".custom-unit-toggle button")].find(
+    const weekButton = [...container.querySelectorAll<HTMLButtonElement>("[aria-label='Custom duration unit'] [role=radio]")].find(
       (button) => button.textContent === "W"
     );
     act(() => weekButton?.click());

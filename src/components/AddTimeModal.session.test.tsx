@@ -145,17 +145,17 @@ describe("AddTimeModal session state", () => {
     render();
     fill('[aria-label="Custom ticket duration amount"]', "2");
     click("D");
-    act(() => container.querySelector<HTMLInputElement>('input[value="forward"]')?.click());
+    act(() => button("Start on date").click());
     click("Personal note");
     expect(value(personalMinutes)).toBe("960");
     click("Log to ticket");
     expect(value('[aria-label="Custom ticket duration amount"]')).toBe("2");
-    expect(button("D").getAttribute("aria-pressed")).toBe("true");
-    expect(container.querySelector<HTMLInputElement>('input[value="forward"]')?.checked).toBe(true);
+    expect(button("D").getAttribute("aria-checked")).toBe("true");
+    expect(button("Start on date").getAttribute("aria-checked")).toBe("true");
     click("1h");
     click("Custom");
     expect(value('[aria-label="Custom ticket duration amount"]')).toBe("1");
-    expect(button("H").getAttribute("aria-pressed")).toBe("true");
+    expect(button("H").getAttribute("aria-checked")).toBe("true");
   });
 
   it("uses the new candidate's defaults when a recurring event disappears during sync", async () => {

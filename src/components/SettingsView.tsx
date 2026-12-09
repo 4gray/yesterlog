@@ -33,6 +33,8 @@ import { ALL_LABS_ON, LABS_FEATURES } from "../domain/labs";
 import { DEFAULT_WORKING_DAYS, WEEKDAY_OPTIONS, normalizeWorkingDays } from "../../shared/weekdays";
 import { aiConnectionFromSettings, probeOllama, type OllamaStatus } from "../api/ollama";
 import { Button } from "./Button";
+import { Segmented } from "./Segmented";
+import { Switch } from "./Switch";
 import type { ThemeMode } from "./Sidebar";
 import { APP_LOCALE } from "../utils/locale";
 
@@ -834,15 +836,12 @@ export const SettingsView = ({
             <strong>Use AI for day reconstruction</strong>
             <small>Draft worklog descriptions, group related commits, and suggest fills for gaps. Off by default — you stay in control.</small>
           </div>
-          <button
-            type="button"
-            className={`switch is-ai ${enabled ? "on" : ""}`}
-            aria-pressed={enabled}
-            aria-label={enabled ? "Disable AI" : "Enable AI"}
-            onClick={() => updateField("aiEnabled", !enabled)}
-          >
-            <span />
-          </button>
+          <Switch
+            className="is-ai"
+            checked={enabled}
+            label="Use AI for day reconstruction"
+            onCheckedChange={(checked) => updateField("aiEnabled", checked)}
+          />
         </div>
 
         <div className="inline-actions">
@@ -943,14 +942,11 @@ export const SettingsView = ({
             <strong>Center on the current time</strong>
             <small>Today and the current week open near “now.” Turn this off to always use your focus time.</small>
           </span>
-          <button
-            className={`switch ${(draft.timelineCenterOnNow ?? true) ? "on" : ""}`}
-            type="button"
-            aria-pressed={draft.timelineCenterOnNow ?? true}
-            onClick={() => updateField("timelineCenterOnNow", !(draft.timelineCenterOnNow ?? true))}
-          >
-            <span />
-          </button>
+          <Switch
+            label="Center on the current time"
+            checked={draft.timelineCenterOnNow ?? true}
+            onCheckedChange={(checked) => updateField("timelineCenterOnNow", checked)}
+          />
         </label>
       </div>
 
@@ -962,14 +958,7 @@ export const SettingsView = ({
             <strong>Daily reminder</strong>
             <small>Skip vacation days and completed weeks.</small>
           </span>
-          <button
-            className={`switch ${draft.remindersEnabled ? "on" : ""}`}
-            type="button"
-            aria-pressed={draft.remindersEnabled}
-            onClick={() => updateField("remindersEnabled", !draft.remindersEnabled)}
-          >
-            <span />
-          </button>
+          <Switch label="Daily reminder" checked={draft.remindersEnabled} onCheckedChange={(checked) => updateField("remindersEnabled", checked)} />
         </label>
 
         <label>
@@ -993,26 +982,16 @@ export const SettingsView = ({
         </div>
       </div>
 
-      <div className="theme-chips">
-        <button
-          type="button"
-          className={`theme-chip ${effectiveTheme === "light" ? "active" : ""}`}
-          aria-pressed={effectiveTheme === "light"}
-          onClick={() => onSelectTheme("light")}
-        >
-          <SunMedium size={14} />
-          LIGHT
-        </button>
-        <button
-          type="button"
-          className={`theme-chip ${effectiveTheme === "dark" ? "active" : ""}`}
-          aria-pressed={effectiveTheme === "dark"}
-          onClick={() => onSelectTheme("dark")}
-        >
-          <Moon size={14} />
-          DARK
-        </button>
-      </div>
+      <Segmented
+        label="Theme"
+        size="lg"
+        value={effectiveTheme}
+        onChange={onSelectTheme}
+        options={[
+          { value: "light", label: <><SunMedium size={14} /> Light</> },
+          { value: "dark", label: <><Moon size={14} /> Dark</> }
+        ]}
+      />
     </div>
   );
 
@@ -1255,15 +1234,11 @@ export const SettingsView = ({
           <div className="recurring-list">
             {recurringEvents.map((event) => (
               <div className={`recurring-row ${event.active ? "" : "is-inactive"}`} key={event.id}>
-                <button
-                  type="button"
-                  className={`switch ${event.active ? "on" : ""}`}
-                  aria-pressed={event.active}
-                  aria-label={event.active ? `Disable ${event.title}` : `Enable ${event.title}`}
-                  onClick={() => void onToggleRecurringEvent(event.id)}
-                >
-                  <span />
-                </button>
+                <Switch
+                  checked={event.active}
+                  label={`Active: ${event.title}`}
+                  onCheckedChange={() => void onToggleRecurringEvent(event.id)}
+                />
                 <div className="recurring-row-body">
                   <div className="recurring-row-head">
                     <strong>{event.title}</strong>
@@ -1318,15 +1293,7 @@ export const SettingsView = ({
                 {waitsForBitbucket ? " Shows up once Bitbucket is connected." : ""}
               </small>
             </span>
-            <button
-              type="button"
-              className={`switch ${enabled ? "on" : ""}`}
-              aria-pressed={enabled}
-              aria-label={`${feature.label}: ${enabled ? "on" : "off"}`}
-              onClick={() => onLabsChange(feature.id, !enabled)}
-            >
-              <span />
-            </button>
+            <Switch checked={enabled} label={feature.label} onCheckedChange={(checked) => onLabsChange(feature.id, checked)} />
           </div>
         );
       })}

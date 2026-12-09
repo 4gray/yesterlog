@@ -482,7 +482,7 @@ describe("ReportsView Trends tab", () => {
     const markup = renderReports("trends", weeks[2], weeks);
 
     expect(markup).toContain("Total logged");
-    expect(markup).toContain("VS LAST WEEK");
+    expect(markup).toContain("vs last week");
     expect(markup).toContain("overlay-chart");
     expect(markup).toContain("spark-bars");
     // The longer week-over-week line appears once a baseline exists.

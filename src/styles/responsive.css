@@ -292,6 +292,10 @@
     flex: 1;
   }
 
+  .week-view-switch .segmented-option {
+    flex: 1;
+  }
+
   /* Losing the elapsed-sync text keeps the nav and the view toggle usable. */
   .week-strip-sync {
     display: none;
@@ -341,10 +345,6 @@
   .add-time-button {
     flex: none;
     justify-content: center;
-  }
-
-  .week-view-switch button {
-    flex: 1;
   }
 
   /* Gone from the week toolbar, but Month and Review still render it. */
@@ -426,22 +426,15 @@
     padding-right: 30px;
   }
 
-  .review-filter-toggle {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .review-filter-toggle button {
-    padding: 0 10px;
-    white-space: normal;
-  }
-
+  .review-filter-toggle,
   .review-target-toggle {
+    width: auto;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .review-target-toggle button {
+  .review-filter-toggle .segmented-option,
+  .review-target-toggle .segmented-option {
     padding: 0 10px;
     white-space: normal;
   }

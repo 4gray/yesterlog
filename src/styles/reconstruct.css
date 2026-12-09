@@ -1327,13 +1327,8 @@
   color: var(--muted);
 }
 
-.switch.is-ai.on {
-  border-color: color-mix(in srgb, var(--ai) 50%, transparent);
-  background: color-mix(in srgb, var(--ai) 20%, transparent);
-}
-
-.switch.is-ai.on span {
-  background: var(--ai);
+.switch.is-ai {
+  --switch-accent: var(--ai);
 }
 
 .ai-card .inline-actions {

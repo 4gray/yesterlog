@@ -104,9 +104,9 @@ describe("AddTimeDurationPicker", () => {
     expect(input?.getAttribute("aria-label")).toBe("Custom duration amount");
     expect(container.querySelector(".custom-duration-hint")?.textContent).toBe("1D = 8h · 1W = 40h");
     expect(
-      Array.from(container.querySelectorAll<HTMLButtonElement>(".custom-unit-toggle button"))
+      Array.from(container.querySelectorAll<HTMLButtonElement>("[aria-label='Custom duration unit'] [role=radio]"))
         .find((button) => button.textContent === "D")
-        ?.getAttribute("aria-pressed")
+        ?.getAttribute("aria-checked")
     ).toBe("true");
 
     act(() => {
@@ -114,7 +114,7 @@ describe("AddTimeDurationPicker", () => {
         setInputValue(input, "2.25");
         input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
       }
-      Array.from(container.querySelectorAll<HTMLButtonElement>(".custom-unit-toggle button"))
+      Array.from(container.querySelectorAll<HTMLButtonElement>("[aria-label='Custom duration unit'] [role=radio]"))
         .find((button) => button.textContent === "W")
         ?.click();
     });

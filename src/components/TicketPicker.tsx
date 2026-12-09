@@ -13,6 +13,7 @@ import type { JiraTicket, TicketSortMode } from "../../shared/types";
 import { IssueTypeBadge } from "./IssueTypeBadge";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { TicketStatusBadge } from "./TicketStatusBadge";
+import { Segmented } from "./Segmented";
 
 export type TicketSearchHandler = (
   query: string,
@@ -484,28 +485,34 @@ export const TicketPicker = ({
 
               <div className="ticket-picker-sort-control">
                 <span className="ticket-picker-sort-label">Created</span>
-                <div className="ticket-picker-sort" role="radiogroup" aria-label="Sort tickets by created date">
-                  <button
-                    type="button"
-                    className={sortMode === "createdAsc" ? "active" : ""}
-                    aria-pressed={sortMode === "createdAsc"}
-                    title="Created date: oldest first"
-                    onClick={() => selectSortMode("createdAsc")}
-                  >
-                    <CalendarArrowUp size={12} strokeWidth={2} />
-                    <span>Oldest</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={sortMode === "createdDesc" ? "active" : ""}
-                    aria-pressed={sortMode === "createdDesc"}
-                    title="Created date: newest first"
-                    onClick={() => selectSortMode("createdDesc")}
-                  >
-                    <CalendarArrowDown size={12} strokeWidth={2} />
-                    <span>Newest</span>
-                  </button>
-                </div>
+                <Segmented
+                  label="Sort tickets by created date"
+                  size="sm"
+                  value={sortMode}
+                  onChange={selectSortMode}
+                  options={[
+                    {
+                      value: "createdAsc",
+                      title: "Created date: oldest first",
+                      label: (
+                        <>
+                          <CalendarArrowUp size={12} strokeWidth={2} />
+                          Oldest
+                        </>
+                      )
+                    },
+                    {
+                      value: "createdDesc",
+                      title: "Created date: newest first",
+                      label: (
+                        <>
+                          <CalendarArrowDown size={12} strokeWidth={2} />
+                          Newest
+                        </>
+                      )
+                    }
+                  ]}
+                />
               </div>
             </div>
 

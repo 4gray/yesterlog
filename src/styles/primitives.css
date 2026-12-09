@@ -344,3 +344,119 @@
   font-size: 10.5px;
   color: var(--dim);
 }
+
+/* Segmented (components/Segmented.tsx): the one single-choice toggle. A sunken
+   track with a raised active segment; .is-accent tints the active segment with
+   --segmented-accent (blue unless a view overrides it). */
+.segmented {
+  --segmented-accent: var(--blue);
+  display: inline-flex;
+  flex: none;
+  /* Never stretch to a grid/column parent: the track hugs its segments. */
+  width: fit-content;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-sunken);
+}
+
+.segmented-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.segmented.is-sm .segmented-option {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+.segmented.is-lg .segmented-option {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.segmented-option:hover:not(:disabled) {
+  color: var(--text-strong);
+}
+
+.segmented-option[aria-checked="true"] {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--bg-active);
+}
+
+.segmented.is-accent .segmented-option[aria-checked="true"] {
+  color: var(--segmented-accent);
+  background: color-mix(in srgb, var(--segmented-accent) 16%, transparent);
+}
+
+.segmented-option:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.segmented-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Switch (components/Switch.tsx): on/off toggle. Accent via --switch-accent. */
+.switch {
+  --switch-accent: var(--blue);
+  flex: none;
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--line-soft);
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.switch.on {
+  border-color: color-mix(in srgb, var(--switch-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--switch-accent) 20%, transparent);
+}
+
+.switch.on span {
+  transform: translateX(20px);
+  background: var(--switch-accent);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

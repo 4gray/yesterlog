@@ -307,7 +307,7 @@ test("Recap edits, versions, saves, reopens, exports, and deep-links", { timeout
     await page.locator(".recap-report").waitFor();
     assert.match(await page.evaluate(() => location.hash), /^#\/recap\?/);
 
-    await page.locator(".recap-segments").getByRole("button", { name: "week" }).click();
+    await page.getByRole("radiogroup", { name: "Recap period" }).getByRole("radio", { name: "Week" }).click();
     await page.locator(".recap-report").waitFor();
     await page.locator(".recap-format-list").getByRole("button", { name: /Manager update/ }).click();
     await page.locator(".recap-detail-buttons").getByRole("button", { name: "Standard" }).click();
@@ -343,7 +343,7 @@ test("Recap edits, versions, saves, reopens, exports, and deep-links", { timeout
     await page.getByRole("button", { name: "Refresh activity" }).waitFor();
     assert.doesNotMatch(await page.evaluate(() => location.hash), /saved=/);
     assert.ok(await page.locator(".recap-format-list button.active", { hasText: "CV bullets" }).isVisible());
-    assert.ok(await page.locator(".recap-segments button.active", { hasText: "week" }).isVisible());
+    assert.ok(await page.getByRole("radio", { name: "Week", checked: true }).isVisible());
     assert.ok(await page.locator(".recap-detail-buttons button.active", { hasText: "Detailed" }).isVisible());
 
     await clickNav(page, "Week", "week");
@@ -365,7 +365,7 @@ test("Recap edits, versions, saves, reopens, exports, and deep-links", { timeout
 
 test("week switches between Summary and Timeline and remembers the choice", { timeout: 60_000 }, async () => {
   await withDemoPage({ view: "week" }, async (page) => {
-    await page.getByRole("button", { name: "Timeline", exact: true }).click();
+    await page.getByRole("radio", { name: "Timeline", exact: true }).click();
     await page.locator(".week-timeline").waitFor();
     assert.equal(await page.locator(".week-timeline .cal-track").count(), 4);
     assert.ok(await page.getByText("drag a ticket onto the timeline to log time").isVisible());
@@ -374,7 +374,7 @@ test("week switches between Summary and Timeline and remembers the choice", { ti
     await clickNav(page, "Week", "week");
     await page.locator(".week-timeline").waitFor();
 
-    await page.getByRole("button", { name: "Summary", exact: true }).click();
+    await page.getByRole("radio", { name: "Summary", exact: true }).click();
     await page.locator(".week-grid").waitFor();
     assert.equal(await page.locator(".week-timeline").count(), 0);
   });
@@ -452,7 +452,7 @@ for (const view of ["today", "week"]) {
   test(`${view} drag-created slot survives entry-tab changes and saves the selected interval`, { timeout: 60_000 }, async () => {
     await withDemoPage({ view }, async (page) => {
       if (view === "week") {
-        await page.getByRole("button", { name: "Timeline", exact: true }).click();
+        await page.getByRole("radio", { name: "Timeline", exact: true }).click();
       }
       const track = page.locator('.cal-track[title="Drag an empty slot to log time"]').first();
       await track.waitFor();
@@ -547,11 +547,11 @@ test("today calendar confirms a pending recurring ritual into a committed block"
 test("settings handles theme changes and update release notes", { timeout: 60_000 }, async () => {
   await withDemoPage({ view: "settings", update: "available" }, async (page) => {
     await page.getByRole("button", { name: /Appearance/i }).click();
-    await page.getByRole("button", { name: "LIGHT" }).click();
+    await page.getByRole("radio", { name: "Light" }).click();
     await page.waitForSelector('.app-shell[data-theme="light"]');
     await page.waitForFunction(() => document.documentElement.classList.contains("theme-light"));
 
-    await page.getByRole("button", { name: "DARK" }).click();
+    await page.getByRole("radio", { name: "Dark" }).click();
     await page.waitForSelector('.app-shell[data-theme="dark"]');
     await page.waitForFunction(() => document.documentElement.classList.contains("theme-dark"));
 
@@ -599,11 +599,11 @@ test("PR analytics filters repositories and authors, drills into periods, and gr
     await page.locator("#pr-analytics-title").filter({ hasText: "Pull request analytics" }).waitFor();
     const created = () => page.locator(".pa-kpis button").first().locator("strong").innerText().then(Number);
     const mine = await created();
-    await page.getByRole("button", { name: "All", exact: true }).click();
+    await page.getByRole("radiogroup", { name: "PR author" }).getByRole("radio", { name: "All", exact: true }).click();
     assert.ok(await created() > mine, "All includes other authors");
     await page.getByRole("combobox", { name: "Repository", exact: true }).selectOption("auth");
     assert.ok(await created() < mine, "One repository narrows the pooled cohort");
-    await page.getByRole("group", { name: "Group by" }).getByRole("button", { name: "Month", exact: true }).click();
+    await page.getByRole("radiogroup", { name: "Group by" }).getByRole("radio", { name: "Month", exact: true }).click();
     assert.ok(await page.locator(".pa-bars button").count() < 12);
     const period = page.locator(".pa-bars button").first();
     const count = Number((await period.getAttribute("aria-label")).match(/(\d+) created/)[1]);
