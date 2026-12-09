@@ -12,6 +12,7 @@ import {
   reportWeekEyebrow
 } from "./reportsShared";
 import { PageHeader } from "./PageHeader";
+import { Segmented } from "./Segmented";
 
 interface ReportsTrendsProps {
   weekState: WeekState;
@@ -149,26 +150,15 @@ export const ReportsTrends = ({
   );
 
   const toggle = (
-    <div className="report-segmented" role="tablist" aria-label="Comparison window">
-      <button
-        type="button"
-        role="tab"
-        aria-selected={comparison === "last"}
-        className={comparison === "last" ? "is-active" : ""}
-        onClick={() => setComparison("last")}
-      >
-        VS LAST WEEK
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={comparison === "4week"}
-        className={comparison === "4week" ? "is-active" : ""}
-        onClick={() => setComparison("4week")}
-      >
-        4-WEEK
-      </button>
-    </div>
+    <Segmented
+      label="Comparison window"
+      value={comparison}
+      onChange={setComparison}
+      options={[
+        { value: "last", label: "vs last week" },
+        { value: "4week", label: "4-week average" }
+      ]}
+    />
   );
 
   // A flat week is "0%", never a signed "−0%".

@@ -22,6 +22,7 @@ import { customAnalyticsRange, previousAnalyticsRange } from "../domain/prAnalyt
 import { reviewFlowEvidence } from "../domain/prReviewFlow";
 import { demoPrAnalytics } from "../demo/prAnalytics";
 import { PageHeader } from "./PageHeader";
+import { Segmented } from "./Segmented";
 
 interface Props {
   settings: AppSettings;
@@ -264,18 +265,15 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
         </label>
         <fieldset>
           <legend>PR author</legend>
-          <div className="pa-segment">
-            {(["me", "all"] as const).map((value) => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={author === value}
-                onClick={() => change("author", value)}
-              >
-                {value === "me" ? "Me" : "All"}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="PR author"
+            value={author}
+            onChange={(value) => change("author", value)}
+            options={[
+              { value: "me", label: "Me" },
+              { value: "all", label: "All" }
+            ]}
+          />
         </fieldset>
         <PrAnalyticsPeriodPicker
           period={period}
@@ -299,18 +297,15 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
         />
         <fieldset>
           <legend>Group by</legend>
-          <div className="pa-segment">
-            {(["week", "month"] as const).map((value) => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={grouping === value}
-                onClick={() => change("grouping", value)}
-              >
-                {value === "week" ? "Week" : "Month"}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Group by"
+            value={grouping}
+            onChange={(value) => change("grouping", value)}
+            options={[
+              { value: "week", label: "Week" },
+              { value: "month", label: "Month" }
+            ]}
+          />
         </fieldset>
       </div>
       <div className="pa-context">

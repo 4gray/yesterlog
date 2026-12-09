@@ -179,7 +179,9 @@ describe("TimeEntryModalLayer", () => {
     expect(container.textContent).toContain("AFTER");
     expect(container.textContent).toContain("Same date, time, duration, comment, and author");
 
-    const leaveEstimate = container.querySelector<HTMLInputElement>('input[name="move-worklog-estimate"][value="leave"]');
+    const leaveEstimate = Array.from(container.querySelectorAll<HTMLButtonElement>("[aria-label='Remaining estimate adjustment'] [role=radio]")).find(
+      (option) => option.textContent === "Leave"
+    );
     if (!leaveEstimate) {
       throw new Error("Expected estimate adjustment choice.");
     }

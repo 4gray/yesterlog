@@ -30,6 +30,7 @@ import { AddTimeTimelineEditor } from "./AddTimeTimelineEditor";
 import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
 import { Modal } from "./Modal";
+import { Segmented } from "./Segmented";
 import { TicketPicker, type TicketSearchHandler } from "./TicketPicker";
 import { APP_LOCALE } from "../utils/locale";
 
@@ -822,28 +823,15 @@ export const AddTimeModal = ({
                               : "Only logged time moves; both remaining estimates stay as they are."}
                           </small>
                         </div>
-                        <div className="move-worklog-estimate-toggle" role="radiogroup" aria-label="Remaining estimate adjustment">
-                          <label className={estimateAdjustment === "auto" ? "active" : ""}>
-                            <input
-                              type="radio"
-                              name="move-worklog-estimate"
-                              value="auto"
-                              checked={estimateAdjustment === "auto"}
-                              onChange={() => setEstimateAdjustment("auto")}
-                            />
-                            <span>Auto</span>
-                          </label>
-                          <label className={estimateAdjustment === "leave" ? "active" : ""}>
-                            <input
-                              type="radio"
-                              name="move-worklog-estimate"
-                              value="leave"
-                              checked={estimateAdjustment === "leave"}
-                              onChange={() => setEstimateAdjustment("leave")}
-                            />
-                            <span>Leave</span>
-                          </label>
-                        </div>
+                        <Segmented
+                          label="Remaining estimate adjustment"
+                          value={estimateAdjustment}
+                          onChange={setEstimateAdjustment}
+                          options={[
+                            { value: "auto", label: "Auto" },
+                            { value: "leave", label: "Leave" }
+                          ]}
+                        />
                       </div>
 
                       <div className="move-worklog-permission-note">
@@ -903,28 +891,15 @@ export const AddTimeModal = ({
                             : "The selected day starts the period. Distribution stops at today."}
                         </small>
                       </div>
-                      <div className="bulk-direction-toggle" role="radiogroup" aria-label="Bulk worklog distribution">
-                        <label className={allocationDirection === "backward" ? "active" : ""}>
-                          <input
-                            type="radio"
-                            name="bulk-worklog-distribution"
-                            value="backward"
-                            checked={allocationDirection === "backward"}
-                            onChange={() => setAllocationDirection("backward")}
-                          />
-                          <span>End on date</span>
-                        </label>
-                        <label className={allocationDirection === "forward" ? "active" : ""}>
-                          <input
-                            type="radio"
-                            name="bulk-worklog-distribution"
-                            value="forward"
-                            checked={allocationDirection === "forward"}
-                            onChange={() => setAllocationDirection("forward")}
-                          />
-                          <span>Start on date</span>
-                        </label>
-                      </div>
+                      <Segmented
+                        label="Bulk worklog distribution"
+                        value={allocationDirection}
+                        onChange={setAllocationDirection}
+                        options={[
+                          { value: "backward", label: "End on date" },
+                          { value: "forward", label: "Start on date" }
+                        ]}
+                      />
                     </div>
                   )}
 
@@ -968,28 +943,32 @@ export const AddTimeModal = ({
               />
               <div className="personal-note-section">
                 <div className="modal-label">Type</div>
-                <div className="note-category-tabs" role="radiogroup" aria-label="Note type">
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={personalNoteCategory === "firefighting"}
-                    className={`is-fire ${personalNoteCategory === "firefighting" ? "active" : ""}`}
-                    onClick={() => setPersonalNoteCategory("firefighting")}
-                  >
-                    <span className="ring-legend-dot" style={{ background: "var(--ring-fire)" }} />
-                    Firefighting
-                  </button>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={personalNoteCategory === "meeting"}
-                    className={`is-meeting ${personalNoteCategory === "meeting" ? "active" : ""}`}
-                    onClick={() => setPersonalNoteCategory("meeting")}
-                  >
-                    <span className="ring-legend-dot" style={{ background: "var(--ring-meeting)" }} />
-                    Meeting
-                  </button>
-                </div>
+                <Segmented
+                  label="Note type"
+                  size="lg"
+                  value={personalNoteCategory}
+                  onChange={setPersonalNoteCategory}
+                  options={[
+                    {
+                      value: "firefighting",
+                      label: (
+                        <>
+                          <span className="ring-legend-dot" style={{ background: "var(--ring-fire)" }} />
+                          Firefighting
+                        </>
+                      )
+                    },
+                    {
+                      value: "meeting",
+                      label: (
+                        <>
+                          <span className="ring-legend-dot" style={{ background: "var(--ring-meeting)" }} />
+                          Meeting
+                        </>
+                      )
+                    }
+                  ]}
+                />
               </div>
               <div className="personal-note-section">
                 <div className="modal-label">

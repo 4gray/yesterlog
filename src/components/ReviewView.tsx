@@ -24,6 +24,7 @@ import { Modal } from "./Modal";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { WeekNavigator } from "./WeekNavigator";
 import { PageHeader } from "./PageHeader";
+import { Segmented } from "./Segmented";
 import { APP_LOCALE } from "../utils/locale";
 
 interface ReviewViewProps {
@@ -342,19 +343,16 @@ const ReviewSessionDurationEditor = ({ sessionId, seconds, onApplySeconds }: Rev
             onChange={(event) => setCustomAmount(event.target.value)}
             aria-label="Custom review duration amount"
           />
-          <div className="review-duration-unit-toggle" aria-label="Custom review duration unit">
-            {(["m", "h"] as const).map((unit) => (
-              <button
-                type="button"
-                key={unit}
-                className={customUnit === unit ? "active" : ""}
-                aria-pressed={customUnit === unit}
-                onClick={() => setCustomUnit(unit)}
-              >
-                {unit.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Custom review duration unit"
+            tone="accent"
+            value={customUnit}
+            onChange={setCustomUnit}
+            options={[
+              { value: "m", label: "M" },
+              { value: "h", label: "H" }
+            ]}
+          />
           <button
             type="button"
             className="review-duration-apply"
@@ -697,19 +695,18 @@ export const ReviewView = ({
 
       <div className="review-filter-row">
         <span className="review-filter-label">Show</span>
-        <div className="review-filter-toggle" aria-label="Review ownership filter">
-          {(["reviewed-by-me", "my-pull-requests"] as const).map((filter) => (
-            <button
-              type="button"
-              key={filter}
-              className={ownershipFilter === filter ? "active" : ""}
-              aria-pressed={ownershipFilter === filter}
-              onClick={() => setOwnershipFilter(filter)}
-            >
-              {ownershipFilterCopy[filter]}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Review ownership filter"
+          className="review-filter-toggle"
+          size="lg"
+          tone="accent"
+          value={ownershipFilter}
+          onChange={setOwnershipFilter}
+          options={(["reviewed-by-me", "my-pull-requests"] as const).map((filter) => ({
+            value: filter,
+            label: ownershipFilterCopy[filter]
+          }))}
+        />
         <Tooltip text="How review time is estimated"><Button variant="icon" className="review-info-button" onClick={() => setDialog({ kind: "estimate-info" })} aria-label="How review time is estimated">
           <CircleHelp size={15} strokeWidth={2} />
         </Button></Tooltip>
@@ -720,24 +717,23 @@ export const ReviewView = ({
 
       <div className="review-target-row">
         <span className="review-target-label">Log review time to</span>
-        <div className="review-target-toggle" aria-label="Review worklog target">
-          <button
-            type="button"
-            className={targetMode === "reviewed-ticket" ? "active" : ""}
-            onClick={() => openTargetDialog("reviewed-ticket")}
-          >
-            {targetModeCopy["reviewed-ticket"]}
-          </button>
-          <button
-            type="button"
-            className={targetMode === "review-bucket" ? "active" : ""}
-            onClick={() => openTargetDialog("review-bucket")}
-            disabled={!hasBucket}
-            title={hasBucket ? "Log to review bucket issue" : "Set a review bucket issue in Settings"}
-          >
-            {targetModeCopy["review-bucket"]}
-          </button>
-        </div>
+        <Segmented
+          label="Review worklog target"
+          size="lg"
+          tone="accent"
+          className="review-target-toggle"
+          value={targetMode}
+          onChange={openTargetDialog}
+          options={[
+            { value: "reviewed-ticket", label: targetModeCopy["reviewed-ticket"] },
+            {
+              value: "review-bucket",
+              label: targetModeCopy["review-bucket"],
+              disabled: !hasBucket,
+              title: hasBucket ? "Log to review bucket issue" : "Set a review bucket issue in Settings"
+            }
+          ]}
+        />
         <span className="review-target-hint">
           {getTargetModeHint(settings, targetMode)}
         </span>

@@ -1005,42 +1005,6 @@
   color: var(--dim-2);
 }
 
-/* ==================== REPORTS · Trends ==================== */
-.report-segmented {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--bg-sunken);
-}
-
-.report-segmented button {
-  height: 28px;
-  padding: 0 12px;
-  display: flex;
-  align-items: center;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--dim);
-  cursor: pointer;
-  transition: color 120ms ease, background 120ms ease;
-}
-
-.report-segmented button:hover {
-  color: var(--muted);
-}
-
-.report-segmented button.is-active {
-  background: var(--bg-active);
-  color: var(--text-bright);
-}
-
 .trend-kpi {
   margin-top: 8px;
 }

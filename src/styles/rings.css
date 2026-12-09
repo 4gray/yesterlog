@@ -17,7 +17,6 @@
   --ring-fire: #cf5a33;
 }
 
-
 .day-ring {
   position: relative;
   flex: none;
@@ -151,48 +150,3 @@
   flex: none;
 }
 
-/* note "type" selector (Today composer + Add Time modal) */
-.note-category-tabs {
-  display: inline-flex;
-  gap: 6px;
-  margin-top: 10px;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.015);
-}
-
-.note-category-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 30px;
-  padding: 0 13px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 600;
-  transition: background 150ms ease, color 150ms ease;
-}
-
-.note-category-tabs button .ring-legend-dot {
-  opacity: 0.5;
-  transition: opacity 150ms ease;
-}
-
-.note-category-tabs button.active .ring-legend-dot {
-  opacity: 1;
-}
-
-.note-category-tabs button.active.is-fire {
-  color: var(--ring-fire);
-  background: color-mix(in srgb, var(--ring-fire) 15%, transparent);
-}
-
-.note-category-tabs button.active.is-meeting {
-  color: var(--ring-meeting);
-  background: color-mix(in srgb, var(--ring-meeting) 15%, transparent);
-}

@@ -126,7 +126,7 @@ describe("WeekViewStrip", () => {
     renderStrip({ viewMode: "summary", onViewModeChange });
 
     const switcher = container.querySelector("[aria-label='Week view layout']");
-    const summary = switcher?.querySelector<HTMLButtonElement>("button[aria-pressed='true']");
+    const summary = switcher?.querySelector<HTMLButtonElement>("[role=radio][aria-checked='true']");
     const timeline = Array.from(switcher?.querySelectorAll("button") ?? []).find(
       (button) => button.textContent === "Timeline"
     );

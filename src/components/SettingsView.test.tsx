@@ -256,7 +256,7 @@ describe("SettingsView", () => {
     const enabled = { ...settings, aiEnabled: true };
     const markup = renderSettings({ initialSection: "reconstruct", draft: enabled });
 
-    expect(markup).toContain("switch is-ai on");
+    expect(markup).toMatch(/role="switch" aria-checked="true" aria-label="Use AI for day reconstruction" class="switch on is-ai"/);
   });
 
   it("lists every Labs feature with its current state", () => {
@@ -270,8 +270,8 @@ describe("SettingsView", () => {
     expect(markup).toContain("Notes");
     expect(markup).toContain("Recap");
     expect(markup).toContain("Focus &amp; composition reports");
-    expect(markup).toContain('aria-label="Notes: off"');
-    expect(markup).toContain('aria-label="Recap: on"');
+    expect(markup).toContain('role="switch" aria-checked="false" aria-label="Notes"');
+    expect(markup).toContain('role="switch" aria-checked="true" aria-label="Recap"');
     // code review is on but Bitbucket is not connected yet
     expect(markup).toContain("Shows up once Bitbucket is connected.");
     // Labs apply immediately, so there is no Save button

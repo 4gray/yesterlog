@@ -6,6 +6,7 @@ import { formatDuration, jiraUnitDurationToSeconds } from "../utils/date";
 import type { JiraDurationUnit } from "../utils/date";
 import { AddTimeTimelineEditor } from "./AddTimeTimelineEditor";
 import { Modal } from "./Modal";
+import { Segmented } from "./Segmented";
 import type { DockColor } from "./activeWork";
 
 export interface QuickLogContext {
@@ -218,19 +219,13 @@ export const QuickLogSheet = ({
                   onBlur={normalizeCustomAmount}
                   aria-label="Custom duration amount"
                 />
-                <div className="custom-unit-toggle" aria-label="Custom duration unit">
-                  {CUSTOM_UNITS.map((unit) => (
-                    <button
-                      type="button"
-                      key={unit.unit}
-                      className={customUnit === unit.unit ? "active" : ""}
-                      aria-pressed={customUnit === unit.unit}
-                      onClick={() => applyCustomUnit(unit.unit)}
-                    >
-                      {unit.label}
-                    </button>
-                  ))}
-                </div>
+                <Segmented
+                  label="Custom duration unit"
+                  tone="accent"
+                  value={customUnit}
+                  onChange={applyCustomUnit}
+                  options={CUSTOM_UNITS.map((unit) => ({ value: unit.unit, label: unit.label }))}
+                />
                 <span className="custom-duration-hint">1D = 8h · 1W = 40h</span>
               </div>
             )}

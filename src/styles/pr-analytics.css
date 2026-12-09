@@ -78,29 +78,7 @@
   max-width: 310px;
   flex: 1 1 220px;
 }
-.pa-segment {
-  display: flex;
-  padding: 2px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-sunken);
-  height: 34px;
-  box-sizing: border-box;
-}
-.pa-segment button {
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-xs);
-  padding: 4px 16px;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 11px;
-}
-.pa-segment button[aria-pressed="true"] {
-  background: var(--bg-active);
-  color: var(--text);
-  box-shadow: 0 1px 2px #0001;
-}
+
 .pa-context {
   display: flex;
   flex-wrap: wrap;
