@@ -187,12 +187,7 @@
 }
 
 /* ============================ tooltip ============================ */
-.tooltip-host {
-  display: contents;
-}
-
 .tooltip-bubble {
-  position: fixed;
   z-index: 120;
   pointer-events: none;
   padding: 5px 9px;
@@ -205,18 +200,13 @@
   letter-spacing: 0.06em;
   white-space: nowrap;
   box-shadow: var(--shadow-card);
+  animation: tooltip-in 0.12s ease-out;
 }
 
-.tooltip-bubble.is-top {
-  transform: translate(-50%, -100%);
-}
-
-.tooltip-bubble.is-bottom {
-  transform: translate(-50%, 0);
-}
-
-.tooltip-bubble.is-right {
-  transform: translate(0, -50%);
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ============================ loading ============================ */
@@ -289,6 +279,14 @@
   animation: overlay-in 0.12s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* HoverCard: read-only detail under the pointer; never a click target. */
+.hover-card {
+  position: relative;
+  z-index: 70;
+  pointer-events: none;
+  animation: overlay-in 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 .popover:focus-visible,
 .menu:focus-visible {
   outline: none;
@@ -307,7 +305,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .popover,
-  .menu {
+  .menu,
+  .hover-card,
+  .tooltip-bubble {
     animation: none;
   }
 }

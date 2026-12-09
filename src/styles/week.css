@@ -1053,37 +1053,17 @@
   overflow: hidden;
 }
 
-/* worklog hover popover */
-.wl {
-  position: relative;
-}
-
+/* worklog hover card (HoverCard, portaled; positioning and z-index in primitives.css) */
 .wl-pop {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 9px);
   width: 248px;
   padding: 13px 14px;
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(5px);
-  transition: opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1), transform 0.15s cubic-bezier(0.4, 0, 0.2, 1),
-    visibility 0.15s;
-  pointer-events: none;
-  z-index: 40;
 }
 
-.wl:hover .wl-pop,
-.wl:focus-within .wl-pop {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
+/* arrow into the row; hidden when the card flips below it */
 .wl-pop::after {
   content: "";
   position: absolute;
@@ -1097,12 +1077,16 @@
   transform: translateY(-6px) rotate(45deg);
 }
 
+.wl-pop[data-side="bottom"]::after {
+  display: none;
+}
+
 /* tie the floating detail back to the row it describes */
 .day-log.is-popped {
   background: color-mix(in srgb, var(--blue) 7%, transparent);
 }
 
-/* billable-split detail popover — shares the .wl-pop-fixed portal mechanics */
+/* billable-split detail for the day track (HoverCard) */
 .split-pop {
   width: 244px;
   padding: 13px 14px;
@@ -1235,28 +1219,6 @@
 
 .split-pop-foot.is-clear {
   color: var(--green);
-}
-
-/* Hover detail rendered in a fixed portal so it escapes the scrollable
-   day-log list (which clips absolutely-positioned children on both axes). */
-.wl-pop-fixed {
-  position: fixed;
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  z-index: 70;
-  animation: wl-pop-in 0.14s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes wl-pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .wl-pop-head {

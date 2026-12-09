@@ -2,6 +2,7 @@
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HoverCard } from "./HoverCard";
 import { Menu } from "./Menu";
 import { Modal } from "./Modal";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./Popover";
@@ -181,5 +182,71 @@ describe("Menu", () => {
     expect(menu?.hasAttribute("aria-labelledby")).toBe(false);
     pressEscape();
     expect(onCloseDialog).not.toHaveBeenCalled();
+  });
+});
+
+const HoverRow = () => {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const rowProps = {
+    tabIndex: 0,
+    onFocus: (event: { currentTarget: HTMLElement }) => setAnchor(event.currentTarget),
+    onBlur: () => setAnchor(null)
+  };
+  return (
+    <>
+      <div {...rowProps} data-testid="row">
+        Row <button type="button">Edit</button>
+      </div>
+      <div {...rowProps} data-testid="row-2">
+        Second row
+      </div>
+      <button type="button">Elsewhere</button>
+      <HoverCard anchor={anchor} onClose={() => setAnchor(null)} className="detail">
+        Detail for {anchor?.dataset.testid}
+      </HoverCard>
+    </>
+  );
+};
+
+describe("HoverCard", () => {
+  it("shows without taking focus, stays open inside its anchor and closes on Escape", async () => {
+    act(() => root.render(<HoverRow />));
+    const row = container.querySelector<HTMLElement>('[data-testid="row"]')!;
+    const card = () => document.querySelector<HTMLElement>(".hover-card.detail");
+
+    act(() => row.focus());
+    await flush();
+    expect(card()?.textContent).toBe("Detail for row");
+    expect(container.contains(card())).toBe(false);
+    expect(document.activeElement).toBe(row);
+
+    // Tabbing to a button inside the row keeps the card (focus stays within the anchor).
+    act(() => byText("Edit").focus());
+    await flush();
+    expect(card()).not.toBeNull();
+
+    pressEscape();
+    expect(card()).toBeNull();
+    expect(document.activeElement).toBe(byText("Edit"));
+  });
+
+  it("closes when focus leaves the anchor and leaves focus where it went", async () => {
+    act(() => root.render(<HoverRow />));
+    const row = container.querySelector<HTMLElement>('[data-testid="row"]')!;
+    act(() => row.focus());
+    await flush();
+    act(() => byText("Elsewhere").focus());
+    await flush();
+    expect(document.querySelector(".hover-card")).toBeNull();
+    expect(document.activeElement).toBe(byText("Elsewhere"));
+  });
+
+  it("moves to the next row when focus tabs from one anchor to another", async () => {
+    act(() => root.render(<HoverRow />));
+    act(() => container.querySelector<HTMLElement>('[data-testid="row"]')!.focus());
+    await flush();
+    act(() => container.querySelector<HTMLElement>('[data-testid="row-2"]')!.focus());
+    await flush();
+    expect(document.querySelector(".hover-card")?.textContent).toBe("Detail for row-2");
   });
 });

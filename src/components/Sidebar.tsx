@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactElement } from "react";
 import type { AppSyncState } from "../app/useSyncControls";
 import { Tooltip } from "./Tooltip";
 import {
@@ -91,7 +91,7 @@ export const Sidebar = ({
   const visibleNav = NAV.filter((item) => !hiddenViews.has(item.id));
 
   // Icon-only rail: labels are invisible, so each control gets a side tooltip.
-  const withRailTip = (node: ReactNode, text: string) =>
+  const withRailTip = (node: ReactElement, text: string) =>
     collapsed ? (
       <Tooltip text={text} placement="right">
         {node}

@@ -14,12 +14,12 @@ Checked on 2026-12-09 (npm registry):
 | Size | popover 152 kB unpacked, small per-primitive deps (floating-ui, focus-scope, dismissable-layer) | `@ui-sdk/react` alone 3.6 MB unpacked + core |
 | Scope | exactly the pieces we need, installable one by one | full component kit; we would use a sliver |
 
-Chosen: `@radix-ui/react-popover` and `@radix-ui/react-dropdown-menu`, only used inside `src/components/Popover.tsx` and `src/components/Menu.tsx`, so no view imports Radix directly. Revisit UI SDK when it ships 1.0: swapping means rewriting two wrapper files.
+Chosen: `@radix-ui/react-popover`, `@radix-ui/react-dropdown-menu` and (second pass) `@radix-ui/react-tooltip` 1.4.4, only used inside `Popover.tsx`, `Menu.tsx`, `HoverCard.tsx` and `Tooltip.tsx`, so no view imports Radix directly. All three share one `DismissableLayer`/`Popper` copy (npm dedupes them), so Escape layering works across every overlay kind. Revisit UI SDK when it ships 1.0: swapping means rewriting two wrapper files.
 
 Not adopted (yet):
 - `@radix-ui/react-dialog`: our `Modal` already has a stack (only the topmost handles Escape/Tab/⌘Enter), and `isModalOpen()` gates global shortcuts. Swapping it would churn every dialog for no behaviour gain.
 - `@radix-ui/react-context-menu`: it needs the right-clickable region wrapped in its Trigger. WeekView uses one delegated `onContextMenu` that only opens on worklog rows, so `Menu` takes a pointer position instead and uses the dropdown-menu primitive.
-- `@radix-ui/react-tooltip`: `Tooltip.tsx` was not in scope.
+- `@radix-ui/react-hover-card` for the Week hover details: it never opens on keyboard focus, and those cards must. `HoverCard` is a small controlled wrapper on the popover primitive instead.
 
 ## Design
 - `Popover` (Root, `modal={false}`), `PopoverTrigger` (`asChild`), `PopoverAnchor` (element, or `point`/`element` as a virtual anchor), `PopoverContent` (portal, collision flipping, `sideOffset` 6, `dismissOnScroll` for pointer-anchored panels).
@@ -29,6 +29,8 @@ Not adopted (yet):
 - Inside a `Modal`, overlays render inline (no portal, via `OverlayInlineContext`) so the dialog's Tab trap and backdrop treat them as part of the dialog.
 - Styles in `src/styles/primitives.css` (`.popover`, `.menu`, `.menu-item`); the per-view positioning CSS is deleted.
 - `Modal` gains `overlayClassName` for the right-docked drawer variant.
+- `HoverCard` (second pass): read-only detail for the element under the pointer or focus. The parent sets `anchor` on mouseenter/focus and clears it on mouseleave/blur; the card never takes focus, ignores the pointer, adds Escape, follows the anchor when its list scrolls and hides (`hideWhenDetached`) when the anchor is scrolled out of sight, flips below when there is no room above. It ignores Radix's outside-focus dismissal: that fires after the next row has already opened its card and would close it.
+- `Tooltip` (second pass): Radix Tooltip with its own Provider per instance (no app-level provider to forget in tests), hover delay 350 ms, shows on keyboard focus, hides on pointerdown/scroll/Escape, flips when there is no room. The child must accept a ref (all current callers do). Radix sets the child's `aria-describedby` only when the child has none of its own (no caller passes one).
 
 ## Migrations
 - [x] `ContextMenu.tsx` → `Menu` (point); file deleted.
@@ -38,6 +40,8 @@ Not adopted (yet):
 - [x] Recap export menu → `Menu` (trigger).
 - [x] `NotesNewNoteModal.tsx` → `Modal`.
 - [x] Recap sources drawer → `Modal` (`is-drawer`).
+- [x] Week worklog detail and billable-split detail (`.wl-pop-fixed` portals with hand-computed `left/bottom`) → `HoverCard`; the dead `.wl:hover .wl-pop` absolute rules and `.wl-pop-fixed` are deleted.
+- [x] `Tooltip.tsx` → Radix Tooltip (hand-rolled rect maths and placement classes deleted).
 
 ## Also fixed on the way
 - `Modal` recorded its opener in the mount effect, after an `autoFocus` field inside had already taken focus, so dialogs like New note returned focus to nowhere. It now records the opener during the first render (SSR-safe).
@@ -52,6 +56,12 @@ Not adopted (yet):
 - [x] Rendered (demo data, no console errors): dark — Week right-click menu, copy popover (flips above, hangs left from the row button), Add time picker (Escape clears search → closes picker with focus on trigger → closes dialog with focus on "Add time"), New note; light — Recap export menu and sources drawer (focus back to "Review sources"), PR Analytics date popover.
 - Visible changes: the Recap export menu uses the shared menu look (was a slightly different card); the sources drawer and New note scrims now cover the whole window, sidebar included.
 
+Second pass (HoverCard + Tooltip):
+- [x] `npm run test` (new HoverCard tests: no focus steal, stays open while focus is inside the anchor, Escape, focus-out, tab to next row; Tooltip: Escape inside a `Modal` closes only the tooltip). The tab-to-next-row test fails with Radix's outside-focus dismissal left on.
+- [x] `npm run build`, `npm run e2e:renderer` 15/15, `npm audit` 0 vulnerabilities.
+- [x] Rendered: dark — worklog card above its row with the arrow, split card over the day track, Escape closes; light — collapsed-sidebar rail tooltip to the right, keyboard Tab across four worklog rows keeps each card attached 9 px above its row with `aria-describedby` set, Escape closes and keeps focus. No console errors.
+- Behaviour changes: hover cards now close on Escape and follow their row while the list scrolls instead of staying where they opened; tooltips close on Escape.
+
 ## Follow-ups
-- The billable-split detail popover in WeekView still uses `.wl-pop-fixed` hover mechanics; candidate for `Popover` or a Tooltip primitive.
-- `Tooltip.tsx` and `Modal` onto Radix (tooltip/dialog) if we want one library for every layer.
+- `Modal` onto Radix Dialog only if we want one library for every layer (no behaviour gain today).
+- PR Analytics chart tooltip (`PrAnalyticsView`) is a positioned in-chart label, not an overlay; left as is.

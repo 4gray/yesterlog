@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { Ban, CalendarPlus, Check, CloudUpload, MessageSquare, Palmtree, Pencil, PenLine, Plus, Undo2 } from "lucide-react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import type {
@@ -37,6 +36,7 @@ import {
   type CopyTarget
 } from "../domain/worklogCopy";
 import { CopyToDayPopover, type CopyPopoverAnchor } from "./CopyToDayPopover";
+import { HoverCard } from "./HoverCard";
 import { Menu, type MenuItem } from "./Menu";
 import { ActiveWorkDock } from "./ActiveWorkDock";
 import type { AddTimePrefill } from "./AddTimeModal";
@@ -281,28 +281,17 @@ const DayColumn = ({
     return { issue, color, logs, comments, range, hasPop: comments.length > 0 || logs.length > 1 };
   });
 
-  const [pop, setPop] = useState<{ key: string; left: number; bottom: number } | null>(null);
-  const openPop = (key: string, anchor: HTMLElement) => {
-    const rect = anchor.getBoundingClientRect();
-    const width = 248;
-    const left = Math.min(Math.max(rect.left, 10), window.innerWidth - width - 10);
-    const bottom = window.innerHeight - rect.top + 9;
-    setPop({ key, left, bottom });
-  };
+  const [pop, setPop] = useState<{ key: string; anchor: HTMLElement } | null>(null);
+  const openPop = (key: string, anchor: HTMLElement) => setPop({ key, anchor });
   const closePop = () => setPop(null);
   const activeEntry = pop ? logEntries.find((entry) => entry.issue.key === pop.key && entry.hasPop) : undefined;
+  const popId = useId();
 
-  // Billable-split detail, rendered in a fixed portal like the worklog popover
-  // so it escapes the column's overflow:hidden clip.
-  const [splitPop, setSplitPop] = useState<{ left: number; bottom: number } | null>(null);
-  const openSplit = (anchor: HTMLElement) => {
-    const rect = anchor.getBoundingClientRect();
-    const width = 244;
-    const left = Math.min(Math.max(rect.left, 10), window.innerWidth - width - 10);
-    const bottom = window.innerHeight - rect.top + 9;
-    setSplitPop({ left, bottom });
-  };
-  const closeSplit = () => setSplitPop(null);
+  // Billable-split detail for the day's progress track.
+  const [splitAnchor, setSplitAnchor] = useState<HTMLElement | null>(null);
+  const openSplit = (anchor: HTMLElement) => setSplitAnchor(anchor);
+  const closeSplit = () => setSplitAnchor(null);
+  const splitId = useId();
 
   return (
     <div
@@ -353,6 +342,7 @@ const DayColumn = ({
           <div
             className="day-track"
             tabIndex={hasSplit ? 0 : undefined}
+            aria-describedby={splitAnchor ? splitId : undefined}
             onMouseEnter={hasSplit ? (event) => openSplit(event.currentTarget) : undefined}
             onMouseLeave={hasSplit ? closeSplit : undefined}
             onFocus={hasSplit ? (event) => openSplit(event.currentTarget) : undefined}
@@ -408,6 +398,7 @@ const DayColumn = ({
                   key={issue.key}
                   data-worklog-ids={logs.length ? logs.map((log) => log.id).join(",") : undefined}
                   tabIndex={hasPop ? 0 : undefined}
+                  aria-describedby={activeEntry && pop?.key === issue.key ? popId : undefined}
                   onMouseEnter={hasPop ? (event) => openPop(issue.key, event.currentTarget) : undefined}
                   onMouseLeave={hasPop ? closePop : undefined}
                   onFocus={hasPop ? (event) => openPop(issue.key, event.currentTarget) : undefined}
@@ -512,10 +503,9 @@ const DayColumn = ({
         </>
       )}
 
-      {activeEntry &&
-        pop &&
-        createPortal(
-          <div className="wl-pop wl-pop-fixed" style={{ left: pop.left, bottom: pop.bottom }}>
+      <HoverCard id={popId} anchor={activeEntry && pop ? pop.anchor : null} onClose={closePop} className="wl-pop">
+        {activeEntry && (
+          <>
             <div className="wl-pop-head">
               <span className="seg-dot" style={{ background: activeEntry.color.seg }} />
               <TicketKeyLink
@@ -560,67 +550,63 @@ const DayColumn = ({
                     <span>{comment}</span>
                   </div>
                 ))}
-          </div>,
-          document.body
+          </>
         )}
+      </HoverCard>
 
-      {splitPop &&
-        createPortal(
-          <div className="split-pop wl-pop-fixed" style={{ left: splitPop.left, bottom: splitPop.bottom }}>
-            <div className="split-pop-head">
-              <span className="split-pop-title">
-                {day.isToday ? "Today" : day.weekdayName} {date.getDate()}
+      <HoverCard id={splitId} anchor={splitAnchor} onClose={closeSplit} className="split-pop">
+        <div className="split-pop-head">
+          <span className="split-pop-title">
+            {day.isToday ? "Today" : day.weekdayName} {date.getDate()}
+          </span>
+          <span className="split-pop-total">
+            {formatHours(day.trackedHours)} / {formatHours(day.targetHours)}
+          </span>
+        </div>
+        <div className="split-pop-row">
+          <span className="split-pop-dot is-billable" />
+          <span className="split-pop-label">
+            Billable <em>in Jira</em>
+          </span>
+          <span className="split-pop-val">{formatDuration(billableHours)}</span>
+        </div>
+        <div className="split-pop-row">
+          <span className="split-pop-dot is-local" />
+          <span className="split-pop-label">
+            Local <em>not synced</em>
+          </span>
+          <span className="split-pop-val is-local">{formatDuration(localHours)}</span>
+        </div>
+        {(meetingHours > 0.01 || fireHours > 0.01) && (
+          <div className="split-pop-sub">
+            {meetingHours > 0.01 && (
+              <span>
+                <span className="split-pop-dot is-meeting" />
+                Meetings {formatDuration(meetingHours)}
               </span>
-              <span className="split-pop-total">
-                {formatHours(day.trackedHours)} / {formatHours(day.targetHours)}
-              </span>
-            </div>
-            <div className="split-pop-row">
-              <span className="split-pop-dot is-billable" />
-              <span className="split-pop-label">
-                Billable <em>in Jira</em>
-              </span>
-              <span className="split-pop-val">{formatDuration(billableHours)}</span>
-            </div>
-            <div className="split-pop-row">
-              <span className="split-pop-dot is-local" />
-              <span className="split-pop-label">
-                Local <em>not synced</em>
-              </span>
-              <span className="split-pop-val is-local">{formatDuration(localHours)}</span>
-            </div>
-            {(meetingHours > 0.01 || fireHours > 0.01) && (
-              <div className="split-pop-sub">
-                {meetingHours > 0.01 && (
-                  <span>
-                    <span className="split-pop-dot is-meeting" />
-                    Meetings {formatDuration(meetingHours)}
-                  </span>
-                )}
-                {fireHours > 0.01 && (
-                  <span>
-                    <span className="split-pop-dot is-fire" />
-                    Firefighting {formatDuration(fireHours)}
-                  </span>
-                )}
-              </div>
             )}
-            <div className={`split-pop-foot ${localHours > 0.01 ? "is-nudge" : "is-clear"}`}>
-              {localHours > 0.01 ? (
-                <>
-                  <CloudUpload size={14} strokeWidth={1.9} />
-                  <span>{formatDuration(localHours)} isn’t in Jira yet — log it to make the day fully billable.</span>
-                </>
-              ) : (
-                <>
-                  <Check size={14} strokeWidth={2.2} />
-                  <span>Every tracked hour is in Jira.</span>
-                </>
-              )}
-            </div>
-          </div>,
-          document.body
+            {fireHours > 0.01 && (
+              <span>
+                <span className="split-pop-dot is-fire" />
+                Firefighting {formatDuration(fireHours)}
+              </span>
+            )}
+          </div>
         )}
+        <div className={`split-pop-foot ${localHours > 0.01 ? "is-nudge" : "is-clear"}`}>
+          {localHours > 0.01 ? (
+            <>
+              <CloudUpload size={14} strokeWidth={1.9} />
+              <span>{formatDuration(localHours)} isn’t in Jira yet — log it to make the day fully billable.</span>
+            </>
+          ) : (
+            <>
+              <Check size={14} strokeWidth={2.2} />
+              <span>Every tracked hour is in Jira.</span>
+            </>
+          )}
+        </div>
+      </HoverCard>
     </div>
   );
 };
