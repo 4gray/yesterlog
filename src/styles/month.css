@@ -4,15 +4,17 @@
   padding: 24px 48px 22px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px 24px;
   border-bottom: 1px solid var(--line);
 }
 
 .month-figure-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 8px 14px;
   margin-top: 4px;
 }
 
@@ -50,8 +52,12 @@
 
 .month-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 14px;
+  min-width: 0;
+  margin-left: auto;
 }
 
 .month-gap-jump {
@@ -506,3 +512,58 @@
   color: var(--faint);
 }
 
+
+/*
+ * Narrow windows (the header already wraps its actions to a second row): the
+ * grid gives up the day rings and some gutter so five weekdays plus the week
+ * total fit without sideways scroll;
+ * below 860px the week total moves under its days.
+ * The hours figure on each day still carries the value the ring showed.
+ */
+@media (max-width: 1200px) {
+  .month-header,
+  .month-colhead {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .month-weeks {
+    padding: 0 28px 20px;
+  }
+
+  .month-week.is-current {
+    padding: 14px 28px;
+    margin: 0 -28px;
+  }
+
+  .month-day.has-ring .month-day-ring {
+    display: none;
+  }
+
+  .month-colhead-total,
+  .month-week-total {
+    width: 164px;
+  }
+}
+
+@media (max-width: 860px) {
+  .month-colhead-total {
+    display: none;
+  }
+
+  .month-week {
+    flex-wrap: wrap;
+  }
+
+  .month-day,
+  .month-day.has-ring {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .month-week-total {
+    width: auto;
+    flex: 0 0 calc(100% - 66px);
+    margin-left: 66px; /* aligns with the day cards: label 56px + gap 10px */
+  }
+}
