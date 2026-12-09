@@ -689,7 +689,7 @@ test("PR analytics supports custom dates, repository comparison and explicit inl
     await page.getByLabel("From", { exact: true }).fill("2026-06-01");
     await page.getByLabel("To", { exact: true }).fill("2026-06-03");
     await page.getByRole("button", { name: "Apply dates", exact: true }).click();
-    assert.ok((await page.locator(".pa-context").innerText()).includes("1 Jun 2026 – 3 Jun 2026"));
+    assert.ok((await page.locator(".pa-context").innerText()).includes("Jun 1, 2026 – Jun 3, 2026"));
     assert.ok((await ai.innerText()).includes("At least 5"));
     assert.equal(await ai.getByRole("button", { name: "Analyze review flow", exact: true }).isDisabled(), true);
     await page.locator(".pa-date-popover summary").click();
@@ -698,7 +698,7 @@ test("PR analytics supports custom dates, repository comparison and explicit inl
     await page.getByLabel("From", { exact: true }).fill("2026-06-02");
     await page.getByLabel("To", { exact: true }).fill("2026-06-02");
     await page.getByRole("button", { name: "Apply dates", exact: true }).click();
-    assert.ok((await page.locator(".pa-context").innerText()).includes("2 Jun 2026 – 2 Jun 2026"));
+    assert.ok((await page.locator(".pa-context").innerText()).includes("Jun 2, 2026 – Jun 2, 2026"));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator(".pa-date-popover summary").click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

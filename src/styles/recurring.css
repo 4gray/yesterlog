@@ -311,6 +311,7 @@
 
 .primary-button.is-recurring {
   --cta-accent: var(--purple);
+  color: var(--on-purple);
 }
 
 /* — Settings: recurring subpage — */

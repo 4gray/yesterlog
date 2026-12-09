@@ -622,7 +622,7 @@
   margin-left: 1px;
   padding: 0 4px;
   border-radius: var(--radius-xs);
-  background: rgba(255, 255, 255, 0.055);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
   color: var(--nw-faint);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 8.5px;
@@ -832,8 +832,8 @@
   align-items: center;
   gap: 7px;
   overflow-x: auto;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
-  background: rgba(8, 9, 12, 0.38);
+  border-bottom: 1px solid var(--nw-line);
+  background: color-mix(in srgb, var(--bg-sunken) 55%, transparent);
   scrollbar-width: none;
 }
 
@@ -852,7 +852,7 @@
   width: 1px;
   height: 17px;
   flex: none;
-  background: rgba(255, 255, 255, 0.075);
+  background: var(--nw-line);
 }
 
 .notes-rich-toolbar button {
@@ -868,7 +868,7 @@
 }
 
 .notes-rich-toolbar button:hover {
-  background: rgba(255, 255, 255, 0.055);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
   color: var(--nw-text);
 }
 

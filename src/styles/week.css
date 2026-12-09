@@ -545,7 +545,7 @@
 
 .day-add.is-today {
   background: var(--blue);
-  border-color: #2a3550;
+  border-color: var(--blue);
   color: var(--bg);
 }
 

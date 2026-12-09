@@ -140,6 +140,7 @@ export const CommandPalette = ({ open, commands, onClose }: CommandPaletteProps)
                 key={command.id}
                 id={`command-palette-option-${command.id}`}
                 type="button"
+                tabIndex={-1}
                 role="option"
                 aria-selected={index === activeIndex}
                 aria-disabled={command.disabled}

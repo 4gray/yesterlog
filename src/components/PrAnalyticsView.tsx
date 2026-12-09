@@ -15,6 +15,7 @@ import {
   type AnalyticsPeriod
 } from "../domain/prAnalytics";
 import { addDays, toLocalDateKey } from "../utils/date";
+import { APP_LOCALE } from "../utils/locale";
 import { PrAnalyticsPeriodPicker } from "./PrAnalyticsPeriodPicker";
 import { PrAnalyticsComparison } from "./PrAnalyticsComparison";
 import { PrReviewFlow } from "./PrReviewFlow";
@@ -63,7 +64,7 @@ const loadPreferences = (settings: AppSettings, demo: boolean): Preferences => {
 };
 const dateLabel = (at?: string) =>
   at
-    ? new Date(at).toLocaleString("en-GB", {
+    ? new Date(at).toLocaleString(APP_LOCALE, {
         dateStyle: "medium",
         timeStyle: "short"
       })
@@ -207,7 +208,7 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
     setExpanded(undefined);
   };
   const count = (value: number) => (hasData ? `${partial ? "≥ " : ""}${value}` : "—");
-  const rangeLabel = `${range.start.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} – ${addDays(range.end, -1).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+  const rangeLabel = `${range.start.toLocaleDateString(APP_LOCALE, { day: "numeric", month: "short", year: "numeric" })} – ${addDays(range.end, -1).toLocaleDateString(APP_LOCALE, { day: "numeric", month: "short", year: "numeric" })}`;
   return (
     <>
       <PageHeader

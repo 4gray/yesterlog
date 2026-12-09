@@ -6,6 +6,7 @@ import {
   type PrAnalyticsRepository
 } from "../../shared/prAnalytics";
 import { addDays, startOfWeekMonday, toLocalDateKey } from "../utils/date";
+import { APP_LOCALE } from "../utils/locale";
 
 export type AnalyticsAuthor = "me" | "all";
 export type AnalyticsGrouping = "week" | "month";
@@ -130,7 +131,7 @@ export function buildPrAnalytics(
     };
     buckets.push({
       key: toLocalDateKey(cursor),
-      label: cursor.toLocaleDateString("en-GB", {
+      label: cursor.toLocaleDateString(APP_LOCALE, {
         month: "short",
         ...(grouping === "week" ? { day: "numeric" } : { year: "2-digit" })
       }),
