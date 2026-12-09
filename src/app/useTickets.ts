@@ -93,7 +93,7 @@ export const useTickets = ({
   const allAccessibleRequestIdRef = useRef(0);
   const ticketLoadsInFlightRef = useRef(new Map<string, Promise<TicketsResult | undefined>>());
   const queuedTicketLoadsRef = useRef(new Map<string, QueuedTicketLoad>());
-  const beginTicketLoadRef = useRef<(settingsForLoad: AppSettings) => Promise<TicketsResult | undefined>>();
+  const beginTicketLoadRef = useRef<(settingsForLoad: AppSettings) => Promise<TicketsResult | undefined>>(undefined);
 
   const ticketOptions = useMemo(() => {
     const map = new Map<string, JiraTicket>();

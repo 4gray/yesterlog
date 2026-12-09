@@ -99,7 +99,7 @@ export const useReleaseUpdates = ({
   const autoUpdateStateRef = useRef(autoUpdateState);
   const releaseHistoryRef = useRef(releaseHistory);
   const releaseHistoryCheckedAtRef = useRef<string | undefined>(undefined);
-  const updateSnackbarShownForRef = useRef<string | undefined>();
+  const updateSnackbarShownForRef = useRef<string | undefined>(undefined);
 
   const storeUpdateInfo = useCallback((next: AppUpdateInfo | undefined) => {
     updateInfoRef.current = next;
