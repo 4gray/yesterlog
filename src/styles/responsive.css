@@ -27,10 +27,6 @@
 }
 
 @media (max-width: 1100px) {
-  .topnav {
-    padding: 0 24px;
-    gap: 20px;
-  }
 
   .today-body {
     flex-direction: column;
@@ -65,10 +61,6 @@
 
   .welcome-connect {
     padding: 36px 32px;
-  }
-
-  .reports-body {
-    flex-direction: column;
   }
 
   .chart-panel {
@@ -309,11 +301,6 @@
   .ring {
     width: 68px;
     height: 68px;
-  }
-
-  .week-meta {
-    min-width: 0;
-    padding-bottom: 0;
   }
 
   .week-headline .big-figure {

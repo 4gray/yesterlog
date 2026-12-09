@@ -104,14 +104,6 @@
   margin-top: 10px;
 }
 
-.settings-grid {
-  display: grid;
-  grid-template-columns: minmax(320px, 1.1fr) minmax(260px, 0.8fr);
-  gap: 16px;
-  align-items: start;
-  padding: 24px 48px 40px;
-}
-
 /* Settings groups are flat: no card, just spacing and a hairline between groups. */
 .settings-panel {
   display: grid;

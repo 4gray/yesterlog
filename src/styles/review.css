@@ -110,13 +110,6 @@
   padding: 28px 48px 48px;
 }
 
-.review-empty {
-  padding: 26px 0;
-  color: var(--dim);
-  font-family: var(--font-mono);
-  font-size: 13px;
-}
-
 .review-day + .review-day {
   margin-top: 28px;
 }

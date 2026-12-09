@@ -234,29 +234,6 @@
   color: var(--blue-soft);
 }
 
-.breakdown-ticket {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.breakdown-link {
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-xs);
-  color: var(--dim);
-  transition: color 0.14s ease, background 0.14s ease;
-}
-
-.breakdown-link:hover {
-  color: var(--blue-soft);
-  background: var(--bg-hover);
-}
-
 .breakdown-key.is-amber {
   color: var(--amber-soft);
 }
@@ -341,25 +318,6 @@
 }
 
 /* --- Trend + composition strips --- */
-.reports-trends.is-baseline {
-  padding: 26px 36px;
-}
-
-.trend-panel {
-  padding: 26px 36px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.comp-panel {
-  padding: 26px 36px;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .trend-chart {
   position: relative;
   margin-top: 22px;
@@ -461,12 +419,6 @@
   padding-right: 14px;
 }
 
-.tip-pct {
-  width: 34px;
-  text-align: right;
-  color: var(--dim);
-}
-
 .tip-swatch {
   width: 9px;
   height: 9px;
@@ -507,121 +459,6 @@
 
 .trend-axis .is-current {
   color: var(--blue);
-}
-
-.comp-toggle {
-  display: inline-flex;
-  gap: 4px;
-}
-
-.comp-toggle button {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  padding: 3px 9px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--dim);
-  cursor: pointer;
-  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-}
-
-.comp-toggle button:hover {
-  color: var(--muted);
-}
-
-.comp-toggle button.is-active {
-  color: var(--text-bright);
-  border-color: var(--border-strong);
-  background: var(--bg-active);
-}
-
-.comp-chart {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  margin-top: 22px;
-  min-height: 150px;
-}
-
-.comp-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.comp-bar {
-  width: 100%;
-  max-width: 26px;
-  height: 150px;
-  display: flex;
-  flex-direction: column-reverse;
-  border-radius: var(--radius-xs);
-  overflow: hidden;
-  background: var(--line-soft);
-}
-
-.comp-bar > span {
-  display: block;
-  width: 100%;
-}
-
-.comp-col.is-current .comp-bar,
-.comp-col.is-hover .comp-bar {
-  outline: 1.5px solid var(--blue-soft);
-  outline-offset: 1px;
-}
-
-.seg-ticket {
-  background: var(--blue);
-}
-
-.seg-meeting {
-  background: var(--amber);
-}
-
-.seg-fire {
-  background: var(--teal);
-}
-
-.comp-day {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  color: var(--dim-2);
-}
-
-.comp-col.is-current .comp-day {
-  color: var(--blue);
-}
-
-.comp-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 16px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.comp-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.comp-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  display: inline-block;
 }
 
 /* ==================== REPORTS · sidebar sub-nav ==================== */
