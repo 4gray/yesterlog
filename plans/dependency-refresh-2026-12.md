@@ -24,10 +24,18 @@ dependency tree up to date in one PR, so later work starts from current tooling.
 - Renderer E2E: selectors updated for the flat settings rail (#52, "Data"/"Jira") and the shared
   Reports header (#54, PR analytics title is no longer an `<h1>`). Both were already failing on `main`.
 
-## Known leftovers
-- `npm audit`: 16 (12 moderate, 4 high), all inside electron-builder's build-time tree
-  (glob/minimatch/rimraf/undici via @electron/asar, app-builder-lib). Only `--force` would change it
-  (downgrade); left for an upstream electron-builder release.
+## npm audit follow-up (separate PR)
+- `npm audit` was left with 1 high (`tar` <=8.0.1) + moderates in electron-builder's build-time tree.
+  `npm audit fix --force` only offered a downgrade to electron-builder 25, so it is fixed with `overrides`:
+  `@electron/asar` ^4.3.4, `@electron/universal` ^3.0.6, `tar` ^8.1.6,
+  `app-builder-lib > minimatch` ^11, `temp > rimraf` ^6. Result: 0 vulnerabilities.
+- app-builder-lib 26 already loads asar/universal via native `import()` and only uses
+  `createPackageFromStreams`, `statFile`, `makeUniversalApp`, all present in the new majors.
+  Verified with an unsigned `electron-builder --mac dir` package that launches cleanly.
+- Trade-off: `temp` (only loaded by the Squirrel.Windows target) calls rimraf's old callback API, which
+  rimraf 6 no longer provides. Yesterlog builds NSIS + zip on Windows, never Squirrel; if Squirrel is ever
+  added, drop the `temp` override.
+- Remove the overrides once electron-builder ships these versions itself.
 - Vite warns that `vite.config.ts` is ESM loaded as CJS (future native config loader). Harmless today.
 
 ## Status
