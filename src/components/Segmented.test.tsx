@@ -53,12 +53,12 @@ describe("Segmented", () => {
     expect(onChange).toHaveBeenLastCalledWith("a");
   });
 
-  it("does not re-fire onChange for the already selected option", () => {
+  it("reports a click on the already selected option as an explicit choice", () => {
     const onChange = vi.fn();
     act(() => root.render(<Segmented label="Pick" value="a" options={OPTIONS} onChange={onChange} />));
 
     act(() => radios()[0].click());
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledWith("a");
   });
 });
 

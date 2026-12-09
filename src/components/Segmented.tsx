@@ -76,11 +76,9 @@ export const Segmented = <T extends string>({
             tabIndex={index === tabStop ? 0 : -1}
             title={option.title}
             disabled={!enabled(option)}
-            onClick={() => {
-              if (!checked) {
-                onChange(option.value);
-              }
-            }}
+            // Fires for the checked option too: some callers treat a click as an
+            // explicit choice (e.g. pinning the theme that matches the system).
+            onClick={() => onChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
           >
             {option.label}
