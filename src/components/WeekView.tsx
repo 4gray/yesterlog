@@ -533,14 +533,16 @@ const DayColumn = ({
             {activeEntry.range && <div className="wl-pop-range">{activeEntry.range}</div>}
             {activeEntry.logs.length > 0
               ? activeEntry.logs.map((log) => {
-                  const start = new Date(log.started);
-                  const end = new Date(start.getTime() + log.timeSpentSeconds * 1000);
+                  // Bulk worklogs are split per day; show this day's slice, like the range above.
+                  const start = new Date(getWorklogDisplayStarted(log));
+                  const seconds = getWorklogDisplaySeconds(log);
+                  const end = new Date(start.getTime() + seconds * 1000);
 
                   return (
                     <div className="wl-pop-worklog" key={log.id}>
                       <div className="wl-pop-worklog-head">
                         <span>
-                          {hm(start)}–{hm(end)} · {formatHours(log.timeSpentSeconds / 3600)}
+                          {hm(start)}–{hm(end)} · {formatHours(seconds / 3600)}
                         </span>
                       </div>
                       {log.comment && (

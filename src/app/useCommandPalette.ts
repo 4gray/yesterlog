@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { isModalOpen } from "../components/Modal";
 
 /**
  * Owns `commandPaletteOpen` and the global ⌘K / Ctrl+K binding.
@@ -25,6 +26,11 @@ export const useCommandPalette = ({ enabled = true }: { enabled?: boolean } = {}
       if (event.shiftKey) {
         return;
       }
+      // Over another dialog ⌘K would stack the palette on top of a draft;
+      // while the palette itself is open, ⌘K still closes it.
+      if (!open && isModalOpen()) {
+        return;
+      }
 
       event.preventDefault();
       toggle();
@@ -32,7 +38,7 @@ export const useCommandPalette = ({ enabled = true }: { enabled?: boolean } = {}
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [enabled, toggle]);
+  }, [enabled, open, toggle]);
 
   useEffect(() => {
     if (!enabled && open) {

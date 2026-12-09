@@ -8,6 +8,7 @@ import {
   createTrackingShortcutDate,
   selectAddTimeDate
 } from "./addTimeModalState";
+import { isModalOpen } from "../components/Modal";
 
 interface UseAddTimeModalActionsOptions {
   currentDate: Date;
@@ -103,6 +104,10 @@ export const useAddTimeModalActions = ({
         !event.shiftKey ||
         (!event.metaKey && !event.ctrlKey)
       ) {
+        return;
+      }
+      // Never stack Add Time over another dialog (e.g. QuickLog): both would own ⌘Enter.
+      if (isModalOpen()) {
         return;
       }
 

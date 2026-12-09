@@ -380,7 +380,18 @@ export const TicketPicker = ({
   const firstSearchResult = visibleGroups.find((group) => group.id === "search")?.tickets[0];
 
   return (
-    <div className={variant === "modal" ? "modal-picker" : "composer-picker"} ref={pickerRef}>
+    <div
+      className={variant === "modal" ? "modal-picker" : "composer-picker"}
+      ref={pickerRef}
+      onKeyDown={(event) => {
+        // Escape anywhere in an open picker (search, filters, rows, the trigger)
+        // closes only the picker, never the surrounding modal.
+        if (event.key === "Escape" && pickerOpen) {
+          event.stopPropagation();
+          setPickerOpen(false);
+        }
+      }}
+    >
       <div className={rowClassName}>
         {activeTicket ? (
           <TicketKeyLink
@@ -424,15 +435,10 @@ export const TicketPicker = ({
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Escape") {
-                      // Keep Escape local: clear/close the picker without
-                      // dismissing the surrounding modal.
+                    if (event.key === "Escape" && searchQuery) {
+                      // First Escape clears the query; the next one closes the picker.
                       event.stopPropagation();
-                      if (searchQuery) {
-                        setSearchQuery("");
-                      } else {
-                        setPickerOpen(false);
-                      }
+                      setSearchQuery("");
                     }
 
                     if (event.key === "Enter" && firstSearchResult) {

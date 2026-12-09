@@ -145,24 +145,15 @@ export const QuickLogSheet = ({
     return () => window.clearTimeout(id);
   }, []);
 
-  // Escape is handled by the Modal shell; this only owns ⌘/Ctrl+Enter confirm.
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-        event.preventDefault();
-        if (!isLogging && context.hours > 0 && !validationMessage) {
-          onConfirm();
-        }
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [context.hours, isLogging, onCancel, onConfirm, validationMessage]);
-
   return (
     <Modal
       label={isCopy ? "Book time" : "Log time"}
       onClose={onCancel}
+      onSubmitShortcut={() => {
+        if (!isLogging && context.hours > 0 && !validationMessage) {
+          onConfirm();
+        }
+      }}
       panelClassName={`quicklog-sheet${timeline ? " has-side-timeline" : ""}`}
     >
         <div className="quicklog-head">
