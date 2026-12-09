@@ -12,6 +12,7 @@ export interface AppReportsRouteProps {
   weekStates?: ReportsViewProps["weekStates"];
   reviewResult?: ReportsViewProps["reviewResult"];
   isBitbucketReady: ReportsViewProps["isBitbucketReady"];
+  hiddenReportTabs?: ReportsViewProps["hiddenReportTabs"];
   issueUrlsByKey: ReportsViewProps["issueUrlsByKey"];
   issueTypesByKey: ReportsViewProps["issueTypesByKey"];
   onReportTabChange: ReportsViewProps["onReportTabChange"];
@@ -28,6 +29,7 @@ export const AppReportsRoute = ({
   weekStates,
   reviewResult,
   isBitbucketReady,
+  hiddenReportTabs,
   issueUrlsByKey,
   issueTypesByKey,
   onReportTabChange,
@@ -45,6 +47,7 @@ export const AppReportsRoute = ({
     weekStates={weekStates}
     reviewResult={reviewResult}
     isBitbucketReady={isBitbucketReady}
+    hiddenReportTabs={hiddenReportTabs}
     issueUrlsByKey={issueUrlsByKey}
     issueTypesByKey={issueTypesByKey}
     onReportTabChange={onReportTabChange}

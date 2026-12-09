@@ -7,7 +7,7 @@ import { formatShortcut } from "./utils/platform";
 import { AppOverlays } from "./app/AppOverlays";
 import { AppShellFrame } from "./app/AppShellFrame";
 import { AppWelcomeScreen } from "./app/AppWelcomeScreen";
-import { getVisibleNavViews, type AppView } from "./components/Sidebar";
+import { getVisibleNavViews, REPORT_TABS, type AppView } from "./components/Sidebar";
 import type { SettingsSection } from "./components/SettingsView";
 import { useAppCalendarState } from "./app/useAppCalendarState";
 import { useAppConnectionState } from "./app/useAppConnectionState";
@@ -55,11 +55,16 @@ import { useWeekViewMode } from "./components/useWeekViewMode";
 import { useWelcomeFlow } from "./app/useWelcomeFlow";
 import type { RecapInterval, RecapPeriod, SavedRecap } from "../shared/types";
 import { fromLocalDateKey, toLocalDateKey } from "./utils/date";
-import { getSavedRecaps } from "./storage/db";
+import { getSavedRecaps, saveSettings as persistSettings } from "./storage/db";
+import { isReportTabEnabled, isViewEnabled, resolveLabs } from "./domain/labs";
+import type { LabsFeature } from "../shared/types";
 import { recapIntervalForDate, recapIntervalParam } from "./domain/recapWorkspace";
 
 // The version this build is running; baked from package.json at build time.
 const APP_VERSION = import.meta.env.VITE_APP_VERSION || "unknown";
+/** Sidebar views Labs (or a missing connection) can hide. */
+const REDIRECTABLE_VIEWS: AppView[] = ["recon", "review", "notes", "recap"];
+const NO_SAVED_RECAPS: SavedRecap[] = [];
 
 export const App = () => {
   const { currentDate, demoConfig, demoScenario, isDemo } = useDemoScenario();
@@ -206,11 +211,34 @@ export const App = () => {
   });
 
   const { isConfigured, isBitbucketReady } = useAppConnectionState(settings);
+  // Labs: optional features the user can switch off. Hidden views redirect to
+  // Week (useAppNavigation); hidden report tabs fall back to Summary.
+  const labs = useMemo(() => resolveLabs(settings), [settings]);
+  const hiddenViews = useMemo(
+    () => new Set(REDIRECTABLE_VIEWS.filter((id) => !isViewEnabled(id, labs, isBitbucketReady))),
+    [isBitbucketReady, labs]
+  );
+  const hiddenReportTabs = useMemo(
+    () => new Set(REPORT_TABS.map((tab) => tab.id).filter((id) => !isReportTabEnabled(id, labs, isBitbucketReady))),
+    [isBitbucketReady, labs]
+  );
   useEffect(() => {
-    if (!isBitbucketReady && (reportTab === "reviews" || reportTab === "pr-analytics")) {
+    if (!isBooting && hiddenReportTabs.has(reportTab)) {
       setReportTab("summary");
     }
-  }, [isBitbucketReady, reportTab, setReportTab]);
+  }, [hiddenReportTabs, isBooting, reportTab, setReportTab]);
+  const handleLabsChange = useCallback(
+    (feature: LabsFeature, enabled: boolean) => {
+      const nextLabs = { ...labs, [feature]: enabled };
+      const nextSettings = { ...settings, labs: nextLabs };
+      setSettings(nextSettings);
+      setSettingsDraft((draft) => ({ ...draft, labs: nextLabs }));
+      if (!isDemo) {
+        void persistSettings(nextSettings).catch(() => showError("Unable to save Labs settings."));
+      }
+    },
+    [isDemo, labs, setSettings, setSettingsDraft, settings, showError]
+  );
   const welcomeFlow = useWelcomeFlow({ isDemo, isBooting, isConfigured, setView });
   const {
     goToPreviousWeek,
@@ -224,7 +252,8 @@ export const App = () => {
     handleLogTicket
   } = useAppNavigation({
     currentDate,
-    isBitbucketReady,
+    hiddenViews,
+    isBooting,
     view,
     setView,
     setWeekStart,
@@ -614,7 +643,7 @@ export const App = () => {
   const commandPalette = useCommandPalette({ enabled: globalShortcutsEnabled });
   useViewShortcuts({
     enabled: globalShortcutsEnabled,
-    showReview: isBitbucketReady,
+    hiddenViews,
     onViewChange: handleShellViewChange
   });
 
@@ -692,7 +721,7 @@ export const App = () => {
           handleViewChange("week");
         }
       },
-      ...getVisibleNavViews(isBitbucketReady).map(({ id, label }, index) => ({
+      ...getVisibleNavViews(hiddenViews).map(({ id, label }, index) => ({
         id: `go-view-${id}`,
         label: `Go to ${label.charAt(0)}${label.slice(1).toLowerCase()}`,
         hint: formatShortcut(String(index + 1)),
@@ -715,7 +744,7 @@ export const App = () => {
       handleShellViewChange,
       handleSync,
       handleViewChange,
-      isBitbucketReady,
+      hiddenViews,
       isConfigured,
       selectTheme,
       selectWeekViewMode,
@@ -756,7 +785,7 @@ export const App = () => {
       onToggleSidebarCollapsed={toggleSidebarCollapsed}
       syncLabel={syncLabel}
       syncState={syncState}
-      showReview={isBitbucketReady}
+      hiddenViews={hiddenViews}
       settingsDirty={isSettingsDirty}
       overlays={
         <AppOverlays
@@ -931,10 +960,13 @@ export const App = () => {
         recapSuccess={showSuccess}
         recapError={showError}
         openRecapCalendar={openRecapCalendar}
-        savedRecaps={savedRecaps}
-        onOpenWeekRecap={() => openRecap("week", fromLocalDateKey(weekState.weekKey))}
-        onOpenMonthRecap={() => openRecap("month", monthAnchor)}
-        onOpenReportsRecap={() => openRecap("week", fromLocalDateKey(weekState.weekKey))}
+        savedRecaps={labs.recap ? savedRecaps : NO_SAVED_RECAPS}
+        onOpenWeekRecap={labs.recap ? () => openRecap("week", fromLocalDateKey(weekState.weekKey)) : undefined}
+        onOpenMonthRecap={labs.recap ? () => openRecap("month", monthAnchor) : undefined}
+        onOpenReportsRecap={labs.recap ? () => openRecap("week", fromLocalDateKey(weekState.weekKey)) : undefined}
+        labs={labs}
+        handleLabsChange={handleLabsChange}
+        hiddenReportTabs={hiddenReportTabs}
         onOpenSavedRecap={openSavedRecap}
         onRecapSaved={(saved) => setSavedRecaps((current) => [saved, ...current.filter((item) => item.id !== saved.id)])}
       />

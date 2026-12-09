@@ -1,9 +1,9 @@
 import { useEffect } from "react";
-import { getVisibleNavViews, type AppView } from "../components/Sidebar";
+import { getVisibleNavViews, NO_HIDDEN_VIEWS, type AppView } from "../components/Sidebar";
 
 interface UseViewShortcutsOptions {
   enabled: boolean;
-  showReview: boolean;
+  hiddenViews?: ReadonlySet<AppView>;
   onViewChange: (view: AppView) => void;
 }
 
@@ -11,7 +11,7 @@ interface UseViewShortcutsOptions {
  * ⌘1…⌘9 (Ctrl on non-mac) jump to the sidebar views in their visible order,
  * matching the numbering shown in the command palette's "Go to" entries.
  */
-export const useViewShortcuts = ({ enabled, showReview, onViewChange }: UseViewShortcutsOptions) => {
+export const useViewShortcuts = ({ enabled, hiddenViews = NO_HIDDEN_VIEWS, onViewChange }: UseViewShortcutsOptions) => {
   useEffect(() => {
     if (!enabled) {
       return undefined;
@@ -25,7 +25,7 @@ export const useViewShortcuts = ({ enabled, showReview, onViewChange }: UseViewS
       if (!Number.isInteger(digit) || digit < 1 || digit > 9) {
         return;
       }
-      const target = getVisibleNavViews(showReview)[digit - 1];
+      const target = getVisibleNavViews(hiddenViews)[digit - 1];
       if (!target) {
         return;
       }
@@ -35,5 +35,5 @@ export const useViewShortcuts = ({ enabled, showReview, onViewChange }: UseViewS
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [enabled, showReview, onViewChange]);
+  }, [enabled, hiddenViews, onViewChange]);
 };

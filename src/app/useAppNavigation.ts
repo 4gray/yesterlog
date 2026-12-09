@@ -7,7 +7,10 @@ import { addDays } from "../utils/date";
 
 interface UseAppNavigationOptions {
   currentDate: Date;
-  isBitbucketReady: boolean;
+  /** Views switched off in Labs or missing a connection; they redirect to Week. */
+  hiddenViews: ReadonlySet<AppView>;
+  /** Settings are still loading: hold redirects until the real Labs flags are known. */
+  isBooting?: boolean;
   view: AppView;
   setView: Dispatch<SetStateAction<AppView>>;
   setWeekStart: Dispatch<SetStateAction<Date>>;
@@ -17,7 +20,8 @@ interface UseAppNavigationOptions {
 
 export const useAppNavigation = ({
   currentDate,
-  isBitbucketReady,
+  hiddenViews,
+  isBooting = false,
   view,
   setView,
   setWeekStart,
@@ -25,10 +29,10 @@ export const useAppNavigation = ({
   setSelectedTicket
 }: UseAppNavigationOptions) => {
   useEffect(() => {
-    if (view === "review" && !isBitbucketReady) {
+    if (!isBooting && hiddenViews.has(view)) {
       setView("week");
     }
-  }, [isBitbucketReady, setView, view]);
+  }, [hiddenViews, isBooting, setView, view]);
 
   const goToWeek = useCallback(
     (date: Date) => {

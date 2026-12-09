@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppSettings, AppUpdateInfo } from "../../shared/types";
 import { AppSettingsRoute, type AppSettingsRouteProps } from "./AppSettingsRoute";
+import { ALL_LABS_ON } from "../domain/labs";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -93,7 +94,10 @@ const baseProps = (): AppSettingsRouteProps => ({
   recurringEvents: [],
   handleSaveRecurringEvent: noop,
   handleDeleteRecurringEvent: noop,
-  handleToggleRecurringEvent: noop
+  handleToggleRecurringEvent: noop,
+  labs: ALL_LABS_ON,
+  isBitbucketReady: false,
+  handleLabsChange: noop
 });
 
 let container: HTMLDivElement;

@@ -19,6 +19,7 @@ import {
   WEEKDAY_LABELS
 } from "../utils/date";
 import { buildDayRecurring, indexOccurrences } from "./recurring";
+import { DEFAULT_LABS } from "./labs";
 
 export const DEFAULT_SETTINGS: AppSettings = {
   jiraBaseUrl: "",
@@ -42,7 +43,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   claudeCliPath: "claude",
   claudeModel: "sonnet",
   codexCliPath: "codex",
-  codexModel: ""
+  codexModel: "",
+  labs: { ...DEFAULT_LABS }
 };
 
 export const getWeekBounds = (input: Date) => {

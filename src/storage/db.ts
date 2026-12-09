@@ -436,6 +436,9 @@ export const getSettings = async (): Promise<AppSettings> => {
   return {
     ...DEFAULT_SETTINGS,
     ...settings,
+    // Settings saved before Labs existed keep every feature on (undefined);
+    // only a fresh install starts from the focused DEFAULT_SETTINGS.labs.
+    labs: stored ? settings.labs : DEFAULT_SETTINGS.labs,
     workingDays: normalizeWorkingDays(settings.workingDays)
   };
 };

@@ -19,6 +19,7 @@ import {
   getWorklogAllocationPreferences,
   getRecapDraft,
   getSavedRecaps,
+  getSettings,
   saveNoteNotebooks,
   saveRecapDraft,
   saveSavedRecap,
@@ -740,5 +741,21 @@ describe("Notes ticket activity index", () => {
     });
 
     expect(await getNoteTicketActivity()).toEqual([]);
+  });
+});
+
+describe("Labs settings migration", () => {
+  it("keeps every feature on for settings saved before Labs existed", async () => {
+    const { labs: _labs, ...legacy } = DEFAULT_SETTINGS;
+    await saveSettings(legacy);
+
+    expect((await getSettings()).labs).toBeUndefined();
+  });
+
+  it("round-trips the Labs flags once the user changes them", async () => {
+    const labs = { reconstruct: false, codeReview: true, notes: true, recap: false, insightReports: false };
+    await saveSettings({ ...DEFAULT_SETTINGS, labs });
+
+    expect((await getSettings()).labs).toEqual(labs);
   });
 });

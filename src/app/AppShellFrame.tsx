@@ -14,7 +14,7 @@ export interface AppShellFrameProps {
   onToggleSidebarCollapsed: () => void;
   syncLabel: string;
   syncState: AppSyncState;
-  showReview: boolean;
+  hiddenViews?: ReadonlySet<AppView>;
   settingsDirty: boolean;
 }
 
@@ -30,7 +30,7 @@ export const AppShellFrame = ({
   onToggleSidebarCollapsed,
   syncLabel,
   syncState,
-  showReview,
+  hiddenViews,
   settingsDirty
 }: AppShellFrameProps) => (
   <div
@@ -48,7 +48,7 @@ export const AppShellFrame = ({
         onToggleCollapse={onToggleSidebarCollapsed}
         syncLabel={syncLabel}
         syncState={syncState}
-        showReview={showReview}
+        hiddenViews={hiddenViews}
         settingsDirty={settingsDirty}
       />
 

@@ -104,6 +104,9 @@ export interface AppMainViewProps {
   handleLogTicket: AppTicketsRouteProps["handleLogTicket"];
   setSettingsDraft: AppSettingsRouteProps["setSettingsDraft"];
   handleSaveSettings: AppSettingsRouteProps["handleSaveSettings"];
+  labs: AppSettingsRouteProps["labs"];
+  handleLabsChange: AppSettingsRouteProps["handleLabsChange"];
+  hiddenReportTabs?: AppReportsRouteProps["hiddenReportTabs"];
   handleTestConnection: AppSettingsRouteProps["handleTestConnection"];
   handleTestBitbucketConnection: AppSettingsRouteProps["handleTestBitbucketConnection"];
   selectTheme: AppSettingsRouteProps["selectTheme"];
@@ -225,6 +228,9 @@ export const AppMainView = ({
   handleLogTicket,
   setSettingsDraft,
   handleSaveSettings,
+  labs,
+  handleLabsChange,
+  hiddenReportTabs,
   handleTestConnection,
   handleTestBitbucketConnection,
   selectTheme,
@@ -435,6 +441,7 @@ export const AppMainView = ({
         weekStates={reportsWeekStates}
         reviewResult={visibleBitbucketReviewResult}
         isBitbucketReady={isBitbucketReady}
+        hiddenReportTabs={hiddenReportTabs}
         issueUrlsByKey={issueUrlsByKey}
         issueTypesByKey={issueTypesByKey}
         onReportTabChange={onReportTabChange}
@@ -494,6 +501,9 @@ export const AppMainView = ({
         handleSaveRecurringEvent={handleSaveRecurringEvent}
         handleDeleteRecurringEvent={handleDeleteRecurringEvent}
         handleToggleRecurringEvent={handleToggleRecurringEvent}
+        labs={labs}
+        isBitbucketReady={isBitbucketReady}
+        handleLabsChange={handleLabsChange}
       />
     );
   }
