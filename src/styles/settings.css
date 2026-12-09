@@ -46,7 +46,6 @@
   flex-direction: column;
   gap: 2px;
   padding: 18px 14px;
-  border-right: 1px solid var(--line);
   overflow-y: auto;
 }
 
