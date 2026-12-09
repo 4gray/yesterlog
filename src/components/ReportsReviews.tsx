@@ -20,6 +20,7 @@ import {
 } from "./reportsShared";
 import { APP_LOCALE } from "../utils/locale";
 import { PageHeader } from "./PageHeader";
+import { EmptyState } from "./EmptyState";
 
 interface ReportsReviewsProps {
   weekState: WeekState;
@@ -267,9 +268,7 @@ export const ReportsReviews = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="empty-note">
-                    This week only contains activity on your own pull requests.
-                  </div>
+                  <EmptyState compact title="This week only contains activity on your own pull requests." />
                 )}
               </ReportPanel>
             </div>

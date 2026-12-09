@@ -70,8 +70,8 @@
 .review-info-button {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: var(--icon-btn-lg);
+  height: var(--icon-btn-lg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: transparent;

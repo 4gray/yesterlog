@@ -165,8 +165,8 @@
 
 .notes-icon-button,
 .notes-expand-button {
-  width: 26px;
-  height: 26px;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
   flex: none;
   display: grid;
   place-items: center;
@@ -260,8 +260,8 @@
 }
 
 .notes-section-heading button {
-  width: 18px;
-  height: 18px;
+  width: var(--icon-btn-sm);
+  height: var(--icon-btn-sm);
   display: grid;
   place-items: center;
   border-radius: var(--radius-xs);
@@ -1132,8 +1132,8 @@
 }
 
 .notes-panel-close {
-  width: 22px;
-  height: 22px;
+  width: var(--icon-btn-sm);
+  height: var(--icon-btn-sm);
   flex: none;
   display: grid;
   place-items: center;
@@ -1348,6 +1348,12 @@
   color: var(--nw-violet);
 }
 
+.empty-state.notes-panel-empty {
+  justify-content: center;
+  padding: 18px 14px;
+  text-align: center;
+}
+
 .notes-panel-loading,
 .notes-panel-empty {
   min-height: 74px;
@@ -1496,8 +1502,8 @@
 }
 
 .notes-row-actions button {
-  width: 22px;
-  height: 22px;
+  width: var(--icon-btn-sm);
+  height: var(--icon-btn-sm);
   display: grid;
   place-items: center;
   border-radius: var(--radius-sm);
@@ -1512,37 +1518,7 @@
 
 .notes-empty {
   min-height: 260px;
-  padding: 62px 20px 30px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--nw-faint-2);
-  text-align: center;
-}
-
-.notes-empty > span {
-  width: 44px;
-  height: 44px;
-  margin-bottom: 12px;
-  display: grid;
-  place-items: center;
-  border: 1px dashed var(--nw-control-hover);
-  border-radius: var(--radius-lg);
-  color: var(--nw-faint-2);
-}
-
-.notes-empty strong {
-  color: var(--nw-secondary);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.notes-empty p {
-  max-width: 340px;
-  margin: 6px 0 0;
-  color: var(--nw-faint-2);
-  font-size: 11.5px;
-  line-height: 1.45;
+  align-content: center;
 }
 
 .notes-composer-shell {

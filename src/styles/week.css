@@ -387,8 +387,8 @@
 }
 
 .week-nav.is-strip .week-nav-arrow {
-  width: 30px;
-  height: 30px;
+  width: var(--icon-btn-lg);
+  height: var(--icon-btn-lg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -526,8 +526,8 @@
 }
 
 .day-add {
-  width: 26px;
-  height: 26px;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
   flex: none;
   display: grid;
   place-items: center;
@@ -1297,8 +1297,8 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: var(--icon-btn-sm);
+  height: var(--icon-btn-sm);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: none;
@@ -1415,8 +1415,8 @@
 }
 
 .day-skip {
-  width: 26px;
-  height: 26px;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
   flex: none;
   display: grid;
   place-items: center;
@@ -1561,8 +1561,8 @@
 }
 
 .week-tl-icon-button {
-  width: 25px;
-  height: 25px;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
   display: grid;
   place-items: center;
   padding: 0;

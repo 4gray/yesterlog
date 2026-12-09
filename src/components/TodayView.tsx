@@ -19,6 +19,7 @@ import { RecapCard } from "./RecapCard";
 import { TimeSplit } from "./TimeSplit";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { DayCalendar } from "./DayCalendar";
+import { EmptyState } from "./EmptyState";
 import type { AddTimePrefill } from "./AddTimeModal";
 import { ActiveWorkDock } from "./ActiveWorkDock";
 import { useActiveWorkDock } from "./useActiveWorkDock";
@@ -238,9 +239,7 @@ export const TodayView = ({
           <div className="rail-label">TOUCHED TODAY · NOT LOGGED</div>
           <div>
             {touchedNotLogged.length === 0 ? (
-              <div className="empty-note" style={{ padding: "14px 0" }}>
-                Everything assigned is logged.
-              </div>
+              <EmptyState compact title="Everything assigned is logged." />
             ) : (
               touchedNotLogged.slice(0, 4).map((ticket) => (
                 <div className="touched" key={ticket.key}>

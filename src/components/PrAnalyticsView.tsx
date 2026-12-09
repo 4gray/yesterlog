@@ -24,6 +24,7 @@ import { reviewFlowEvidence } from "../domain/prReviewFlow";
 import { demoPrAnalytics } from "../demo/prAnalytics";
 import { PageHeader } from "./PageHeader";
 import { Segmented } from "./Segmented";
+import { EmptyState } from "./EmptyState";
 
 interface Props {
   settings: AppSettings;
@@ -387,27 +388,28 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
         />
       )}
       {!hasData ? (
-        <div className="pa-empty">
-          <GitPullRequest size={28} />
-          <h2>
-            {source.loadingCache ? "Reading your local history…" : "Start with your pull request history"}
-          </h2>
-          <p>
-            {source.repositories.length
+        <EmptyState
+          className="pa-empty"
+          icon={<GitPullRequest size={28} />}
+          title={source.loadingCache ? "Reading your local history…" : "Start with your pull request history"}
+          hint={
+            source.repositories.length
               ? "Refresh to load PRs, review events and comments from the selected repositories. Your results stay available offline."
-              : "Add repositories in Bitbucket settings to see analytics."}
-          </p>
-          {source.repositories.length > 0 && (
-            <button
-              type="button"
-              className="pa-button"
-              disabled={source.syncing || source.loadingCache}
-              onClick={() => void source.refresh(refreshScope)}
-            >
-              Load analytics
-            </button>
-          )}
-        </div>
+              : "Add repositories in Bitbucket settings to see analytics."
+          }
+          action={
+            source.repositories.length > 0 ? (
+              <button
+                type="button"
+                className="pa-button"
+                disabled={source.syncing || source.loadingCache}
+                onClick={() => void source.refresh(refreshScope)}
+              >
+                Load analytics
+              </button>
+            ) : undefined
+          }
+        />
       ) : (
         <>
           {comparisonRepository && <p className="pa-ai-basis">Charts and pull request list: {repository}</p>}

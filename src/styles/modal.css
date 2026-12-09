@@ -105,8 +105,8 @@
 .modal-close {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: none;

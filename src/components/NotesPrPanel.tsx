@@ -1,4 +1,5 @@
 import { Check, CheckCircle2, ExternalLink, GitPullRequest, LoaderCircle, X } from "lucide-react";
+import { EmptyState } from "./EmptyState";
 import type { BitbucketPullRequestDetailsResult } from "../../shared/types";
 
 export interface NotesPrPanelProps {
@@ -140,12 +141,16 @@ export const NotesPrPanel = ({
         ) : null}
       </>
     ) : (
-      <div className="notes-panel-empty">
-        <span>Pull request details are unavailable.</span>
-        <button type="button" onClick={onRetry}>
-          Retry
-        </button>
-      </div>
+      <EmptyState
+        compact
+        className="notes-panel-empty"
+        title="Pull request details are unavailable."
+        action={
+          <button type="button" onClick={onRetry}>
+            Retry
+          </button>
+        }
+      />
     )}
     <footer>
       Live from Bitbucket — checking a task resolves it in the PR. Comments are copied only when you choose + to-do.

@@ -11,6 +11,7 @@ import { EpicPill } from "./EpicPill";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { TicketStatusBadge } from "./TicketStatusBadge";
 import { PageHeader } from "./PageHeader";
+import { EmptyState } from "./EmptyState";
 
 interface TicketsViewProps {
   inProgress: JiraTicket[];
@@ -260,17 +261,11 @@ export const TicketsView = ({
 
       <div className="tickets-body">
         {!isConfigured ? (
-          <div className="empty-note" style={{ padding: "28px 0" }}>
-            Connect Jira in settings to load your assigned tickets.
-          </div>
+          <EmptyState compact title="Connect Jira in settings to load your assigned tickets." />
         ) : isLoading ? (
-          <div className="empty-note" style={{ padding: "28px 0", display: "flex", gap: 8, alignItems: "center" }}>
-            <Loader2 className="spin" size={14} /> Loading tickets…
-          </div>
+          <EmptyState compact icon={<Loader2 className="spin" size={14} />} title="Loading tickets…" />
         ) : error ? (
-          <div className="empty-note" style={{ padding: "28px 0", color: "var(--red-soft)" }}>
-            {error}
-          </div>
+          <EmptyState compact tone="error" title={error} />
         ) : (
           <>
             {favorites.length > 0 && (
@@ -281,13 +276,16 @@ export const TicketsView = ({
             )}
 
             {visibleTicketCount === 0 ? (
-              <div className="empty-note" style={{ padding: "16px 0" }}>
-                {filters.statusCategories.length === 0
-                  ? "Select at least one status to show tickets."
-                  : filters.query.trim()
-                    ? `No tickets match “${filters.query.trim()}”.`
-                  : "No tickets match these filters."}
-              </div>
+              <EmptyState
+                compact
+                title={
+                  filters.statusCategories.length === 0
+                    ? "Select at least one status to show tickets."
+                    : filters.query.trim()
+                      ? `No tickets match “${filters.query.trim()}”.`
+                      : "No tickets match these filters."
+                }
+              />
             ) : null}
 
             {toDoTickets.length > 0 && (

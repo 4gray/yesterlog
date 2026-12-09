@@ -77,6 +77,12 @@
   --radius-2xl: 20px;
   --radius-pill: 999px;
 
+  /* icon-only button sizes: sm for in-row actions, base for standalone and
+     dialog close buttons, lg for header navigation */
+  --icon-btn-sm: 22px;
+  --icon-btn: 28px;
+  --icon-btn-lg: 32px;
+
   /* spacing scale — adopt in new/edited rules; no retroactive rewrite */
   --space-1: 4px;
   --space-2: 8px;

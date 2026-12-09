@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { formatDuration, formatWeekRangeCompact, fromLocalDateKey, getIsoWeekNumber } from "../utils/date";
 import { WeekNavigator } from "./WeekNavigator";
+import { EmptyState } from "./EmptyState";
 
 /** Minutes → "1h 50m" / "45m", reusing the app's duration formatter. */
 export const formatMinutes = (minutes: number) => formatDuration(minutes / 60);
@@ -108,5 +109,5 @@ export const LegendChip = ({
 
 /** Shared empty state for a page/panel that has no data for the range yet. */
 export const ReportEmpty = ({ children }: { children: ReactNode }) => (
-  <div className="report-empty">{children}</div>
+  <EmptyState compact title={children} />
 );

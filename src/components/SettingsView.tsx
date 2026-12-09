@@ -35,6 +35,7 @@ import { aiConnectionFromSettings, probeOllama, type OllamaStatus } from "../api
 import { Button } from "./Button";
 import { Segmented } from "./Segmented";
 import { Switch } from "./Switch";
+import { EmptyState } from "./EmptyState";
 import type { ThemeMode } from "./Sidebar";
 import { APP_LOCALE } from "../utils/locale";
 
@@ -1227,9 +1228,11 @@ export const SettingsView = ({
         )}
 
         {recurringEvents.length === 0 ? (
-          <div className="recurring-empty-list">
-            No recurring events yet. Add one to have Yesterlog suggest it each working day.
-          </div>
+          <EmptyState
+            className="recurring-empty-list"
+            title="No recurring events yet"
+            hint="Add one to have Yesterlog suggest it each working day."
+          />
         ) : (
           <div className="recurring-list">
             {recurringEvents.map((event) => (

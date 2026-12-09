@@ -48,8 +48,8 @@
 }
 
 .quicklog-close {
-  width: 28px;
-  height: 28px;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
