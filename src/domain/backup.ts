@@ -13,7 +13,7 @@ export type BackupStoreName = keyof typeof BACKUP_STORE_KEYS;
 export type BackupStores = Record<BackupStoreName, Record<string, unknown>[]>;
 export const RESTORE_PREFERENCES_KEY = "restore-ui-preferences";
 export const BACKUP_PREFERENCE_KEYS = [
-  "yesterlog-theme", "yesterlog-week-view-mode", "yesterlog.reportTab",
+  "yesterlog-theme", "yesterlog-week-view-mode", "yesterlog.reportTab", "yesterlog.reviewTab",
   "yesterlog-recap-preferences", "yesterlog-ticket-picker-sort",
   "yesterlog-ticket-picker-assigned-only", "yesterlog-active-dock"
 ];

@@ -102,7 +102,7 @@ export const ReportsReviews = ({
   );
   const header = (
     <PageHeader
-      eyebrow={reportWeekEyebrow(weekState.weekKey)}
+      eyebrow={reportWeekEyebrow(weekState.weekKey, "REVIEW")}
       figure={result ? formatSeconds(report.peerReview.totalSeconds) : "—"}
       unit={result ? "review effort" : undefined}
       accent="var(--purple)"
@@ -121,7 +121,7 @@ export const ReportsReviews = ({
         {header}
         <div className="report-body">
           <ReportEmpty>
-            No Bitbucket review snapshot for this week. Open Review and sync to populate this
+            No Bitbucket review snapshot for this week. Sync on the Sessions tab to populate this
             read-only report.
           </ReportEmpty>
         </div>

@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import type { SavedRecap, WeekState } from "../../shared/types";
 import { LoadingView } from "../components/LoadingView";
-import type { AppView, ReportTab } from "../components/Sidebar";
+import type { AppView, ReportTab, ReviewTab } from "../components/Sidebar";
 import { TicketDetailsProvider, type OpenTicketDetails } from "../components/TicketDetailsContext";
 import { AppMonthRoute } from "./AppMonthRoute";
 import { AppNotesRoute } from "./AppNotesRoute";
@@ -30,6 +30,10 @@ export interface AppMainViewProps {
   view: AppView;
   reportTab: ReportTab;
   onReportTabChange: AppReportsRouteProps["onReportTabChange"];
+  reviewTab: ReviewTab;
+  onReviewTabChange: AppReviewRouteProps["onReviewTabChange"];
+  /** Opens Review › Effort (the Code review teaser on Reports › Summary). */
+  onOpenReviewReport: () => void;
   isDemo: boolean;
   isBooting: boolean;
   currentDate: AppTodayRouteProps["currentDate"];
@@ -154,6 +158,9 @@ export const AppMainView = ({
   view,
   reportTab,
   onReportTabChange,
+  reviewTab,
+  onReviewTabChange,
+  onOpenReviewReport,
   isDemo,
   isBooting,
   currentDate,
@@ -382,6 +389,12 @@ export const AppMainView = ({
   } else if (view === "review") {
     content = (
       <AppReviewRoute
+        reviewTab={reviewTab}
+        onReviewTabChange={onReviewTabChange}
+        weekState={weekState}
+        currentDate={currentDate}
+        isDemo={isDemo}
+        onOpenRecap={onOpenReportsRecap}
         weekKey={weekState.weekKey}
         weekStartISO={weekState.weekStartISO}
         settings={settings}
@@ -433,22 +446,18 @@ export const AppMainView = ({
   } else if (view === "reports") {
     content = (
       <AppReportsRoute
-        settings={settings}
-        currentDate={currentDate}
-        isDemo={isDemo}
         reportTab={reportTab}
         weekState={weekState}
         weekStates={reportsWeekStates}
         reviewResult={visibleBitbucketReviewResult}
-        isBitbucketReady={isBitbucketReady}
+        showReviewTeaser={(labs?.codeReview ?? true) && isBitbucketReady}
         hiddenReportTabs={hiddenReportTabs}
-        issueUrlsByKey={issueUrlsByKey}
-        issueTypesByKey={issueTypesByKey}
         onReportTabChange={onReportTabChange}
         goToPreviousWeek={goToPreviousWeek}
         goToCurrentWeek={goToCurrentWeek}
         goToNextWeek={goToNextWeek}
         onOpenRecap={onOpenReportsRecap}
+        onOpenReviewReport={onOpenReviewReport}
       />
     );
   } else if (view === "recap") {

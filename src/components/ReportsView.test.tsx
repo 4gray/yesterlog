@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { BitbucketReviewSyncResult, WeekState } from "../../shared/types";
+import { ReportsReviews } from "./ReportsReviews";
 import { ReportsView } from "./ReportsView";
 
 const weekState: WeekState = {
@@ -187,31 +188,25 @@ describe("ReportsView", () => {
     expect(markup).toContain("Next week");
   });
 
-  it("renders the in-view tab strip and gates the Code review tab on Bitbucket", () => {
-    const withBitbucket = renderToStaticMarkup(
+  it("renders the in-view tab strip with time reports only", () => {
+    const markup = renderToStaticMarkup(
       <ReportsView
         reportTab="summary"
         weekState={weekState}
-        isBitbucketReady
-        onPreviousWeek={() => undefined}
-        onCurrentWeek={() => undefined}
-        onNextWeek={() => undefined}
-      />
-    );
-    const jiraOnly = renderToStaticMarkup(
-      <ReportsView
-        reportTab="summary"
-        weekState={weekState}
+        showReviewTeaser
         onPreviousWeek={() => undefined}
         onCurrentWeek={() => undefined}
         onNextWeek={() => undefined}
       />
     );
 
-    expect(withBitbucket).toContain("report-tabs");
-    expect(withBitbucket).toContain("Code review");
-    expect(jiraOnly).toContain("report-tabs");
-    expect(jiraOnly).not.toContain(">Code review<");
+    expect(markup).toContain("report-tabs");
+    for (const label of ["Summary", "Composition", "Focus", "Trends"]) {
+      expect(markup).toContain(`>${label}<`);
+    }
+    // Bitbucket pages live under Review now.
+    expect(markup).not.toContain(">Code review<");
+    expect(markup).not.toContain(">PR analytics<");
   });
 
   it("renders the same header shape on every week tab", () => {
@@ -322,7 +317,7 @@ describe("ReportsView", () => {
         reportTab="summary"
         weekState={weekState}
         reviewResult={reviewResult}
-        isBitbucketReady
+        showReviewTeaser
         onPreviousWeek={() => undefined}
         onCurrentWeek={() => undefined}
         onNextWeek={() => undefined}
@@ -341,11 +336,9 @@ describe("ReportsView", () => {
 
   it("renders the read-only Code review report with PR links and effort provenance", () => {
     const markup = renderToStaticMarkup(
-      <ReportsView
-        reportTab="reviews"
+      <ReportsReviews
         weekState={weekState}
-        reviewResult={reviewResult}
-        isBitbucketReady
+        result={reviewResult}
         issueUrlsByKey={{ "YLOG-410": "https://example.atlassian.net/browse/YLOG-410" }}
         issueTypesByKey={{ "YLOG-410": { name: "Task", hierarchyLevel: 0 } }}
         onPreviousWeek={() => undefined}
@@ -354,7 +347,7 @@ describe("ReportsView", () => {
       />
     );
 
-    expect(markup).toContain("REPORTS · WEEK 25 · JUN 15–21");
+    expect(markup).toContain("REVIEW · WEEK 25 · JUN 15–21");
     expect(markup).toContain("REVIEW EFFORT BY DAY");
     expect(markup).toContain("MOST INVOLVED");
     expect(markup).toContain("PULL REQUEST ACTIVITY");
@@ -368,10 +361,10 @@ describe("ReportsView", () => {
 
   it("shows an honest empty state before the configured week has been synced", () => {
     const markup = renderToStaticMarkup(
-      <ReportsView
-        reportTab="reviews"
+      <ReportsReviews
         weekState={weekState}
-        isBitbucketReady
+        issueUrlsByKey={{}}
+        issueTypesByKey={{}}
         onPreviousWeek={() => undefined}
         onCurrentWeek={() => undefined}
         onNextWeek={() => undefined}
@@ -389,11 +382,11 @@ describe("ReportsView", () => {
       sessions: [reviewResult.sessions[2]]
     };
     const markup = renderToStaticMarkup(
-      <ReportsView
-        reportTab="reviews"
+      <ReportsReviews
         weekState={weekState}
-        reviewResult={ownOnly}
-        isBitbucketReady
+        result={ownOnly}
+        issueUrlsByKey={{}}
+        issueTypesByKey={{}}
         onPreviousWeek={() => undefined}
         onCurrentWeek={() => undefined}
         onNextWeek={() => undefined}
@@ -405,13 +398,12 @@ describe("ReportsView", () => {
     expect(markup).toContain("0 reviewed / 1 own PR");
   });
 
-  it("falls back to Summary if the saved review tab is unavailable", () => {
+  it("leaves out the review teaser when Code review is off or Bitbucket is missing", () => {
     const markup = renderToStaticMarkup(
       <ReportsView
-        reportTab="reviews"
+        reportTab="summary"
         weekState={weekState}
         reviewResult={reviewResult}
-        isBitbucketReady={false}
         onPreviousWeek={() => undefined}
         onCurrentWeek={() => undefined}
         onNextWeek={() => undefined}
@@ -419,7 +411,6 @@ describe("ReportsView", () => {
     );
 
     expect(markup).toContain("BY TICKET");
-    expect(markup).not.toContain("REPORTS / CODE REVIEW");
     expect(markup).not.toContain("Code review summary");
   });
 });

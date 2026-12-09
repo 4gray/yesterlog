@@ -25,7 +25,7 @@ class MemoryStorage implements Storage {
 
 const now = "2026-06-18T12:00:00.000Z";
 const fixture = (): AppBackup => {
-  const demo = (today: string) => createDemoScenario({ enabled: true, view: "week", reportTab: "summary",
+  const demo = (today: string) => createDemoScenario({ enabled: true, view: "week", reportTab: "summary", reviewTab: "sessions",
     theme: "dark", seed: "backup", today: new Date(today), updateAvailable: false });
   const first = demo(now), second = demo("2026-07-09T12:00:00.000Z");
   const site = first.settings.jiraBaseUrl;

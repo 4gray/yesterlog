@@ -215,7 +215,7 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
       <PageHeader
         eyebrow={
           <>
-            REPORTS · BITBUCKET {isDemo && <span className="pa-badge">Sample data</span>}
+            REVIEW · BITBUCKET {isDemo && <span className="pa-badge">Sample data</span>}
           </>
         }
         figure={<span id="pr-analytics-title">Pull request analytics</span>}

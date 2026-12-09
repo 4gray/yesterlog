@@ -1,10 +1,11 @@
-import { REPORT_TABS, type AppView, type ReportTab, type ThemeMode } from "../components/Sidebar";
+import { REPORT_TABS, REVIEW_TABS, type AppView, type ReportTab, type ReviewTab, type ThemeMode } from "../components/Sidebar";
 import { fromLocalDateKey } from "../utils/date";
 
 export interface DemoConfig {
   enabled: true;
   view: AppView;
   reportTab: ReportTab;
+  reviewTab: ReviewTab;
   theme: ThemeMode;
   seed: string;
   today: Date;
@@ -27,11 +28,14 @@ const VIEWS: AppView[] = [
 ];
 const THEMES: ThemeMode[] = ["light", "dark"];
 const REPORT_TAB_IDS: ReportTab[] = REPORT_TABS.map((tab) => tab.id);
+const REVIEW_TAB_IDS: ReviewTab[] = REVIEW_TABS.map((tab) => tab.id);
 
 const isAppView = (value: string | null): value is AppView => Boolean(value && VIEWS.includes(value as AppView));
 const isThemeMode = (value: string | null): value is ThemeMode => Boolean(value && THEMES.includes(value as ThemeMode));
 const isReportTab = (value: string | null): value is ReportTab =>
   Boolean(value && REPORT_TAB_IDS.includes(value as ReportTab));
+const isReviewTab = (value: string | null): value is ReviewTab =>
+  Boolean(value && REVIEW_TAB_IDS.includes(value as ReviewTab));
 
 const parseDemoToday = (value: string | null) => {
   const dateOnly = value ?? DEFAULT_TODAY_KEY;
@@ -67,6 +71,7 @@ export const getDemoConfig = (): DemoConfig | undefined => {
 
   const view = params.get("view");
   const reportTab = params.get("reportTab");
+  const reviewTab = params.get("reviewTab");
   const theme = params.get("theme");
   const update = params.get("update");
 
@@ -74,6 +79,7 @@ export const getDemoConfig = (): DemoConfig | undefined => {
     enabled: true,
     view: isAppView(view) ? view : "week",
     reportTab: isReportTab(reportTab) ? reportTab : "summary",
+    reviewTab: isReviewTab(reviewTab) ? reviewTab : "sessions",
     theme: isThemeMode(theme) ? theme : "dark",
     seed: params.get("seed")?.trim() || DEFAULT_SEED,
     today: parseDemoToday(params.get("today")),

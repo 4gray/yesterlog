@@ -596,7 +596,7 @@ test("mobile demo view renders without document overflow", { timeout: 60_000 }, 
 
 
 test("PR analytics filters repositories and authors, drills into periods, and groups by month", { timeout: 60_000 }, async () => {
-  await withDemoPage({ view: "reports" }, async (page) => {
+  await withDemoPage({ view: "review" }, async (page) => {
     await page.getByRole("tab", { name: "PR analytics", exact: true }).click();
     await page.locator("#pr-analytics-title").filter({ hasText: "Pull request analytics" }).waitFor();
     const created = () => page.locator(".pa-kpis button").first().locator("strong").innerText().then(Number);
@@ -624,7 +624,7 @@ test("PR analytics filters repositories and authors, drills into periods, and gr
 
 
 test("PR analytics shows chart values and searches cached PRs without changing totals", { timeout: 60_000 }, async () => {
-  await withDemoPage({ view: "reports" }, async (page) => {
+  await withDemoPage({ view: "review" }, async (page) => {
     await page.getByRole("tab", { name: "PR analytics", exact: true }).click();
     const bar = page.locator(".pa-bars button").first();
     const label = await bar.getAttribute("aria-label");
@@ -671,7 +671,7 @@ test("PR analytics shows chart values and searches cached PRs without changing t
 });
 
 test("PR analytics supports custom dates, repository comparison and explicit inline analysis", { timeout: 60_000 }, async () => {
-  await withDemoPage({ view: "reports" }, async page => {
+  await withDemoPage({ view: "review" }, async page => {
     await page.getByRole("tab", { name: "PR analytics", exact: true }).click();
     const ai = page.getByRole("region", { name: "AI review flow" });
     assert.equal(await ai.locator(".pa-ai-result").count(), 0);

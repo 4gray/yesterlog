@@ -56,9 +56,7 @@ const noop = () => undefined;
 const baseProps = (): AppReportsRouteProps => ({
   reportTab: "summary",
   weekState,
-  isBitbucketReady: false,
-  issueUrlsByKey: {},
-  issueTypesByKey: {},
+  showReviewTeaser: false,
   onReportTabChange: noop,
   goToPreviousWeek: noop,
   goToCurrentWeek: noop,
@@ -94,9 +92,7 @@ describe("AppReportsRoute", () => {
     >;
     renderRoute({
       reviewResult,
-      isBitbucketReady: true,
-      issueUrlsByKey: { "YLOG-410": "https://example.atlassian.net/browse/YLOG-410" },
-      issueTypesByKey: { "YLOG-410": { name: "Task", hierarchyLevel: 0 } },
+      showReviewTeaser: true,
       onReportTabChange
     });
 
@@ -105,7 +101,7 @@ describe("AppReportsRoute", () => {
     expect(rendered?.getAttribute("data-tracked")).toBe("12");
     expect(reportsViewProps[0]?.weekState).toBe(weekState);
     expect(reportsViewProps[0]?.reviewResult).toBe(reviewResult);
-    expect(reportsViewProps[0]?.isBitbucketReady).toBe(true);
+    expect(reportsViewProps[0]?.showReviewTeaser).toBe(true);
     expect(reportsViewProps[0]?.onReportTabChange).toBe(onReportTabChange);
   });
 
