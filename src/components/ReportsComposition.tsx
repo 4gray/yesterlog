@@ -1,9 +1,16 @@
+import { Sparkles } from "lucide-react";
 import { useMemo } from "react";
 import type { WeekState } from "../../shared/types";
 import { buildComposition } from "../domain/reportsInsights";
 import { formatDuration } from "../utils/date";
-import { LegendChip, ReportEmpty, ReportPageHeader, ReportPanel } from "./reportsShared";
-import { WeekNavigator } from "./WeekNavigator";
+import {
+  LegendChip,
+  ReportEmpty,
+  ReportPageHeader,
+  ReportPanel,
+  ReportWeekControls,
+  reportWeekEyebrow
+} from "./reportsShared";
 
 interface ReportsCompositionProps {
   weekState: WeekState;
@@ -14,13 +21,6 @@ interface ReportsCompositionProps {
   onOpenRecap?: () => void;
 }
 
-const SparkleIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
-    <circle cx="12" cy="12" r="4" />
-  </svg>
-);
-
 export const ReportsComposition = ({
   weekState,
   onPreviousWeek,
@@ -30,20 +30,17 @@ export const ReportsComposition = ({
 }: ReportsCompositionProps) => {
   const report = useMemo(() => buildComposition(weekState), [weekState]);
   const navigator = (
-    <div className="report-recap-controls">
-      {onOpenRecap && (
-        <button type="button" className="report-recap-link" onClick={onOpenRecap}>
-          <SparkleIcon />
-          WRITE THE RECAP →
-        </button>
-      )}
-      <WeekNavigator onPreviousWeek={onPreviousWeek} onCurrentWeek={onCurrentWeek} onNextWeek={onNextWeek} />
-    </div>
+    <ReportWeekControls
+      onOpenRecap={onOpenRecap}
+      onPreviousWeek={onPreviousWeek}
+      onCurrentWeek={onCurrentWeek}
+      onNextWeek={onNextWeek}
+    />
   );
 
   const header = (
     <ReportPageHeader
-      eyebrow="REPORTS — COMPOSITION"
+      eyebrow={reportWeekEyebrow(weekState.weekKey)}
       figure={report.invisiblePct}
       unit="% invisible"
       accent="var(--purple)"
@@ -90,7 +87,7 @@ export const ReportsComposition = ({
             {report.topInvisible ? (
               <div className="comp-footnote">
                 <span className="comp-footnote-chip" style={{ color: "var(--purple)", background: "color-mix(in srgb, var(--purple) 14%, transparent)" }}>
-                  <SparkleIcon />
+                  <Sparkles size={16} strokeWidth={1.8} />
                 </span>
                 <span>
                   {report.topInvisible.label} alone was{" "}

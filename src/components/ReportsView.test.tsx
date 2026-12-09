@@ -214,7 +214,7 @@ describe("ReportsView", () => {
     expect(jiraOnly).not.toContain(">Code review<");
   });
 
-  it("renders the compact one-line header on an insight sub-page", () => {
+  it("renders the same header shape on every week tab", () => {
     const markup = renderToStaticMarkup(
       <ReportsView
         reportTab="composition"
@@ -225,11 +225,38 @@ describe("ReportsView", () => {
       />
     );
 
-    // Insight sub-pages use the compact header: eyebrow + small figure + caption
-    // on one line. The billable/to-log split stays on Today and Summary.
-    expect(markup).toContain("compact-header-row");
-    expect(markup).toContain("REPORTS — COMPOSITION");
+    // Every tab shares one header: week eyebrow, one figure line, controls.
+    // The billable split stays on Summary only.
+    expect(markup).toContain("report-page-header");
+    expect(markup).toContain("REPORTS · WEEK 25 · JUN 15–21");
     expect(markup).not.toContain("reports-split");
+
+    const summary = renderToStaticMarkup(
+      <ReportsView
+        reportTab="summary"
+        weekState={weekState}
+        onPreviousWeek={() => undefined}
+        onCurrentWeek={() => undefined}
+        onNextWeek={() => undefined}
+        onOpenRecap={() => undefined}
+      />
+    );
+    expect(summary).toContain("report-page-header");
+    expect(summary).toContain("REPORTS · WEEK 25 · JUN 15–21");
+    expect(summary).toContain("Write the recap");
+
+    const focus = renderToStaticMarkup(
+      <ReportsView
+        reportTab="focus"
+        weekState={weekState}
+        onPreviousWeek={() => undefined}
+        onCurrentWeek={() => undefined}
+        onNextWeek={() => undefined}
+        onOpenRecap={() => undefined}
+      />
+    );
+    // Focus now offers the recap action like Summary and Composition.
+    expect(focus).toContain("Write the recap");
   });
 
   it("uses the configured day count in the days-on-target KPI", () => {
@@ -327,7 +354,7 @@ describe("ReportsView", () => {
       />
     );
 
-    expect(markup).toContain("REPORTS / CODE REVIEW");
+    expect(markup).toContain("REPORTS · WEEK 25 · JUN 15–21");
     expect(markup).toContain("REVIEW EFFORT BY DAY");
     expect(markup).toContain("MOST INVOLVED");
     expect(markup).toContain("PULL REQUEST ACTIVITY");

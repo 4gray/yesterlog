@@ -1,30 +1,8 @@
 /* PR analytics inherits the app's surfaces, type and accent tokens in both themes. */
 .pr-analytics {
-  padding: 24px var(--header-pad-x) 48px;
+  padding: 26px var(--header-pad-x) 48px;
   min-width: 0;
 }
-.pa-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  margin-bottom: 28px;
-}
-.pa-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font: 10px var(--font-mono);
-  letter-spacing: 0.08em;
-}
-.pa-header h1 {
-  font-size: 28px;
-  letter-spacing: -0.8px;
-  font-weight: 600;
-  margin: 10px 0 6px;
-}
-.pa-header p,
 .pa-panel-heading p {
   margin: 0;
   color: var(--muted);
@@ -538,13 +516,6 @@
 @media (max-width: 720px) {
   .pr-analytics {
     padding: 20px 20px 40px;
-  }
-  .pa-header {
-    align-items: start;
-    gap: 12px;
-  }
-  .pa-header h1 {
-    font-size: 24px;
   }
   .pa-filters {
     gap: 16px;

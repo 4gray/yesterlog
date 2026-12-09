@@ -21,6 +21,7 @@ import { PrReviewFlow } from "./PrReviewFlow";
 import { customAnalyticsRange, previousAnalyticsRange } from "../domain/prAnalyticsPeriods";
 import { reviewFlowEvidence } from "../domain/prReviewFlow";
 import { demoPrAnalytics } from "../demo/prAnalytics";
+import { ReportPageHeader } from "./reportsShared";
 
 interface Props {
   settings: AppSettings;
@@ -207,25 +208,28 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
   const count = (value: number) => (hasData ? `${partial ? "≥ " : ""}${value}` : "—");
   const rangeLabel = `${range.start.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} – ${addDays(range.end, -1).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
   return (
+    <>
+      <ReportPageHeader
+        eyebrow={
+          <>
+            REPORTS · BITBUCKET {isDemo && <span className="pa-badge">Sample data</span>}
+          </>
+        }
+        figure={<span id="pr-analytics-title">Pull request analytics</span>}
+        caption="How work moves from a pull request to a merge"
+        controls={
+          <button
+            className="pa-button"
+            type="button"
+            disabled={source.loadingCache || isDemo || !source.repositories.length}
+            onClick={() => (source.syncing ? source.cancel() : void source.refresh(refreshScope))}
+          >
+            {source.syncing ? <X size={14} /> : <RefreshCw size={14} />}
+            {source.syncing ? "Stop sync" : "Refresh"}
+          </button>
+        }
+      />
     <section className="pr-analytics" aria-labelledby="pr-analytics-title">
-      <header className="pa-header">
-        <div>
-          <div className="pa-eyebrow">
-            <GitPullRequest size={14} /> BITBUCKET {isDemo && <span className="pa-badge">Sample data</span>}
-          </div>
-          <h1 id="pr-analytics-title">Pull request analytics</h1>
-          <p>See how work moves from a pull request to a merge.</p>
-        </div>
-        <button
-          className="pa-button"
-          type="button"
-          disabled={source.loadingCache || isDemo || !source.repositories.length}
-          onClick={() => (source.syncing ? source.cancel() : void source.refresh(refreshScope))}
-        >
-          {source.syncing ? <X size={14} /> : <RefreshCw size={14} />}
-          {source.syncing ? "Stop sync" : "Refresh"}
-        </button>
-      </header>
       <div className="pa-filters">
         <label>
           Repository
@@ -897,5 +901,6 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
         </p>
       </details>
     </section>
+    </>
   );
 }
