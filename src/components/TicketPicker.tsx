@@ -14,6 +14,7 @@ import { IssueTypeBadge } from "./IssueTypeBadge";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { TicketStatusBadge } from "./TicketStatusBadge";
 import { Segmented } from "./Segmented";
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./Popover";
 
 export type TicketSearchHandler = (
   query: string,
@@ -239,7 +240,7 @@ export const TicketPicker = ({
   const [searchResults, setSearchResults] = useState<JiraTicket[]>([]);
   const [searchStatus, setSearchStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [searchError, setSearchError] = useState<string | undefined>();
-  const pickerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const searchRequestRef = useRef(0);
   const searchKeyRef = useRef("");
   const canSearch = Boolean(searchTickets) && isConfigured && !locked;
@@ -276,21 +277,6 @@ export const TicketPicker = ({
       return next;
     });
   };
-
-  useEffect(() => {
-    if (!pickerOpen) {
-      return;
-    }
-
-    const onDocClick = (event: MouseEvent) => {
-      if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) {
-        setPickerOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
-  }, [pickerOpen]);
 
   useEffect(() => {
     setVisibleLimit(INITIAL_VISIBLE_TICKETS);
@@ -381,67 +367,69 @@ export const TicketPicker = ({
   const firstSearchResult = visibleGroups.find((group) => group.id === "search")?.tickets[0];
 
   return (
-    <div
-      className={variant === "modal" ? "modal-picker" : "composer-picker"}
-      ref={pickerRef}
-      onKeyDown={(event) => {
-        // Escape anywhere in an open picker (search, filters, rows, the trigger)
-        // closes only the picker, never the surrounding modal.
-        if (event.key === "Escape" && pickerOpen) {
-          event.stopPropagation();
-          setPickerOpen(false);
-        }
-      }}
-    >
-      <div className={rowClassName}>
-        {activeTicket ? (
-          <TicketKeyLink
-            issueKey={activeTicket.key}
-            url={activeTicket.url}
-            issueType={activeTicket.issueType}
-            epic={activeTicket.epic}
-            keyClassName="composer-target-key"
-          />
-        ) : null}
-        <button
-          type="button"
-          className={buttonClassName}
-          onClick={() => {
-            if (!locked && isConfigured) {
-              setPickerOpen((open) => !open);
+    <div className={variant === "modal" ? "modal-picker" : "composer-picker"}>
+      <Popover
+        open={!locked && pickerOpen}
+        onOpenChange={(open) => {
+          if (!open || (!locked && isConfigured)) {
+            setPickerOpen(open);
+          }
+        }}
+      >
+        <PopoverAnchor>
+          <div className={rowClassName}>
+            {activeTicket ? (
+              <TicketKeyLink
+                issueKey={activeTicket.key}
+                url={activeTicket.url}
+                issueType={activeTicket.issueType}
+                epic={activeTicket.epic}
+                keyClassName="composer-target-key"
+              />
+            ) : null}
+            <PopoverTrigger>
+              <button
+                type="button"
+                className={buttonClassName}
+                disabled={!isConfigured}
+                aria-disabled={locked}
+                title={locked ? lockedTitle : undefined}
+              >
+                {activeTicket ? (
+                  <span className={summaryClassName}>{activeTicket.summary}</span>
+                ) : (
+                  <span className={summaryClassName} style={{ color: "var(--dim-2)" }}>
+                    {isConfigured ? emptyText : "Connect Jira to choose a ticket"}
+                  </span>
+                )}
+                {!locked && <ChevronDown size={variant === "modal" ? 16 : 15} color="var(--dim)" />}
+              </button>
+            </PopoverTrigger>
+          </div>
+        </PopoverAnchor>
+
+        <PopoverContent
+          className="ticket-picker"
+          label="Choose a Jira ticket"
+          sideOffset={8}
+          onEscapeKeyDown={(event) => {
+            // First Escape in a non-empty search clears it; the next one closes the picker
+            // (and only the picker, never the surrounding dialog).
+            if (searchQuery && event.target === searchInputRef.current) {
+              event.preventDefault();
+              setSearchQuery("");
             }
           }}
-          disabled={!isConfigured}
-          aria-disabled={locked}
-          title={locked ? lockedTitle : undefined}
         >
-          {activeTicket ? (
-            <span className={summaryClassName}>{activeTicket.summary}</span>
-          ) : (
-            <span className={summaryClassName} style={{ color: "var(--dim-2)" }}>
-              {isConfigured ? emptyText : "Connect Jira to choose a ticket"}
-            </span>
-          )}
-          {!locked && <ChevronDown size={variant === "modal" ? 16 : 15} color="var(--dim)" />}
-        </button>
-      </div>
-
-      {!locked && pickerOpen && (
-        <div className="ticket-picker">
           <div className="ticket-picker-head">
             {canSearch && (
               <div className="ticket-picker-search">
                 <Search size={14} strokeWidth={1.9} />
                 <input
+                  ref={searchInputRef}
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Escape" && searchQuery) {
-                      // First Escape clears the query; the next one closes the picker.
-                      event.stopPropagation();
-                      setSearchQuery("");
-                    }
-
                     if (event.key === "Enter" && firstSearchResult) {
                       event.preventDefault();
                       chooseTicket(firstSearchResult);
@@ -545,8 +533,8 @@ export const TicketPicker = ({
               </div>
             )}
           </div>
-        </div>
-      )}
+        </PopoverContent>
+      </Popover>
     </div>
   );
 };

@@ -253,8 +253,13 @@ describe("WeekView copy to another day", () => {
 
     const menu = document.body.querySelector<HTMLElement>('[role="menu"][aria-label="Actions for YLOG-397"]');
     expect(menu).not.toBeNull();
-    const items = Array.from(menu!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
+    const items = Array.from(menu!.querySelectorAll<HTMLElement>('[role="menuitem"]'));
     expect(items.map((item) => item.textContent)).toEqual(["Edit worklog", "Book on another day"]);
+    // Opened by pointer, the menu itself holds focus; arrows move through the items.
+    expect(document.activeElement).toBe(menu);
+    act(() => {
+      menu!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    });
     expect(document.activeElement).toBe(items[0]);
 
     act(() => items[1].click());

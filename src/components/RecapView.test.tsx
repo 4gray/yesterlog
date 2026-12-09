@@ -58,22 +58,35 @@ afterEach(() => {
 });
 
 describe("RecapView", () => {
-  it("closes the Export menu on an outside pointerdown and on Escape", () => {
+  it("closes the Export menu on an outside pointerdown and on Escape", async () => {
     render(workspace());
-    const menu = () => container.querySelector(".recap-export-menu");
+    // The menu portals to <body>; Radix wires outside clicks one task after opening.
+    const menu = () => document.querySelector('[role="menu"][aria-label="Export recap"]');
+    const flush = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    const open = async () => {
+      const trigger = button("Export")!;
+      act(() => {
+        trigger.focus();
+        trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      });
+      await flush();
+    };
     const pointerDown = (target: EventTarget) => act(() => { target.dispatchEvent(new Event("pointerdown", { bubbles: true })); });
 
-    click(button("Export"));
+    await open();
     expect(menu()).not.toBeNull();
-    pointerDown(menu()!.querySelector("button")!);
+    pointerDown(menu()!.querySelector('[role="menuitem"]')!);
     expect(menu()).not.toBeNull();
     pointerDown(document.body);
+    await flush();
     expect(menu()).toBeNull();
 
-    click(button("Export"));
+    await open();
     expect(menu()).not.toBeNull();
-    act(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    act(() => { document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    await flush();
     expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(button("Export"));
   });
 
   it("renders one narrative report, opens a keyboard-dismissable evidence drawer, and persists report edits", () => {

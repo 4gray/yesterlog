@@ -633,10 +633,7 @@
   flex: none;
   max-width: none;
 }
-.pa-date-popover {
-  position: relative;
-}
-.pa-date-popover summary {
+.pa-date-trigger {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -649,13 +646,7 @@
   background: var(--bg-raised);
 }
 .pa-date-popover form {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 20;
-  width: min(290px, calc(100vw - 48px));
-  max-width: 100%;
-  min-width: 240px;
+  width: min(290px, calc(100vw - 32px));
   padding: 15px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -839,9 +830,6 @@
   }
   .pa-period-picker > label {
     max-width: 260px;
-  }
-  .pa-date-popover form {
-    max-width: 100%;
   }
   .pa-ai {
     padding: 14px;

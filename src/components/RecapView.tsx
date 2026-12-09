@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
+import { Menu } from "./Menu";
+import { Modal } from "./Modal";
 import { PageHeader } from "./PageHeader";
 import { Segmented } from "./Segmented";
 import {
@@ -169,24 +171,6 @@ const SourceDrawer = ({ draft, themeId, onClose, onOpenCalendar }: {
   onClose: () => void;
   onOpenCalendar: () => void;
 }) => {
-  const drawerRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    const focusable = () => Array.from(drawerRef.current?.querySelectorAll<HTMLElement>("button,a[href]") ?? []);
-    focusable()[0]?.focus();
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-      if (event.key !== "Tab") return;
-      const items = focusable();
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    };
-    window.addEventListener("keydown", key);
-    return () => { window.removeEventListener("keydown", key); previous?.focus(); };
-  }, [onClose]);
   const scopedTheme = themeId ? draft.themes.find((theme) => theme.id === themeId) : undefined;
   const scopedThemes = scopedTheme ? [scopedTheme] : draft.themes;
   const totalHours = scopedThemes.reduce((sum, theme) => sum + theme.hours, 0);
@@ -195,8 +179,7 @@ const SourceDrawer = ({ draft, themeId, onClose, onOpenCalendar }: {
     sources: draft.sources.filter((source) => theme.sourceIds.includes(source.id))
   }));
   const title = scopedTheme ? `${scopedTheme.name} evidence` : "Report evidence";
-  return <><button className="recap-scrim" aria-label="Close sources" onClick={onClose} />
-    <aside ref={drawerRef} className="recap-source-drawer" role="dialog" aria-modal="true" aria-label={title}>
+  return <Modal label={title} onClose={onClose} overlayClassName="is-drawer" panelClassName="recap-source-drawer">
       <header><Link2 size={15} /><h2>{title}</h2><Button variant="icon" className="recap-icon-btn" onClick={onClose} aria-label="Close sources"><X size={16} /></Button>
         <div className="recap-source-summary"><strong>{formatReconDuration(totalHours * 60)}</strong><span>time reconstructed</span><p>{scopedTheme ? "This workstream is grounded in the items below." : "The report is grounded in the items below. Nothing is invented."}</p></div>
         <button type="button" className="recap-calendar-link" onClick={onOpenCalendar}>Open interval in the calendar →</button>
@@ -207,30 +190,20 @@ const SourceDrawer = ({ draft, themeId, onClose, onOpenCalendar }: {
         return url ? <a href={url} target="_blank" rel="noreferrer" className="recap-source-row" key={item.id}>{row}</a> : <div className="recap-source-row" key={item.id}>{row}</div>;
       })}</section> : null)}</div>
       <footer>{scopedTheme ? "Only evidence assigned to this workstream is shown." : "Workstreams organize evidence here. They do not define the report’s reading structure."}</footer>
-    </aside></>;
+    </Modal>;
 };
 
 export const RecapView = ({ workspace: ws, onOpenCalendar }: RecapViewProps) => {
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [sourceThemeId, setSourceThemeId] = useState<string>();
-  const [exportOpen, setExportOpen] = useState(false);
-  const exportRef = useRef<HTMLDivElement>(null);
   const [historyOnly, setHistoryOnly] = useState(false);
   const [bragOpen, setBragOpen] = useState(false);
   const draft = ws.displayedDraft;
   const meta = recapFormatMeta[ws.format];
   const exportText = (markdown: boolean) => draft ? (markdown ? recapToMarkdown(draft, ws.format, ws.detail) : recapToPlainText(draft, ws.format, ws.detail)) : "";
-  const copy = async () => { await navigator.clipboard.writeText(exportText(false)); setExportOpen(false); };
-  const download = () => { if (!draft) return; const url = URL.createObjectURL(new Blob([exportText(true)], { type: "text/markdown;charset=utf-8" })); const link = document.createElement("a"); link.href = url; link.download = `yesterlog-recap-${draft.interval.key.replace(":", "-")}-v${draft.version}.md`; link.click(); URL.revokeObjectURL(url); setExportOpen(false); };
-  const print = () => { document.body.classList.add("recap-printing"); setExportOpen(false); window.setTimeout(() => { window.print(); document.body.classList.remove("recap-printing"); }, 20); };
-  useEffect(() => {
-    if (!exportOpen) return undefined;
-    const onPointerDown = (event: PointerEvent) => { if (!exportRef.current?.contains(event.target as Node)) setExportOpen(false); };
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") { event.stopPropagation(); setExportOpen(false); } };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => { document.removeEventListener("pointerdown", onPointerDown); document.removeEventListener("keydown", onKeyDown); };
-  }, [exportOpen]);
+  const copy = async () => { await navigator.clipboard.writeText(exportText(false)); };
+  const download = () => { if (!draft) return; const url = URL.createObjectURL(new Blob([exportText(true)], { type: "text/markdown;charset=utf-8" })); const link = document.createElement("a"); link.href = url; link.download = `yesterlog-recap-${draft.interval.key.replace(":", "-")}-v${draft.version}.md`; link.click(); URL.revokeObjectURL(url); };
+  const print = () => { document.body.classList.add("recap-printing"); window.setTimeout(() => { window.print(); document.body.classList.remove("recap-printing"); }, 20); };
   const grounding = draft ? `Yesterlog reviewed ${draft.coverage.pullRequestCount} PRs, ${draft.coverage.commitCount} commits and ${draft.coverage.ticketCount} tickets to draft this.` : "Building from local evidence…";
   const coverageNote = draft ? recapCoverageNote(draft) : undefined;
   const currentFormatEnhanced = Boolean(draft && (
@@ -243,7 +216,11 @@ export const RecapView = ({ workspace: ws, onOpenCalendar }: RecapViewProps) => 
       eyebrow={`RECAP · ${ws.interval.label.toUpperCase()}`}
       figure={draft?.themes.length ? formatReconDuration(Math.round(draft.themes.reduce((sum, theme) => sum + theme.hours, 0) * 60)) : "—"}
       caption={draft?.themes.length ? `across ${draft.themes.length} ${draft.themes.length === 1 ? "workstream" : "workstreams"}` : ws.isLoading ? "Reading local history…" : "Nothing logged in this period yet"}
-      controls={<><button type="button" className="recap-secondary recap-brag-toggle" onClick={() => setBragOpen(true)} aria-expanded={bragOpen}><Bookmark size={14} /> Brag doc</button><div className="recap-export-wrap" ref={exportRef}><button type="button" className="recap-secondary" onClick={() => setExportOpen((value) => !value)} disabled={!draft} aria-expanded={exportOpen}><Download size={14} /> Export</button>{exportOpen && <div className="recap-export-menu"><button onClick={copy}><Copy size={14} /> Copy text</button><button onClick={download}><FileDown size={14} /> Download Markdown</button><button onClick={print}><Printer size={14} /> Print / Save PDF</button></div>}</div>
+      controls={<><button type="button" className="recap-secondary recap-brag-toggle" onClick={() => setBragOpen(true)} aria-expanded={bragOpen}><Bookmark size={14} /> Brag doc</button><Menu label="Export recap" align="end" trigger={<button type="button" className="recap-secondary" disabled={!draft}><Download size={14} /> Export</button>} items={[
+          { id: "copy", label: "Copy text", icon: <Copy size={14} />, onSelect: () => void copy() },
+          { id: "markdown", label: "Download Markdown", icon: <FileDown size={14} />, onSelect: download },
+          { id: "print", label: "Print / Save PDF", icon: <Printer size={14} />, onSelect: print }
+        ]} />
         {ws.selectedSaved ? <><button className="recap-secondary" onClick={ws.closeSaved}><ChevronLeft size={14} /> Back to draft</button><button className="recap-primary" onClick={ws.duplicateSaved} disabled={ws.isLoading || ws.record?.intervalKey !== ws.selectedSaved.version.interval.key}><Copy size={14} /> Duplicate as draft</button></> : <button className="recap-primary" onClick={ws.saveCurrent} disabled={!draft || ws.isGenerating}><Save size={14} /> Save to brag doc</button>}</>}
     />
     <div className="recap-layout">

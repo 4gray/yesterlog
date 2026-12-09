@@ -86,4 +86,32 @@ describe("Modal", () => {
     expect(isModalOpen()).toBe(false);
     opener.remove();
   });
+
+  it("returns focus to the opener even when a field inside autofocuses", () => {
+    const Harness = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            New note
+          </button>
+          {open && (
+            <Modal label="New note" onClose={() => setOpen(false)}>
+              <input aria-label="Note" autoFocus />
+            </Modal>
+          )}
+        </>
+      );
+    };
+    act(() => root.render(<Harness />));
+    const opener = container.querySelector("button")!;
+    act(() => {
+      opener.focus();
+      opener.click();
+    });
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Note");
+    press("Escape");
+    expect(isModalOpen()).toBe(false);
+    expect(document.activeElement).toBe(opener);
+  });
 });

@@ -37,7 +37,7 @@ import {
   type CopyTarget
 } from "../domain/worklogCopy";
 import { CopyToDayPopover, type CopyPopoverAnchor } from "./CopyToDayPopover";
-import { ContextMenu, type ContextMenuItem } from "./ContextMenu";
+import { Menu, type MenuItem } from "./Menu";
 import { ActiveWorkDock } from "./ActiveWorkDock";
 import type { AddTimePrefill } from "./AddTimeModal";
 import { buildDockColorMap, DOCK_PALETTE } from "./activeWork";
@@ -885,8 +885,7 @@ export const WeekView = ({
   );
 
   const openCopyPicker = useCallback((logs: JiraWorklog[], anchor: HTMLElement) => {
-    const rect = anchor.getBoundingClientRect();
-    setCopyPicker({ logs, anchor: { left: rect.left, top: rect.top, bottom: rect.bottom } });
+    setCopyPicker({ logs, anchor });
   }, []);
   const closeCopyPicker = useCallback(() => setCopyPicker(null), []);
 
@@ -985,7 +984,7 @@ export const WeekView = ({
     const centerX = Math.round(window.innerWidth / 2 - 170);
     const centerY = Math.round(window.innerHeight / 2 - 80);
     setContextMenu(null);
-    setCopyPicker({ logs, anchor: { left: centerX, top: centerY, bottom: centerY, align: "start" } });
+    setCopyPicker({ logs, anchor: { x: centerX, y: centerY } });
     // Only the request token should retrigger this; worklog refreshes must not reopen the picker.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookRequest?.token]);
@@ -1046,12 +1045,12 @@ export const WeekView = ({
     [allWorklogs, onDockLog]
   );
   const closeContextMenu = useCallback(() => setContextMenu(null), []);
-  const contextMenuItems = useMemo<ContextMenuItem[]>(() => {
+  const contextMenuItems = useMemo<MenuItem[]>(() => {
     if (!contextMenu) {
       return [];
     }
     const { logs, x, y } = contextMenu;
-    const items: ContextMenuItem[] = [];
+    const items: MenuItem[] = [];
     if (logs.length === 1) {
       items.push({
         id: "edit",
@@ -1065,7 +1064,7 @@ export const WeekView = ({
         id: "book",
         label: "Book on another day",
         icon: <CalendarPlus size={13} strokeWidth={2} />,
-        onSelect: () => setCopyPicker({ logs, anchor: { left: x, top: y, bottom: y, align: "start" } })
+        onSelect: () => setCopyPicker({ logs, anchor: { x, y } })
       });
     }
     return items;
@@ -1252,12 +1251,16 @@ export const WeekView = ({
       )}
 
       {contextMenu && contextMenuItems.length > 0 && (
-        <ContextMenu
+        <Menu
           label={`Actions for ${contextMenu.logs[0].issueKey}`}
-          x={contextMenu.x}
-          y={contextMenu.y}
+          point={{ x: contextMenu.x, y: contextMenu.y }}
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              closeContextMenu();
+            }
+          }}
           items={contextMenuItems}
-          onClose={closeContextMenu}
         />
       )}
 

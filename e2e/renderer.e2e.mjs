@@ -329,10 +329,12 @@ test("Recap edits, versions, saves, reopens, exports, and deep-links", { timeout
     assert.ok(await firstTheme.getByText("Unblocked the release review for the platform team.").isVisible());
 
     await page.getByRole("button", { name: "Export" }).click();
-    assert.ok(await page.getByRole("button", { name: "Copy text" }).isVisible());
-    assert.ok(await page.getByRole("button", { name: "Download Markdown" }).isVisible());
-    assert.ok(await page.getByRole("button", { name: "Print / Save PDF" }).isVisible());
-    await page.getByRole("button", { name: "Export" }).click();
+    const exportMenu = page.getByRole("menu", { name: "Export recap" });
+    await exportMenu.waitFor();
+    assert.deepEqual(await exportMenu.getByRole("menuitem").allTextContents(), ["Copy text", "Download Markdown", "Print / Save PDF"]);
+    await page.keyboard.press("Escape");
+    await exportMenu.waitFor({ state: "detached" });
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "Export", "focus returns to Export");
 
     await page.getByRole("button", { name: "Save to brag doc" }).click();
     await page.locator(".recap-saved-card").filter({ hasText: "Q1 2026" }).click();
@@ -692,7 +694,7 @@ test("PR analytics supports custom dates, repository comparison and explicit inl
     assert.ok((await page.locator(".pa-context").innerText()).includes("Jun 1, 2026 – Jun 3, 2026"));
     assert.ok((await ai.innerText()).includes("At least 5"));
     assert.equal(await ai.getByRole("button", { name: "Analyze review flow", exact: true }).isDisabled(), true);
-    await page.locator(".pa-date-popover summary").click();
+    await page.locator(".pa-date-trigger").click();
     await page.getByLabel("From", { exact: true }).fill("2026-06-04");
     assert.ok(await page.getByRole("button", { name: "Apply dates", exact: true }).isDisabled());
     await page.getByLabel("From", { exact: true }).fill("2026-06-02");
@@ -700,9 +702,11 @@ test("PR analytics supports custom dates, repository comparison and explicit inl
     await page.getByRole("button", { name: "Apply dates", exact: true }).click();
     assert.ok((await page.locator(".pa-context").innerText()).includes("Jun 2, 2026 – Jun 2, 2026"));
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator(".pa-date-popover summary").click();
+    await page.locator(".pa-date-trigger").click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.keyboard.press("Escape");
+    await page.locator(".pa-date-popover").waitFor({ state: "detached", timeout: 2000 });
+    assert.equal(await page.evaluate(() => document.activeElement?.className), "pa-date-trigger", "focus returns to the trigger");
     await page.getByRole("combobox", { name: "Compare with", exact: true }).selectOption("");
     assert.equal(await comparison.count(), 0);
   });

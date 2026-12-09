@@ -1648,17 +1648,7 @@
   display: none;
 }
 
-.notes-modal-backdrop {
-  position: absolute;
-  z-index: 30;
-  inset: 38px 0 0;
-  padding: 24px;
-  display: grid;
-  place-items: center;
-  background: rgba(6, 7, 10, 0.55);
-}
-
-.notes-new-modal {
+.modal-panel.notes-new-modal {
   width: min(480px, calc(100vw - 48px));
   max-height: min(640px, calc(100vh - 86px));
   padding: 16px;
@@ -2025,12 +2015,8 @@
     margin-left: 29px;
   }
 
-  .notes-modal-backdrop {
-    padding: 12px;
-  }
-
-  .notes-new-modal {
-    width: 100%;
-    max-height: calc(100vh - 62px);
+  .modal-panel.notes-new-modal {
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
   }
 }
