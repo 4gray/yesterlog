@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 export interface TooltipProps {
   text: string;
@@ -18,15 +19,35 @@ interface BubblePosition {
 /**
  * Styled replacement for native title="" tooltips. The host span uses
  * display: contents, so wrapping an element does not change its layout;
- * the bubble is position: fixed, so it escapes overflow-hidden ancestors.
+ * the bubble is position: fixed and portaled to document.body, so neither
+ * overflow-hidden nor transformed ancestors clip or offset it. The wrapped
+ * element is linked to the bubble with aria-describedby.
  * Don't combine with a title attribute on the child — one tooltip only.
  */
 export const Tooltip = ({ text, placement = "top", children, delayMs = 350 }: TooltipProps) => {
   const hostRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<number | undefined>(undefined);
   const [pos, setPos] = useState<BubblePosition | null>(null);
+  const bubbleId = useId();
 
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  // Link the wrapped element to the bubble without clobbering its own describedby ids.
+  useEffect(() => {
+    const anchor = hostRef.current?.firstElementChild;
+    if (!pos || !anchor) {
+      return undefined;
+    }
+    const existing = anchor.getAttribute("aria-describedby");
+    anchor.setAttribute("aria-describedby", existing ? `${existing} ${bubbleId}` : bubbleId);
+    return () => {
+      if (existing) {
+        anchor.setAttribute("aria-describedby", existing);
+      } else {
+        anchor.removeAttribute("aria-describedby");
+      }
+    };
+  }, [pos, bubbleId]);
 
   const show = () => {
     const anchor = hostRef.current?.firstElementChild;
@@ -56,11 +77,14 @@ export const Tooltip = ({ text, placement = "top", children, delayMs = 350 }: To
   return (
     <span ref={hostRef} className="tooltip-host" onMouseEnter={scheduleShow} onMouseLeave={hide} onFocus={show} onBlur={hide}>
       {children}
-      {pos ? (
-        <span role="tooltip" className={`tooltip-bubble is-${pos.placement}`} style={{ left: pos.x, top: pos.y }}>
-          {text}
-        </span>
-      ) : null}
+      {pos
+        ? createPortal(
+            <span id={bubbleId} role="tooltip" className={`tooltip-bubble is-${pos.placement}`} style={{ left: pos.x, top: pos.y }}>
+              {text}
+            </span>,
+            document.body
+          )
+        : null}
     </span>
   );
 };

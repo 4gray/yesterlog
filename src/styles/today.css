@@ -537,7 +537,7 @@
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.12em;
-  color: #c7a663;
+  color: var(--amber-soft);
 }
 
 .reminder-card-copy {

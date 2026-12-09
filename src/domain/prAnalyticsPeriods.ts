@@ -1,4 +1,5 @@
 import { addDays, fromLocalDateKey, toLocalDateKey } from "../utils/date";
+import { APP_LOCALE } from "../utils/locale";
 import type { AnalyticsRange } from "./prAnalytics";
 
 const validDate = (key: string) => {
@@ -30,6 +31,6 @@ export const previousAnalyticsRange = (range: AnalyticsRange): AnalyticsRange =>
 });
 export const analyticsRangeLabel = (range: AnalyticsRange) => {
   const label = (date: Date) =>
-    date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    date.toLocaleDateString(APP_LOCALE, { day: "numeric", month: "short", year: "numeric" });
   return `${label(range.start)} – ${label(addDays(range.end, -1))}`;
 };

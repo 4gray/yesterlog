@@ -58,6 +58,24 @@ afterEach(() => {
 });
 
 describe("RecapView", () => {
+  it("closes the Export menu on an outside pointerdown and on Escape", () => {
+    render(workspace());
+    const menu = () => container.querySelector(".recap-export-menu");
+    const pointerDown = (target: EventTarget) => act(() => { target.dispatchEvent(new Event("pointerdown", { bubbles: true })); });
+
+    click(button("Export"));
+    expect(menu()).not.toBeNull();
+    pointerDown(menu()!.querySelector("button")!);
+    expect(menu()).not.toBeNull();
+    pointerDown(document.body);
+    expect(menu()).toBeNull();
+
+    click(button("Export"));
+    expect(menu()).not.toBeNull();
+    act(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    expect(menu()).toBeNull();
+  });
+
   it("renders one narrative report, opens a keyboard-dismissable evidence drawer, and persists report edits", () => {
     const ws = workspace();
     render(ws);

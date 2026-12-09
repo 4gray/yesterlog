@@ -118,6 +118,28 @@ describe("CommandPalette", () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps rows out of the tab order so Enter always runs the highlighted command", () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    renderPalette({
+      commands: [
+        { id: "a", label: "First", run: first },
+        { id: "b", label: "Second", run: second }
+      ]
+    });
+    const input = container.querySelector<HTMLInputElement>(".command-palette-input");
+    act(() => input?.focus());
+
+    expect(items().every((item) => item.tabIndex === -1)).toBe(true);
+    pressKey("Tab");
+    expect(document.activeElement).toBe(input);
+
+    pressKey("ArrowDown");
+    pressKey("Enter");
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+  });
+
   it("wraps the active row at both ends", () => {
     renderPalette();
 
