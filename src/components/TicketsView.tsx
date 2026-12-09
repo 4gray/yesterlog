@@ -10,6 +10,7 @@ import { formatHours } from "../utils/date";
 import { EpicPill } from "./EpicPill";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { TicketStatusBadge } from "./TicketStatusBadge";
+import { PageHeader } from "./PageHeader";
 
 interface TicketsViewProps {
   inProgress: JiraTicket[];
@@ -163,17 +164,13 @@ export const TicketsView = ({
 
   return (
     <div className="view view-scroll">
-      <div className="tickets-header">
-        <div className="compact-header-row">
-          <div className="eyebrow">TICKETS</div>
-          <span className="compact-figure">
-            {visibleTicketCount}{" "}
-            {filters.query.trim() ? (visibleTicketCount === 1 ? "match" : "matches") : visibleTicketCount === 1 ? "issue" : "issues"}
-          </span>
-          <span className="sub">
-            {filters.assignedOnly ? "assigned to you" : "visible across Jira"} · {formatHours(weekHoursLogged)} logged this week
-          </span>
-        </div>
+      <PageHeader
+        className="tickets-header"
+        eyebrow="TICKETS"
+        figure={visibleTicketCount}
+        unit={filters.query.trim() ? (visibleTicketCount === 1 ? "match" : "matches") : visibleTicketCount === 1 ? "issue" : "issues"}
+        caption={`${filters.assignedOnly ? "Assigned to you" : "Visible across Jira"} · ${formatHours(weekHoursLogged)} logged this week`}
+      >
         <div className="ticket-filter-rail" aria-label="Ticket filters">
           <div className="ticket-filter-group">
             <span className="ticket-filter-label">ASSIGNEE</span>
@@ -259,7 +256,7 @@ export const TicketsView = ({
             </select>
           </label>
         </div>
-      </div>
+      </PageHeader>
 
       <div className="tickets-body">
         {!isConfigured ? (

@@ -1,10 +1,4 @@
 /* ============================ TICKETS view ============================ */
-.tickets-header {
-  flex: none;
-  padding: 22px var(--header-pad-x) 16px;
-  border-bottom: 1px solid var(--line);
-}
-
 .ticket-filter-rail {
   display: flex;
   align-items: center;

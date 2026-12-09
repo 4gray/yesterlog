@@ -106,33 +106,84 @@
   border-color: var(--border-strong);
 }
 
-/* ============================ compact view header ============================
-   Secondary views (Tickets, Review, Recon, Reports subtabs) use a one-line
-   header: eyebrow + small figure + mono sub. Hero figures stay on the calendar
-   views (Today / Week / Month), where the number is the answer. */
-.compact-header-row {
+/* ============================ page header ============================
+   Secondary views (Reports tabs, Review, Reconstruct, Tickets) share one
+   header: mono eyebrow, one figure line, optional details, controls on the
+   right, optional full-width row below. Hero figures with the progress ring
+   stay on the calendar views (Today / Week / Month). */
+.page-header {
+  flex: none;
+  padding: 22px var(--header-pad-x) 20px;
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+}
+
+.page-header-row {
   display: flex;
-  align-items: baseline;
-  gap: 14px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.page-heading {
   min-width: 0;
 }
 
-.compact-header-row .compact-figure {
+.page-figure-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+}
+
+.page-figure {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 20px;
-  letter-spacing: -0.02em;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   color: var(--text-bright);
   white-space: nowrap;
 }
 
-.compact-header-row .sub {
+.page-figure .unit {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--dim-2);
+}
+
+.page-caption {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.page-caption .delta {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.page-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 12px;
+}
+
+.page-details .reports-split,
+.page-details .reports-ring-legend {
+  margin-top: 0;
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  -webkit-app-region: no-drag;
 }
 
 /* ============================ tooltip ============================ */

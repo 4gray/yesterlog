@@ -227,7 +227,7 @@ describe("ReportsView", () => {
 
     // Every tab shares one header: week eyebrow, one figure line, controls.
     // The billable split stays on Summary only.
-    expect(markup).toContain("report-page-header");
+    expect(markup).toContain("page-header");
     expect(markup).toContain("REPORTS · WEEK 25 · JUN 15–21");
     expect(markup).not.toContain("reports-split");
 
@@ -241,7 +241,7 @@ describe("ReportsView", () => {
         onOpenRecap={() => undefined}
       />
     );
-    expect(summary).toContain("report-page-header");
+    expect(summary).toContain("page-header");
     expect(summary).toContain("REPORTS · WEEK 25 · JUN 15–21");
     expect(summary).toContain("Write the recap");
 

@@ -5,12 +5,12 @@ import {
   LegendChip,
   ReportEmpty,
   ReportInsight,
-  ReportPageHeader,
   ReportPanel,
   ReportWeekControls,
   formatMinutes,
   reportWeekEyebrow
 } from "./reportsShared";
+import { PageHeader } from "./PageHeader";
 
 interface ReportsFocusProps {
   weekState: WeekState;
@@ -68,7 +68,7 @@ export const ReportsFocus = ({
     />
   );
   const header = (
-    <ReportPageHeader
+    <PageHeader
       eyebrow={reportWeekEyebrow(weekState.weekKey)}
       figure={report.deepSharePct}
       unit="% deep work"

@@ -14,8 +14,9 @@ import { formatDuration, formatHours } from "../utils/date";
 import { EmptyState } from "./EmptyState";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { TimeSplit } from "./TimeSplit";
-import { ReportPageHeader, ReportWeekControls, reportWeekEyebrow } from "./reportsShared";
+import { ReportWeekControls, reportWeekEyebrow } from "./reportsShared";
 import { formatReviewEffortOrigin } from "./ReportsReviews";
+import { PageHeader } from "./PageHeader";
 
 interface ReportsSummaryProps {
   weekState: WeekState;
@@ -255,7 +256,7 @@ export const ReportsSummary = ({
 
   return (
     <>
-      <ReportPageHeader
+      <PageHeader
         eyebrow={reportWeekEyebrow(weekState.weekKey)}
         figure={formatHours(total)}
         unit={`/ ${formatHours(weekState.weeklyTargetHours)} · ${Math.round(targetPct)}%`}

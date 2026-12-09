@@ -32,23 +32,6 @@
   border-bottom-color: var(--blue);
 }
 
-.reports-header {
-  flex: none;
-  padding: 24px var(--header-pad-x) 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  border-bottom: 1px solid var(--line);
-}
-
-.reports-figure-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  margin-top: 4px;
-}
-
 .reports-ring-legend {
   margin-top: 12px;
 }
@@ -57,33 +40,11 @@
   margin-top: 13px;
 }
 
-.reports-header .big-figure {
-  font-size: var(--figure-standard);
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.reports-header .big-figure .unit {
-  font-size: 23px;
-}
-
-.reports-figure-row .delta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  padding-bottom: 8px;
-}
-
 .delta.under {
   color: var(--amber);
 }
 .delta.on {
   color: var(--green);
-}
-
-.reports-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
 }
 
 .kpi-row {
@@ -668,70 +629,6 @@
 /* Slim summary chart when it is the only panel in its column. */
 .chart-panel.is-only {
   border-bottom: none;
-}
-
-/* One header for every Reports tab: eyebrow, one figure line, optional details. */
-.report-page-header {
-  align-items: flex-end;
-  padding-top: 22px;
-  padding-bottom: 20px;
-}
-
-.report-page-heading {
-  min-width: 0;
-}
-
-.report-page-figure-row {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-top: 8px;
-}
-
-.report-page-figure {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 30px;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: var(--text-bright);
-  white-space: nowrap;
-}
-
-.report-page-figure .unit {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--dim-2);
-}
-
-.report-page-caption {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.report-page-caption .delta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.report-page-details {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 22px;
-  margin-top: 12px;
-}
-
-.report-page-details .reports-split,
-.report-page-details .reports-ring-legend {
-  margin-top: 0;
-}
-
-.report-page-header .reports-actions {
-  flex-wrap: wrap;
-  justify-content: flex-end;
 }
 
 .report-body {
