@@ -596,7 +596,7 @@ test("mobile demo view renders without document overflow", { timeout: 60_000 }, 
 test("PR analytics filters repositories and authors, drills into periods, and groups by month", { timeout: 60_000 }, async () => {
   await withDemoPage({ view: "reports" }, async (page) => {
     await page.getByRole("tab", { name: "PR analytics", exact: true }).click();
-    await page.getByRole("heading", { name: "Pull request analytics", exact: true }).waitFor();
+    await page.locator("#pr-analytics-title").filter({ hasText: "Pull request analytics" }).waitFor();
     const created = () => page.locator(".pa-kpis button").first().locator("strong").innerText().then(Number);
     const mine = await created();
     await page.getByRole("button", { name: "All", exact: true }).click();
@@ -746,7 +746,7 @@ test("full backup moves all saved data between isolated profiles and keeps old C
     await first.goto(`${server.baseUrl}/#/settings`);
     await first.reload();
     await waitForView(first, "settings");
-    await first.getByRole("button", { name: /^Data Import/ }).click();
+    await first.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Data", exact: true }).click();
     const downloadEvent = first.waitForEvent("download");
     await first.getByRole("button", { name: "Export all data", exact: true }).click();
     const download = await downloadEvent;
@@ -822,7 +822,7 @@ test("full backup moves all saved data between isolated profiles and keeps old C
     await second.goto(`${server.baseUrl}/#/settings`);
     await second.reload();
     await waitForView(second, "settings");
-    await second.getByRole("button", { name: /^Data Import/ }).click();
+    await second.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Data", exact: true }).click();
     await second.locator('input[accept=".csv,text/csv"]').setInputFiles({ name: "legacy.csv", mimeType: "text/csv",
       buffer: Buffer.from("Date,Weekday,Issue,Summary,Hours\n2026-01-07,Wed,LOCAL-NOTE,Legacy note,1\n2026-01-07,Wed,YLOG-1,Ignore Jira row,2") });
     await second.getByText(/Imported 1 personal note from legacy.csv/).waitFor();
@@ -830,9 +830,9 @@ test("full backup moves all saved data between isolated profiles and keeps old C
     assert.equal(notes.length, 2);
     assert.ok(notes.some((note) => note.text === "Legacy note"));
     // Settings drafts must be explicitly discarded, and must not block the committed restore's reload.
-    await second.getByRole("button", { name: /^Jira Cloud/ }).click();
+    await second.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Jira", exact: true }).click();
     await second.locator('input[type="email"]').fill("unsaved@example.com");
-    await second.getByRole("button", { name: /^Data Import/ }).click();
+    await second.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Data", exact: true }).click();
     await second.getByRole("button", { name: "Restore from backup", exact: true }).click();
     await second.getByLabel("Yesterlog backup file").setInputFiles({ name: "transfer.json", mimeType: "application/json", buffer });
     await dialog.waitFor();

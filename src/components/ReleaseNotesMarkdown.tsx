@@ -219,7 +219,7 @@ export const ReleaseNotesMarkdown = ({ markdown }: ReleaseNotesMarkdownProps) =>
       flushParagraph();
       flushList();
       const level = Math.min(headingMatch[1].length, 4);
-      const Heading = `h${level}` as keyof JSX.IntrinsicElements;
+      const Heading = `h${level}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
       blocks.push(<Heading key={`heading-${blocks.length}`}>{parseInline(headingMatch[2].trim())}</Heading>);
       continue;
     }

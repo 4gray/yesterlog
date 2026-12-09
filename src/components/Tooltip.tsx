@@ -23,7 +23,7 @@ interface BubblePosition {
  */
 export const Tooltip = ({ text, placement = "top", children, delayMs = 350 }: TooltipProps) => {
   const hostRef = useRef<HTMLSpanElement>(null);
-  const timerRef = useRef<number>();
+  const timerRef = useRef<number | undefined>(undefined);
   const [pos, setPos] = useState<BubblePosition | null>(null);
 
   useEffect(() => () => window.clearTimeout(timerRef.current), []);

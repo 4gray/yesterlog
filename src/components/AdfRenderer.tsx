@@ -148,7 +148,7 @@ const renderNode = (node: unknown, key: string): ReactNode => {
   if (type === "heading") {
     const level = isRecord(node.attrs) && typeof node.attrs.level === "number" ? node.attrs.level : 3;
     const safeLevel = Math.min(Math.max(Math.round(level), 1), 6);
-    const HeadingTag = `h${safeLevel}` as keyof JSX.IntrinsicElements;
+    const HeadingTag = `h${safeLevel}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
     return <HeadingTag key={key}>{renderChildren(node.content, key)}</HeadingTag>;
   }
 

@@ -419,7 +419,7 @@ export const useNotesWorkspace = ({
     syncResult?.syncedAt
   ]);
 
-  const lastActivityRefreshRef = useRef<string>();
+  const lastActivityRefreshRef = useRef<string | undefined>(undefined);
   useEffect(() => {
     const syncedAt = syncResult?.syncedAt;
     if (

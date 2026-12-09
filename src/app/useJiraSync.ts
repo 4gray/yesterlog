@@ -86,14 +86,14 @@ export const useJiraSync = ({
   showError
 }: UseJiraSyncOptions) => {
   const [isSyncing, setIsSyncing] = useState(false);
-  const syncInFlightRef = useRef<Promise<SyncResult | undefined> | undefined>();
-  const queuedSyncRef = useRef<QueuedSync | undefined>();
+  const syncInFlightRef = useRef<Promise<SyncResult | undefined> | undefined>(undefined);
+  const queuedSyncRef = useRef<QueuedSync | undefined>(undefined);
   const currentResultRef = useRef(syncResult);
-  const beginSyncRef = useRef<(
+  const beginSyncRef = useRef<((
     settingsForSync: AppSettings,
     mode: NonNullable<RunJiraSyncOptions["mode"]>,
     reconcilers: JiraSyncReconciler[]
-  ) => Promise<SyncResult | undefined>>();
+  ) => Promise<SyncResult | undefined>) | undefined>(undefined);
 
   useEffect(() => {
     currentResultRef.current = syncResult;

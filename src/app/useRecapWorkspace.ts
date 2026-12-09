@@ -147,7 +147,7 @@ export const useRecapWorkspace = ({ currentDate, settings, recurringEvents, isDe
   });
   const interval = intervals[period];
   const [record, setRecord] = useState<RecapDraftRecord>();
-  const recordRef = useRef<RecapDraftRecord>();
+  const recordRef = useRef<RecapDraftRecord | undefined>(undefined);
   recordRef.current = record;
   const [saved, setSaved] = useState<SavedRecap[]>([]);
   const [selectedSavedId, setSelectedSavedId] = useState<string | undefined>(initialParams.get("saved") ?? undefined);
@@ -155,7 +155,7 @@ export const useRecapWorkspace = ({ currentDate, settings, recurringEvents, isDe
   const [operation, setOperation] = useState<RecapOperation>();
   const [newEvidenceCount, setNewEvidenceCount] = useState(0);
   const requestRef = useRef(0);
-  const savedReturnRef = useRef<SavedRecapReturnState>();
+  const savedReturnRef = useRef<SavedRecapReturnState | undefined>(undefined);
   const demoHistorySeededRef = useRef(false);
   const aiConnection = useAiConnection(settings);
 
