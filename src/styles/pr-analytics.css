@@ -453,25 +453,8 @@
   max-width: 90ch;
 }
 .pa-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 60px 20px;
-  text-align: center;
-  color: var(--muted);
+  padding-block: 60px;
   border-top: 1px solid var(--line);
-}
-.pa-empty h2 {
-  color: var(--text);
-  font-size: 18px;
-  font-weight: 500;
-  margin-bottom: 0;
-}
-.pa-empty p {
-  font-size: 12px;
-  max-width: 55ch;
-  line-height: 1.7;
-  margin-bottom: 20px;
 }
 .pa-table-empty {
   text-align: center;

@@ -51,8 +51,8 @@
 }
 
 .dock-hide {
-  width: 28px;
-  height: 28px;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
   flex: none;
   display: grid;
   place-items: center;

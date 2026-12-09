@@ -1,6 +1,7 @@
 import { Archive, FileText, Check, MoveUpRight, NotebookPen, Trash2 } from "lucide-react";
 import type { WorkspaceNote, WorkspaceNoteFilter } from "../domain/ticketNotes";
 import { formatNoteDate } from "./notesWorkspaceShared";
+import { EmptyState } from "./EmptyState";
 
 export interface NotesListProps {
   notes: WorkspaceNote[];
@@ -46,25 +47,24 @@ export const NotesList = ({
 }: NotesListProps) => {
   if (!notes.length) {
     return (
-      <div className="notes-empty">
-        <span>
-          <NotebookPen size={20} />
-        </span>
-        <strong>
-          {hasFilteredOut
+      <EmptyState
+        className="notes-empty"
+        icon={<NotebookPen size={20} />}
+        title={
+          hasFilteredOut
             ? `No ${typeFilter === "todo" ? "to-dos" : "plain notes"} here`
             : showArchive
               ? `No archived notes on ${nick}`
-              : `No notes on ${nick} yet`}
-        </strong>
-        <p>
-          {hasFilteredOut
+              : `No notes on ${nick} yet`
+        }
+        hint={
+          hasFilteredOut
             ? "Switch the filter to see the other items."
             : showArchive
               ? "Archive a note with the box icon — it moves here, out of the way."
-              : "Jot anything below — a gotcha, a reminder, a link."}
-        </p>
-      </div>
+              : "Jot anything below — a gotcha, a reminder, a link."
+        }
+      />
     );
   }
 

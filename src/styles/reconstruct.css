@@ -34,8 +34,8 @@
 }
 
 .recon-step {
-  width: 30px;
-  height: 30px;
+  width: var(--icon-btn-lg);
+  height: var(--icon-btn-lg);
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
@@ -98,8 +98,8 @@
 }
 
 .recon-refresh {
-  width: 30px;
-  height: 30px;
+  width: var(--icon-btn-lg);
+  height: var(--icon-btn-lg);
   display: grid;
   place-items: center;
   flex: none;

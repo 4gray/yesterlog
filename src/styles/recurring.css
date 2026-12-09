@@ -102,8 +102,8 @@
 }
 
 .rec-icon-btn {
-  width: 26px;
-  height: 26px;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -115,8 +115,8 @@
 }
 
 .week-grid.is-compact .rec-icon-btn {
-  width: 24px;
-  height: 24px;
+  width: var(--icon-btn-sm);
+  height: var(--icon-btn-sm);
 }
 
 .rec-icon-btn:hover {
@@ -454,10 +454,6 @@
   padding: 22px;
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);
-  text-align: center;
-  color: var(--dim);
-  font-size: 13px;
-  line-height: 1.5;
 }
 
 .recurring-list {
