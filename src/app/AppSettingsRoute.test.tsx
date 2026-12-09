@@ -23,8 +23,8 @@ vi.mock("../components/SettingsView", () => ({
         data-testing-bitbucket={String(props.isTestingBitbucket)}
         data-importing={String(props.isImportingPersonalNotes)}
       >
-        <button type="button" onClick={() => (props.onSave as () => void)()}>
-          save
+        <button type="button" onClick={() => (props.onDraftChange as (draft: unknown) => void)({ edited: true })}>
+          edit
         </button>
         <button type="button" onClick={() => (props.onSelectTheme as (theme: string) => void)("light")}>
           theme
@@ -71,8 +71,7 @@ const noop = () => undefined;
 const baseProps = (): AppSettingsRouteProps => ({
   settingsDraft,
   setSettingsDraft: noop,
-  isDirty: false,
-  handleSaveSettings: noop,
+  isSaving: false,
   handleTestConnection: noop,
   handleTestBitbucketConnection: noop,
   isTesting: false,
@@ -136,12 +135,12 @@ describe("AppSettingsRoute", () => {
   });
 
   it("passes SettingsView actions through unchanged", () => {
-    const handleSaveSettings = vi.fn();
+    const setSettingsDraft = vi.fn();
     const selectTheme = vi.fn();
     const handleExportBackup = vi.fn();
     const handleImportPersonalNotes = vi.fn();
     renderRoute({
-      handleSaveSettings,
+      setSettingsDraft,
       selectTheme,
       handleExportBackup,
       handleImportPersonalNotes
@@ -154,7 +153,7 @@ describe("AppSettingsRoute", () => {
       container.querySelectorAll("button")[3]?.click();
     });
 
-    expect(handleSaveSettings).toHaveBeenCalledTimes(1);
+    expect(setSettingsDraft).toHaveBeenCalledWith({ edited: true });
     expect(selectTheme).toHaveBeenCalledWith("light");
     expect(handleExportBackup).toHaveBeenCalledTimes(1);
     expect(handleImportPersonalNotes).toHaveBeenCalledTimes(1);

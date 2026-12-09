@@ -18,10 +18,10 @@ const backup: AppBackup = {
 };
 let root: Root, host: HTMLDivElement, transfer: ReturnType<typeof useAppDataTransfer>;
 const showError = vi.fn(), showSuccess = vi.fn(), discardSettings = vi.fn();
-let options = { isDemo: false, isDirty: false, isBusy: false, showError, showSuccess, discardSettings };
+let options = { isDemo: false, isBusy: false, showError, showSuccess, discardSettings };
 function Harness() {
   transfer = useAppDataTransfer(options);
-  return <DataTransferDialog transfer={transfer} isDirty={options.isDirty} />;
+  return <DataTransferDialog transfer={transfer} />;
 }
 function render(overrides: Partial<typeof options> = {}) {
   options = { ...options, ...overrides };
@@ -35,7 +35,7 @@ beforeEach(() => {
   vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:backup"), revokeObjectURL: vi.fn() });
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
-  options = { isDemo: false, isDirty: false, isBusy: false, showError, showSuccess, discardSettings };
+  options = { isDemo: false, isBusy: false, showError, showSuccess, discardSettings };
   render();
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
@@ -51,14 +51,9 @@ it("previews the copy and cancels without touching storage", async () => {
   expect(beginDataTransfer).not.toHaveBeenCalled();
 });
 
-it("requires explicit discard of dirty settings before restoring and recovers from a restore failure", async () => {
-  render({ isDirty: true });
+it("recovers from a restore failure without discarding settings", async () => {
   await act(async () => transfer.readBackup(file()));
   const restoreButton = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("Replace all"))!;
-  expect(restoreButton.disabled).toBe(true);
-  await act(async () => transfer.restore());
-  expect(restoreBackupSnapshot).not.toHaveBeenCalled();
-  act(() => host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
   expect(restoreButton.disabled).toBe(false);
   await act(async () => transfer.restore());
   expect(restoreBackupSnapshot).toHaveBeenCalledOnce();
@@ -68,11 +63,8 @@ it("requires explicit discard of dirty settings before restoring and recovers fr
   expect(showError).toHaveBeenCalledWith("Restore failed; original data preserved.");
 });
 
-it("does not export unsaved settings or mutate real data in demo mode", async () => {
-  render({ isDirty: true });
-  await act(async () => transfer.exportBackup());
-  expect(showError).toHaveBeenCalledWith(expect.stringContaining("Save or discard"));
-  render({ isDemo: true, isDirty: false });
+it("does not mutate real data in demo mode", async () => {
+  render({ isDemo: true });
   await act(async () => { await transfer.exportBackup(); await transfer.readBackup(file()); });
   expect(createBackupSnapshot).not.toHaveBeenCalled();
   expect(beginDataTransfer).not.toHaveBeenCalled();

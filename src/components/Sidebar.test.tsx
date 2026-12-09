@@ -14,7 +14,6 @@ const renderSidebar = (showReview: boolean) =>
       syncLabel="SYNCED"
       syncState="synced"
       hiddenViews={new Set<AppView>(showReview ? [] : ["review"])}
-      settingsDirty={false}
     />
   );
 

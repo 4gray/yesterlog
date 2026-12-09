@@ -7,8 +7,7 @@ export interface AppSettingsRouteProps {
   initialSection?: SettingsViewProps["initialSection"];
   settingsDraft: SettingsViewProps["draft"];
   setSettingsDraft: SettingsViewProps["onDraftChange"];
-  isDirty: SettingsViewProps["isDirty"];
-  handleSaveSettings: SettingsViewProps["onSave"];
+  isSaving: SettingsViewProps["isSaving"];
   handleTestConnection: SettingsViewProps["onTestConnection"];
   handleTestBitbucketConnection: SettingsViewProps["onTestBitbucketConnection"];
   isTesting: SettingsViewProps["isTesting"];
@@ -40,8 +39,7 @@ export const AppSettingsRoute = ({
   initialSection,
   settingsDraft,
   setSettingsDraft,
-  isDirty,
-  handleSaveSettings,
+  isSaving,
   handleTestConnection,
   handleTestBitbucketConnection,
   isTesting,
@@ -72,8 +70,7 @@ export const AppSettingsRoute = ({
     initialSection={initialSection}
     draft={settingsDraft}
     onDraftChange={setSettingsDraft}
-    isDirty={isDirty}
-    onSave={handleSaveSettings}
+    isSaving={isSaving}
     onTestConnection={handleTestConnection}
     onTestBitbucketConnection={handleTestBitbucketConnection}
     isTesting={isTesting}

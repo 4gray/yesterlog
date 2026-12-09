@@ -42,8 +42,7 @@ const renderSettings = (overrides: Partial<ComponentProps<typeof SettingsView>> 
     <SettingsView
       draft={settings}
       onDraftChange={() => undefined}
-      isDirty={false}
-      onSave={() => undefined}
+      isSaving={false}
       onTestConnection={() => undefined}
       onTestBitbucketConnection={() => undefined}
       isTesting={false}
@@ -274,8 +273,8 @@ describe("SettingsView", () => {
     expect(markup).toContain('role="switch" aria-checked="true" aria-label="Recap"');
     // code review is on but Bitbucket is not connected yet
     expect(markup).toContain("Shows up once Bitbucket is connected.");
-    // Labs apply immediately, so there is no Save button
     expect(markup).not.toContain("Save settings");
+    expect(markup).toContain("Changes save automatically");
   });
 
   it("renders sections as flat groups without a rail icon or hint", () => {

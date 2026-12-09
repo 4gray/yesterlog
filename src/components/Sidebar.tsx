@@ -81,7 +81,6 @@ interface SidebarProps {
   syncLabel: string;
   syncState: AppSyncState;
   hiddenViews?: ReadonlySet<AppView>;
-  settingsDirty: boolean;
 }
 
 export const Sidebar = ({
@@ -91,8 +90,7 @@ export const Sidebar = ({
   onToggleCollapse,
   syncLabel,
   syncState,
-  hiddenViews = NO_HIDDEN_VIEWS,
-  settingsDirty
+  hiddenViews = NO_HIDDEN_VIEWS
 }: SidebarProps) => {
   const visibleNav = NAV.filter((item) => !hiddenViews.has(item.id));
 
@@ -141,9 +139,8 @@ export const Sidebar = ({
         >
           <Settings size={18} />
           <span className="nav-label">Settings</span>
-          {settingsDirty && <span className="nav-dot" aria-label="Unsaved changes" />}
         </button>,
-        settingsDirty ? "Settings · unsaved changes" : "Settings"
+        "Settings"
       )}
 
       {withRailTip(

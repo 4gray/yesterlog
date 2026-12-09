@@ -12,7 +12,6 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  Save,
   ShieldCheck,
   SunMedium,
   TestTube2,
@@ -51,9 +50,8 @@ export interface RecurringEventDraft {
 interface SettingsViewProps {
   draft: AppSettings;
   onDraftChange: (settings: AppSettings) => void;
-  /** True when the draft differs from the last-saved settings. */
-  isDirty: boolean;
-  onSave: () => void;
+  /** An edit is waiting out the autosave pause. */
+  isSaving: boolean;
   onTestConnection: () => void;
   onTestBitbucketConnection: () => void;
   isTesting: boolean;
@@ -76,7 +74,7 @@ interface SettingsViewProps {
   onSaveRecurringEvent: (draft: RecurringEventDraft) => void | Promise<void>;
   onDeleteRecurringEvent: (id: string) => void | Promise<void>;
   onToggleRecurringEvent: (id: string) => void | Promise<void>;
-  /** Resolved Labs flags; toggles apply and save immediately (not via Save settings). */
+  /** Resolved Labs flags; toggles apply and save immediately. */
   labs?: LabsSettings;
   isBitbucketReady?: boolean;
   onLabsChange?: (feature: LabsFeature, enabled: boolean) => void;
@@ -96,15 +94,16 @@ export type SettingsSection =
   | "about";
 
 /**
- * Sections whose fields feed the global settings draft and therefore need the
- * "Save settings" button. Appearance applies instantly, Recurring/Data have
- * their own actions, and About is read-only — so they hide the button.
+ * Sections made only of settings fields, which save themselves after a short
+ * pause. Recurring and Data have their own explicit actions; About is read-only.
  */
-const SAVEABLE_SECTIONS: ReadonlySet<SettingsSection> = new Set([
+const AUTOSAVE_SECTIONS: ReadonlySet<SettingsSection> = new Set([
   "jira",
   "bitbucket",
   "reconstruct",
-  "tracking"
+  "tracking",
+  "appearance",
+  "labs"
 ]);
 
 const OLLAMA_DOWNLOAD_URL = "https://ollama.com/download";
@@ -310,8 +309,7 @@ const ChainStep = ({ label, done }: { label: string; done: boolean }) => (
 export const SettingsView = ({
   draft,
   onDraftChange,
-  isDirty,
-  onSave,
+  isSaving,
   onTestConnection,
   onTestBitbucketConnection,
   isTesting,
@@ -1337,19 +1335,11 @@ export const SettingsView = ({
           <div className="settings-subtitle">{active.subtitle}</div>
         </div>
 
-        {SAVEABLE_SECTIONS.has(activeSection) ? (
+        {AUTOSAVE_SECTIONS.has(activeSection) ? (
           <div className="settings-save">
-            <Button variant="primary" onClick={onSave} disabled={!isDirty}>
-              <Save size={16} />
-              Save settings
-            </Button>
-            <span className={`settings-save-hint ${isDirty ? "is-dirty" : ""}`}>
-              {isDirty ? "Unsaved changes" : "All changes saved"}
+            <span className={`settings-save-hint${isSaving ? " is-saving" : ""}`} role="status">
+              {isSaving ? "Saving…" : "Changes save automatically"}
             </span>
-          </div>
-        ) : activeSection !== "about" ? (
-          <div className="settings-save">
-            <span className="settings-save-hint">Changes apply immediately</span>
           </div>
         ) : null}
       </div>

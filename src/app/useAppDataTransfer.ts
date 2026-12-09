@@ -6,7 +6,7 @@ import { beginDataTransfer, endDataTransfer } from "../storage/dataTransfer";
 
 interface Options {
   isDemo: boolean;
-  isDirty: boolean;
+  /** Sync, logging or a pending settings autosave; transfers wait for it. */
   isBusy: boolean;
   discardSettings: () => void;
   showSuccess: (message: string) => void;
@@ -20,7 +20,6 @@ export const useAppDataTransfer = (options: Options) => {
   const running = useRef(false);
   const [progress, setProgress] = useState<string>();
   const [backup, setBackup] = useState<AppBackup>();
-  const [discardDraft, setDiscardDraft] = useState(false);
 
   const prepare = async () => {
     setProgress("Waiting for sync and local saves…");
@@ -30,10 +29,6 @@ export const useAppDataTransfer = (options: Options) => {
 
   const exportBackup = async () => {
     if (running.current || options.isDemo) return;
-    if (options.isDirty) {
-      options.showError("Save or discard your settings changes before exporting a backup.");
-      return;
-    }
     running.current = true;
     try {
       await prepare();
@@ -63,7 +58,6 @@ export const useAppDataTransfer = (options: Options) => {
     setProgress("Checking backup…");
     try {
       setBackup(parseBackup(await file.text()));
-      setDiscardDraft(false);
     } catch (error) {
       options.showError(error instanceof Error ? error.message : "Could not read this backup.");
     } finally {
@@ -73,7 +67,7 @@ export const useAppDataTransfer = (options: Options) => {
   };
 
   const restore = async () => {
-    if (!backup || running.current || options.isDemo || (options.isDirty && !discardDraft)) return;
+    if (!backup || running.current || options.isDemo) return;
     running.current = true;
     let committed = false;
     try {
@@ -98,7 +92,7 @@ export const useAppDataTransfer = (options: Options) => {
   const close = useCallback(() => { if (!running.current) setBackup(undefined); }, []);
 
   return {
-    inputRef, backup, progress, discardDraft, setDiscardDraft,
+    inputRef, backup, progress,
     exportBackup, readBackup, restore,
     openRestore: () => { if (!options.isDemo && !running.current) inputRef.current?.click(); },
     close,

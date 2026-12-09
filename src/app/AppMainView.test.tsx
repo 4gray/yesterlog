@@ -186,7 +186,6 @@ const baseProps = (): AppMainViewProps => ({
   toggleFavorite: noop,
   handleLogTicket: noop,
   setSettingsDraft: noop,
-  handleSaveSettings: noop,
   handleTestConnection: noop,
   handleTestBitbucketConnection: noop,
   selectTheme: noop,

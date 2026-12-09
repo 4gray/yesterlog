@@ -21,9 +21,8 @@ const countEntries = (name: string, rows: Record<string, unknown>[]) => nestedEn
   ? rows.reduce((sum, row) => sum + (row[nestedEntries[name]] as unknown[]).length, 0)
   : rows.length;
 
-export const DataTransferDialog = ({ transfer, isDirty }: {
+export const DataTransferDialog = ({ transfer }: {
   transfer: ReturnType<typeof useAppDataTransfer>;
-  isDirty: boolean;
 }) => (
   <>
     <input ref={transfer.inputRef} type="file" accept=".json,application/json" hidden aria-label="Yesterlog backup file"
@@ -46,15 +45,10 @@ export const DataTransferDialog = ({ transfer, isDirty }: {
             </dl>
             <p>This replaces all data on this computer. Export a current backup first if you want to keep it.</p>
             <p>API tokens are not included. Reconnect Jira after restoring; configure Bitbucket and AI separately.</p>
-            {isDirty && <label className="backup-discard">
-              <input type="checkbox" checked={transfer.discardDraft}
-                onChange={(event) => transfer.setDiscardDraft(event.currentTarget.checked)} />
-              Discard my unsaved settings changes when restoring
-            </label>}
             <div className="backup-actions">
               <Button onClick={transfer.close}>Cancel</Button>
-              <Button onClick={() => void transfer.exportBackup()} disabled={isDirty}>Export current data</Button>
-              <Button variant="primary" onClick={() => void transfer.restore()} disabled={isDirty && !transfer.discardDraft}>
+              <Button onClick={() => void transfer.exportBackup()}>Export current data</Button>
+              <Button variant="primary" onClick={() => void transfer.restore()}>
                 Replace all data and restore
               </Button>
             </div>

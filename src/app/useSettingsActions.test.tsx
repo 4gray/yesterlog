@@ -144,11 +144,12 @@ afterEach(() => {
 });
 
 describe("useSettingsActions", () => {
-  it("normalizes and persists saved settings outside demo mode", async () => {
+  it("normalizes and persists committed settings outside demo mode", async () => {
     renderHarness({ settingsDraft: messySettings });
 
+    let committed: AppSettings | undefined;
     await act(async () => {
-      await getApi().handleSaveSettings();
+      committed = await getApi().commitSettings(messySettings);
     });
 
     const expectedSettings: AppSettings = {
@@ -165,20 +166,17 @@ describe("useSettingsActions", () => {
     };
     expect(saveSettings).toHaveBeenCalledWith(expectedSettings);
     expect(setSettings).toHaveBeenCalledWith(expectedSettings);
-    expect(setSettingsDraft).toHaveBeenCalledWith(expectedSettings);
-    expect(showSuccess).toHaveBeenCalledWith("Settings saved locally.");
+    expect(committed).toEqual(expectedSettings);
+    // Autosave stays quiet and never rewrites the draft the user is typing into.
+    expect(setSettingsDraft).not.toHaveBeenCalled();
+    expect(showSuccess).not.toHaveBeenCalled();
   });
 
   it("preserves configured weekend working days when saving settings", async () => {
-    renderHarness({
-      settingsDraft: {
-        ...settings,
-        workingDays: [7, 6, 6, 1]
-      }
-    });
+    renderHarness({ settingsDraft: settings });
 
     await act(async () => {
-      await getApi().handleSaveSettings();
+      await getApi().commitSettings({ ...settings, workingDays: [7, 6, 6, 1] });
     });
 
     expect(saveSettings).toHaveBeenCalledWith(
@@ -192,13 +190,11 @@ describe("useSettingsActions", () => {
     renderHarness({ settingsDraft: messySettings, isDemo: true });
 
     await act(async () => {
-      await getApi().handleSaveSettings();
+      await getApi().commitSettings(messySettings);
     });
 
     expect(saveSettings).not.toHaveBeenCalled();
     expect(setSettings).toHaveBeenCalledTimes(1);
-    expect(setSettingsDraft).toHaveBeenCalledTimes(1);
-    expect(showSuccess).toHaveBeenCalledWith("Demo settings updated for this preview.");
   });
 
   it("connects from the welcome screen, saves settings, syncs, and refreshes tickets", async () => {

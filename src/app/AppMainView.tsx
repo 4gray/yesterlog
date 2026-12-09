@@ -107,7 +107,6 @@ export interface AppMainViewProps {
   toggleFavorite: AppTicketsRouteProps["toggleFavorite"];
   handleLogTicket: AppTicketsRouteProps["handleLogTicket"];
   setSettingsDraft: AppSettingsRouteProps["setSettingsDraft"];
-  handleSaveSettings: AppSettingsRouteProps["handleSaveSettings"];
   labs: AppSettingsRouteProps["labs"];
   handleLabsChange: AppSettingsRouteProps["handleLabsChange"];
   hiddenReportTabs?: AppReportsRouteProps["hiddenReportTabs"];
@@ -234,7 +233,6 @@ export const AppMainView = ({
   toggleFavorite,
   handleLogTicket,
   setSettingsDraft,
-  handleSaveSettings,
   labs,
   handleLabsChange,
   hiddenReportTabs,
@@ -486,8 +484,7 @@ export const AppMainView = ({
         initialSection={settingsSection}
         settingsDraft={settingsDraft}
         setSettingsDraft={setSettingsDraft}
-        isDirty={isSettingsDirty}
-        handleSaveSettings={handleSaveSettings}
+        isSaving={isSettingsDirty}
         handleTestConnection={handleTestConnection}
         handleTestBitbucketConnection={handleTestBitbucketConnection}
         isTesting={isTesting}

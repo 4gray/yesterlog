@@ -36,7 +36,7 @@ interface UseSettingsActionsOptions {
   showError: (message: string) => void;
 }
 
-const cleanSettingsDraft = (settingsDraft: AppSettings): AppSettings => ({
+export const cleanSettingsDraft = (settingsDraft: AppSettings): AppSettings => ({
   ...settingsDraft,
   jiraBaseUrl: normalizeJiraSiteInput(settingsDraft.jiraBaseUrl),
   jiraEmail: settingsDraft.jiraEmail.trim(),
@@ -86,16 +86,22 @@ export const useSettingsActions = ({
   const [isTesting, setIsTesting] = useState(false);
   const [isTestingBitbucket, setIsTestingBitbucket] = useState(false);
 
-  const handleSaveSettings = useCallback(async () => {
-    const cleanedSettings = cleanSettingsDraft(settingsDraft);
+  /**
+   * Cleans a settings draft and makes it the app's settings, persisting it
+   * outside demo mode. Used by Settings autosave; the caller decides when.
+   */
+  const commitSettings = useCallback(
+    async (draft: AppSettings): Promise<AppSettings> => {
+      const cleanedSettings = cleanSettingsDraft(draft);
 
-    if (!isDemo) {
-      await saveSettings(cleanedSettings);
-    }
-    setSettings(cleanedSettings);
-    setSettingsDraft(cleanedSettings);
-    showSuccess(isDemo ? "Demo settings updated for this preview." : "Settings saved locally.");
-  }, [isDemo, saveSettings, setSettings, setSettingsDraft, settingsDraft, showSuccess]);
+      if (!isDemo) {
+        await saveSettings(cleanedSettings);
+      }
+      setSettings(cleanedSettings);
+      return cleanedSettings;
+    },
+    [isDemo, saveSettings, setSettings]
+  );
 
   const handleWelcomeConnect = useCallback(
     async (payload: WelcomeConnectPayload): Promise<JiraConnectionResult> => {
@@ -182,7 +188,7 @@ export const useSettingsActions = ({
   return {
     isTesting,
     isTestingBitbucket,
-    handleSaveSettings,
+    commitSettings,
     handleWelcomeConnect,
     handleTestConnection,
     handleTestBitbucketConnection
