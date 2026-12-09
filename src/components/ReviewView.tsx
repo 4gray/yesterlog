@@ -646,7 +646,7 @@ export const ReviewView = ({
   };
 
   return (
-    <div className="view view-scroll">
+    <>
       <PageHeader
         className="review-header"
         eyebrow={`REVIEW · WEEK ${weekNumber} · ${rangeLabel}`}
@@ -940,6 +940,6 @@ export const ReviewView = ({
           </div>
         </ReviewDialogFrame>
       ) : null}
-    </div>
+    </>
   );
 };

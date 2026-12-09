@@ -40,7 +40,7 @@ import { usePrevWorkingDay } from "./app/usePrevWorkingDay";
 import { useRecurringActions } from "./app/useRecurringActions";
 import { useReleaseUpdates } from "./app/useReleaseUpdates";
 import { useReportsHistory } from "./app/useReportsHistory";
-import { useReportTabState } from "./app/useReportTabState";
+import { useReportTabState, useReviewTabState } from "./app/useReportTabState";
 import { useSettingsActions } from "./app/useSettingsActions";
 import { useSidebarState } from "./app/useSidebarState";
 import { useSnackbars } from "./app/useSnackbars";
@@ -73,6 +73,7 @@ export const App = () => {
     : undefined;
   const { view, setView, isBooting, setIsBooting } = useAppShellState({ initialView: demoConfig?.view ?? hashView, isDemo });
   const { reportTab, setReportTab } = useReportTabState({ initialTab: demoConfig?.reportTab, persist: !isDemo });
+  const { reviewTab, setReviewTab } = useReviewTabState({ initialTab: demoConfig?.reviewTab, persist: !isDemo });
   const { settings, setSettings, settingsDraft, setSettingsDraft } = useAppSettingsState({ demoScenario });
   const isSettingsDirty = useMemo(
     () => JSON.stringify(settings) !== JSON.stringify(settingsDraft),
@@ -219,8 +220,8 @@ export const App = () => {
     [isBitbucketReady, labs]
   );
   const hiddenReportTabs = useMemo(
-    () => new Set(REPORT_TABS.map((tab) => tab.id).filter((id) => !isReportTabEnabled(id, labs, isBitbucketReady))),
-    [isBitbucketReady, labs]
+    () => new Set(REPORT_TABS.map((tab) => tab.id).filter((id) => !isReportTabEnabled(id, labs))),
+    [labs]
   );
   useEffect(() => {
     if (!isBooting && hiddenReportTabs.has(reportTab)) {
@@ -275,6 +276,10 @@ export const App = () => {
     },
     [handleViewChange, isDemo]
   );
+  const openReviewEffort = useCallback(() => {
+    setReviewTab("effort");
+    handleShellViewChange("review");
+  }, [handleShellViewChange, setReviewTab]);
   useEffect(() => {
     if (isDemo) return;
     const onHash = () => {
@@ -853,6 +858,9 @@ export const App = () => {
         view={view}
         reportTab={reportTab}
         onReportTabChange={setReportTab}
+        reviewTab={reviewTab}
+        onReviewTabChange={setReviewTab}
+        onOpenReviewReport={openReviewEffort}
         isDemo={isDemo}
         isBooting={isBooting}
         viewMode={weekViewMode}

@@ -31,14 +31,12 @@ describe("Labs", () => {
     expect(isViewEnabled("review", ALL_LABS_ON, false)).toBe(false);
     expect(isViewEnabled("review", { ...ALL_LABS_ON, codeReview: false }, true)).toBe(false);
     expect(isViewEnabled("review", ALL_LABS_ON, true)).toBe(true);
-    expect(isReportTabEnabled("pr-analytics", ALL_LABS_ON, false)).toBe(false);
-    expect(isReportTabEnabled("reviews", ALL_LABS_ON, true)).toBe(true);
   });
 
   it("gates the Composition and Focus report tabs behind insight reports", () => {
-    expect(isReportTabEnabled("composition", DEFAULT_LABS, true)).toBe(false);
-    expect(isReportTabEnabled("focus", DEFAULT_LABS, true)).toBe(false);
-    expect(isReportTabEnabled("summary", DEFAULT_LABS, true)).toBe(true);
-    expect(isReportTabEnabled("trends", DEFAULT_LABS, true)).toBe(true);
+    expect(isReportTabEnabled("composition", DEFAULT_LABS)).toBe(false);
+    expect(isReportTabEnabled("focus", DEFAULT_LABS)).toBe(false);
+    expect(isReportTabEnabled("summary", DEFAULT_LABS)).toBe(true);
+    expect(isReportTabEnabled("trends", DEFAULT_LABS)).toBe(true);
   });
 });

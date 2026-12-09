@@ -21,7 +21,7 @@ export const LABS_FEATURES: LabsFeatureMeta[] = [
   {
     id: "codeReview",
     label: "Code review time",
-    description: "Log PR review sessions and see Code review and PR analytics reports.",
+    description: "Log PR review sessions and see review effort and PR analytics under Review.",
     needsBitbucket: true
   },
   {
@@ -63,7 +63,7 @@ export const resolveLabs = (settings: Pick<AppSettings, "labs">): LabsSettings =
   settings.labs ? { ...ALL_LABS_ON, ...settings.labs } : ALL_LABS_ON;
 
 type GatedView = "recon" | "review" | "notes" | "recap";
-type GatedReportTab = "composition" | "focus" | "reviews" | "pr-analytics";
+type GatedReportTab = "composition" | "focus";
 
 /** Whether a sidebar view is available with these Labs flags and connections. */
 export const isViewEnabled = (view: string, labs: LabsSettings, isBitbucketReady: boolean) => {
@@ -81,15 +81,12 @@ export const isViewEnabled = (view: string, labs: LabsSettings, isBitbucketReady
   }
 };
 
-/** Whether a Reports tab is available with these Labs flags and connections. */
-export const isReportTabEnabled = (tab: string, labs: LabsSettings, isBitbucketReady: boolean) => {
+/** Whether a Reports tab is available with these Labs flags. */
+export const isReportTabEnabled = (tab: string, labs: LabsSettings) => {
   switch (tab as GatedReportTab) {
     case "composition":
     case "focus":
       return labs.insightReports;
-    case "reviews":
-    case "pr-analytics":
-      return labs.codeReview && isBitbucketReady;
     default:
       return true;
   }

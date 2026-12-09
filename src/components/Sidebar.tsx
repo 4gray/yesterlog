@@ -33,7 +33,8 @@ export type AppView =
   | "reports"
   | "recap"
   | "settings";
-export type ReportTab = "summary" | "composition" | "focus" | "trends" | "reviews" | "pr-analytics";
+export type ReportTab = "summary" | "composition" | "focus" | "trends";
+export type ReviewTab = "sessions" | "effort" | "pr-analytics";
 export type ThemeMode = "light" | "dark";
 
 export const NO_HIDDEN_VIEWS: ReadonlySet<AppView> = new Set();
@@ -57,13 +58,18 @@ const NAV: Array<{ id: Exclude<AppView, "settings">; label: string; Icon: typeof
 export const getVisibleNavViews = (hiddenViews: ReadonlySet<AppView> = NO_HIDDEN_VIEWS) =>
   NAV.filter((item) => !hiddenViews.has(item.id)).map(({ id, label }) => ({ id, label }));
 
-/** Reports sub-pages, in sidebar order. Estimates is intentionally deferred. */
+/** Reports sub-pages: time reports only. Estimates is intentionally deferred. */
 export const REPORT_TABS: Array<{ id: ReportTab; label: string }> = [
   { id: "summary", label: "Summary" },
   { id: "composition", label: "Composition" },
   { id: "focus", label: "Focus" },
-  { id: "trends", label: "Trends" },
-  { id: "reviews", label: "Code review" },
+  { id: "trends", label: "Trends" }
+];
+
+/** Review sub-pages: everything built on Bitbucket activity. */
+export const REVIEW_TABS: Array<{ id: ReviewTab; label: string }> = [
+  { id: "sessions", label: "Sessions" },
+  { id: "effort", label: "Effort" },
   { id: "pr-analytics", label: "PR analytics" }
 ];
 

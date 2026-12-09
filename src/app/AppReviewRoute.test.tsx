@@ -2,13 +2,23 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AppSettings, BitbucketReviewSyncResult } from "../../shared/types";
+import type { AppSettings, BitbucketReviewSyncResult, WeekState } from "../../shared/types";
 import { AppReviewRoute, type AppReviewRouteProps } from "./AppReviewRoute";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const { reviewViewProps } = vi.hoisted(() => ({
   reviewViewProps: [] as Record<string, unknown>[]
+}));
+
+vi.mock("../components/ReportsReviews", () => ({
+  ReportsReviews: (props: Record<string, unknown>) => (
+    <section data-testid="review-effort" data-has-result={String(Boolean(props.result))} />
+  )
+}));
+
+vi.mock("../components/PrAnalyticsView", () => ({
+  PrAnalyticsView: () => <section data-testid="pr-analytics" />
 }));
 
 vi.mock("../components/ReviewView", () => ({
@@ -78,7 +88,13 @@ const result = {
 const noop = () => undefined;
 const asyncFalse = async () => false;
 
+const weekState = { weekKey: "2026-06-15" } as WeekState;
+
 const baseProps = (): AppReviewRouteProps => ({
+  reviewTab: "sessions",
+  onReviewTabChange: noop,
+  weekState,
+  currentDate: new Date("2026-06-17T12:00:00"),
   weekKey: "2026-06-15",
   weekStartISO: "2026-06-15T00:00:00.000Z",
   settings,
@@ -145,10 +161,11 @@ describe("AppReviewRoute", () => {
       handleLogReviewSessions
     });
 
+    const buttons = container.querySelectorAll("[data-testid='review-view'] button");
     act(() => {
-      container.querySelectorAll("button")[0]?.click();
-      container.querySelectorAll("button")[1]?.click();
-      container.querySelectorAll("button")[2]?.click();
+      (buttons[0] as HTMLButtonElement | undefined)?.click();
+      (buttons[1] as HTMLButtonElement | undefined)?.click();
+      (buttons[2] as HTMLButtonElement | undefined)?.click();
     });
 
     expect(handleReviewSync).toHaveBeenCalledTimes(1);
@@ -159,5 +176,24 @@ describe("AppReviewRoute", () => {
       { "session-1": 1800 },
       { "session-1": "2026-06-18T09:30:00.000Z" }
     );
+  });
+
+  it("hosts the Bitbucket pages as tabs: Sessions, Effort and PR analytics", () => {
+    const onReviewTabChange = vi.fn();
+    renderRoute({ reviewTab: "effort", onReviewTabChange });
+
+    const tabs = [...container.querySelectorAll("[role='tab']")].map((tab) => tab.textContent);
+    expect(tabs).toEqual(["Sessions", "Effort", "PR analytics"]);
+    expect(container.querySelector("[aria-selected='true']")?.textContent).toBe("Effort");
+    expect(container.querySelector("[data-testid='review-effort']")?.getAttribute("data-has-result")).toBe("true");
+    expect(container.querySelector("[data-testid='review-view']")).toBeNull();
+
+    act(() => {
+      (container.querySelectorAll("[role='tab']")[2] as HTMLButtonElement).click();
+    });
+    expect(onReviewTabChange).toHaveBeenCalledWith("pr-analytics");
+
+    renderRoute({ reviewTab: "pr-analytics" });
+    expect(container.querySelector("[data-testid='pr-analytics']")).not.toBeNull();
   });
 });

@@ -1,9 +1,15 @@
 import type { ComponentProps } from "react";
-import { ReviewView } from "../components/ReviewView";
+import { ReviewSection } from "../components/ReviewSection";
 
-type ReviewViewProps = ComponentProps<typeof ReviewView>;
+type ReviewViewProps = ComponentProps<typeof ReviewSection>;
 
 export interface AppReviewRouteProps {
+  reviewTab: ReviewViewProps["reviewTab"];
+  onReviewTabChange: ReviewViewProps["onReviewTabChange"];
+  weekState: ReviewViewProps["weekState"];
+  currentDate: Date;
+  isDemo?: boolean;
+  onOpenRecap?: ReviewViewProps["onOpenRecap"];
   weekKey: ReviewViewProps["weekKey"];
   weekStartISO: ReviewViewProps["weekStartISO"];
   settings: ReviewViewProps["settings"];
@@ -23,6 +29,12 @@ export interface AppReviewRouteProps {
 }
 
 export const AppReviewRoute = ({
+  reviewTab,
+  onReviewTabChange,
+  weekState,
+  currentDate,
+  isDemo,
+  onOpenRecap,
   weekKey,
   weekStartISO,
   settings,
@@ -40,7 +52,13 @@ export const AppReviewRoute = ({
   goToCurrentWeek,
   goToNextWeek
 }: AppReviewRouteProps) => (
-  <ReviewView
+  <ReviewSection
+    reviewTab={reviewTab}
+    onReviewTabChange={onReviewTabChange}
+    weekState={weekState}
+    currentDate={currentDate}
+    isDemo={isDemo}
+    onOpenRecap={onOpenRecap}
     weekKey={weekKey}
     weekStartISO={weekStartISO}
     settings={settings}

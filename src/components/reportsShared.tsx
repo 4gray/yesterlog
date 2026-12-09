@@ -7,9 +7,9 @@ import { WeekNavigator } from "./WeekNavigator";
 export const formatMinutes = (minutes: number) => formatDuration(minutes / 60);
 
 /** Eyebrow shared by every week-based Reports tab: "REPORTS · WEEK 25 · JUN 15–21". */
-export const reportWeekEyebrow = (weekKey: string) => {
+export const reportWeekEyebrow = (weekKey: string, section = "REPORTS") => {
   const weekStart = fromLocalDateKey(weekKey);
-  return `REPORTS · WEEK ${getIsoWeekNumber(weekStart)} · ${formatWeekRangeCompact(weekStart)}`;
+  return `${section} · WEEK ${getIsoWeekNumber(weekStart)} · ${formatWeekRangeCompact(weekStart)}`;
 };
 
 /**
