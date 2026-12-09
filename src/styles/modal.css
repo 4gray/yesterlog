@@ -162,10 +162,10 @@
 }
 
 .modal-label {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  color: var(--dim-2);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-strong);
 }
 
 .modal-picker {
@@ -1087,9 +1087,9 @@
 }
 
 .modal-cancel {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
   background: none;
   border: 1px solid var(--border);
@@ -1108,9 +1108,9 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   color: var(--red-soft);
   background: none;
   border: 1px solid rgba(255, 139, 132, 0.32);

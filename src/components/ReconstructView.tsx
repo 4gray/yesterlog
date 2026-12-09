@@ -297,7 +297,7 @@ export const ReconstructView = ({
           </span>
           <span className="recon-banner-spacer" />
           <Button variant="secondary" className="recon-ghost-btn" onClick={onLogTime}>
-            LOG TIME ANYWAY
+            Log time anyway
           </Button>
         </div>
       )}
@@ -331,7 +331,7 @@ export const ReconstructView = ({
           </span>
           <span className="recon-banner-spacer" />
           <Button variant="secondary" className="recon-setup-btn" onClick={onOpenSettings}>
-            SET UP AI
+            Set up AI
           </Button>
         </div>
       )}

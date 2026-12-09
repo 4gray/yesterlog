@@ -94,7 +94,7 @@ describe("ReconstructView", () => {
   it("invites connecting a model when AI is off (the LLM mention requirement)", () => {
     const markup = render({ aiOn: false });
     expect(markup).toContain("AI is off");
-    expect(markup).toContain("SET UP AI");
+    expect(markup).toContain("Set up AI");
     expect(markup).toContain("AI OFF");
     expect(markup).toContain("Auto-distribute");
     expect(markup).not.toContain("DRAFTED");
@@ -168,7 +168,7 @@ describe("ReconstructView", () => {
     const day = buildReconstructDay(baseInput({ weekdayIso: 6, worklogs: [], reviewSessions: [] }));
     const markup = render({ day });
     expect(markup).toContain("Enjoy the weekend");
-    expect(markup).toContain("LOG TIME ANYWAY");
+    expect(markup).toContain("Log time anyway");
     expect(markup).toContain("WEEKEND");
   });
 

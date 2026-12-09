@@ -76,7 +76,7 @@ describe("QuickLogSheet", () => {
 
     expect(markup).toContain("quicklog-sheet has-side-timeline");
     expect(markup).toContain("THU · 18 JUN · 10:00");
-    expect(markup).toContain("DAY MAP");
+    expect(markup).toContain("Day map");
     expect(markup).toContain("ABC-1");
     expect(markup).toContain("ABC-2");
     expect(markup).toContain("Team planning");

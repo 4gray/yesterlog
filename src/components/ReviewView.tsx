@@ -653,7 +653,7 @@ export const ReviewView = ({
         <div className="review-actions">
           <Button variant="secondary" className="sync-button" onClick={onSync} disabled={isSyncing || !isConfigured} title={isConfigured ? "Sync Bitbucket reviews" : "Connect Bitbucket in settings to sync reviews"}>
             {isSyncing ? <Loader2 className="spin" size={14} /> : <RotateCw size={14} strokeWidth={2} />}
-            SYNC
+            Sync
           </Button>
           <Button variant="primary" className="review-log-button" onClick={openLogDialog} disabled={isLogging || selectedIds.length === 0}>
             {isLogging ? <Loader2 className="spin" size={15} /> : <Check size={15} strokeWidth={2.4} />}
@@ -666,22 +666,22 @@ export const ReviewView = ({
 
       <div className="review-kpis">
         <div className="review-kpi">
-          <div className="kpi-label">REVIEW TIME</div>
+          <div className="kpi-label">Review time</div>
           <div className="kpi-value">{formatDuration(stats.estimatedSeconds / 3600)}</div>
           <div className="kpi-note">from Bitbucket activity</div>
         </div>
         <div className="review-kpi">
-          <div className="kpi-label">PRS REVIEWED</div>
+          <div className="kpi-label">PRs reviewed</div>
           <div className="kpi-value">{stats.reviewedPullRequestCount}</div>
           <div className="kpi-note">across {stats.repositoryCount} repos</div>
         </div>
         <div className="review-kpi">
-          <div className="kpi-label">SELECTED</div>
+          <div className="kpi-label">Selected</div>
           <div className="kpi-value">{formatDuration(selectedSeconds / 3600)}</div>
           <div className="kpi-note">{selectedIds.length} sessions queued</div>
         </div>
         <div className="review-kpi">
-          <div className="kpi-label">AVG PER SESSION</div>
+          <div className="kpi-label">Avg per session</div>
           <div className="kpi-value">{formatClock(stats.averageSecondsPerSession)}</div>
           <div className="kpi-note">estimated spans</div>
         </div>
@@ -863,7 +863,7 @@ export const ReviewView = ({
           actions={
             <>
               <button type="button" className="modal-cancel" onClick={() => setDialog(undefined)} disabled={isLogging}>
-                CANCEL
+                Cancel
               </button>
               <Button variant="primary" onClick={confirmLog} disabled={!canConfirmLog || isLogging}>
                 {isLogging ? <Loader2 className="spin" size={15} /> : null}
@@ -897,7 +897,7 @@ export const ReviewView = ({
           actions={
             <>
               <button type="button" className="modal-cancel" onClick={() => setDialog(undefined)}>
-                CANCEL
+                Cancel
               </button>
               <Button variant="primary" onClick={confirmTargetMode}>
                 {dialog.mode === targetMode ? "KEEP TARGET" : "USE TARGET"}

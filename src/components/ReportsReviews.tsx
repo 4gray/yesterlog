@@ -143,22 +143,22 @@ export const ReportsReviews = ({
 
       <div className="kpi-row review-report-kpis">
         <div className="kpi">
-          <div className="kpi-label">PRS REVIEWED</div>
+          <div className="kpi-label">PRs reviewed</div>
           <div className="kpi-value">{report.reviewedPullRequestCount}</div>
           <div className="kpi-note">reviewed by you</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">COMMENTS BY YOU</div>
+          <div className="kpi-label">Comments by you</div>
           <div className="kpi-value">{report.commentsByYou}</div>
           <div className="kpi-note">on reviewed PRs</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">AVG PER PR</div>
+          <div className="kpi-label">Avg per PR</div>
           <div className="kpi-value">{formatSeconds(report.averageSecondsPerReviewedPr)}</div>
           <div className="kpi-note">logged and estimated effort</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">OWN PR FOLLOW-UP</div>
+          <div className="kpi-label">Own PR follow-up</div>
           <div className="kpi-value">{formatSeconds(report.ownPrFollowUp.totalSeconds)}</div>
           <div className="kpi-note">
             {report.ownPullRequestCount} {report.ownPullRequestCount === 1 ? "PR" : "PRs"}

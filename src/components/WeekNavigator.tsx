@@ -37,7 +37,7 @@ export const WeekNavigator = ({
         <span className="week-nav-range">{rangeLabel}</span>
       ) : (
         <button type="button" className="pill" onClick={onCurrentWeek}>
-          THIS WEEK
+          This week
         </button>
       )}
 
@@ -47,7 +47,7 @@ export const WeekNavigator = ({
 
       {isStrip && showToday && (
         <button type="button" className="week-nav-today" onClick={onCurrentWeek}>
-          TODAY
+          Today
         </button>
       )}
     </div>

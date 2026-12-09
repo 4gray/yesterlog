@@ -152,16 +152,9 @@ label {
   gap: 8px;
 }
 
-label > span {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--dim-2);
-}
-
-.settings-view label > span,
-.settings-view .field-group > span {
+/* Field captions are interface text: sans, sentence case. */
+label > span,
+.field-group > span {
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
@@ -339,13 +332,6 @@ input:focus {
   gap: 9px;
 }
 
-.field-group > span {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--dim-2);
-}
 
 .weekday-selector {
   display: grid;

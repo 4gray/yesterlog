@@ -257,8 +257,8 @@
 
 .quicklog-cancel {
   font-family: var(--font-sans);
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
   background: none;
   border: 1px solid var(--border);

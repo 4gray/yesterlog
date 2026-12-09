@@ -227,26 +227,26 @@ test("demo shell navigates every primary view", { timeout: 60_000 }, async () =>
     // The week header carries the same billable / "to log" split as the Today hero.
     assert.ok(await page.locator(".week-header .week-split .ts-billable").isVisible());
 
-    await clickNav(page, "TODAY", "today");
+    await clickNav(page, "Today", "today");
     await page.locator(".cal-track").waitFor();
     // The demo seeds a confirmed "Daily Standup" recurring ritual on the current day; it
     // must render as a committed block on the day grid, not just count toward the header.
     await page.locator(".cal-block--recurring", { hasText: "Daily Standup" }).first().waitFor();
 
-    await clickNav(page, "WEEK", "week");
+    await clickNav(page, "Week", "week");
     await page.getByRole("button", { name: /Log time for Wednesday/i }).waitFor();
 
-    await clickNav(page, "MONTH", "month");
+    await clickNav(page, "Month", "month");
     await page.locator(".month-view").waitFor();
-    assert.ok(await page.getByText("WEEKS ON TARGET").isVisible());
+    assert.ok(await page.getByText("Weeks on target").isVisible());
 
-    await clickNav(page, "REVIEW", "review");
-    assert.ok(await page.getByText("REVIEW TIME", { exact: true }).isVisible());
+    await clickNav(page, "Review", "review");
+    assert.ok(await page.getByText("Review time", { exact: true }).isVisible());
 
-    await clickNav(page, "TICKETS", "tickets");
+    await clickNav(page, "Tickets", "tickets");
     assert.ok(await page.getByText("IN PROGRESS · 2").isVisible());
 
-    await clickNav(page, "NOTES", "notes");
+    await clickNav(page, "Notes", "notes");
     await page.locator(".notes-workspace").waitFor();
     const localOnlyNotice = page.getByText("Local only · never synced to Jira");
     await localOnlyNotice.waitFor({ state: "visible" });
@@ -290,14 +290,14 @@ test("demo shell navigates every primary view", { timeout: 60_000 }, async () =>
       "Release notes"
     );
 
-    await clickNav(page, "REPORTS", "reports");
+    await clickNav(page, "Reports", "reports");
     assert.ok(await page.getByText("BY TICKET").isVisible());
 
-    await clickNav(page, "RECAP", "recap");
+    await clickNav(page, "Recap", "recap");
     await page.locator(".recap-workspace").waitFor();
     assert.ok(await page.getByText("Summarize a week, month, or quarter from your logged activity").isVisible());
 
-    await clickNav(page, "SETTINGS", "settings");
+    await clickNav(page, "Settings", "settings");
     assert.ok(await page.getByRole("heading", { name: "Jira connection" }).isVisible());
   });
 });
@@ -346,7 +346,7 @@ test("Recap edits, versions, saves, reopens, exports, and deep-links", { timeout
     assert.ok(await page.locator(".recap-segments button.active", { hasText: "week" }).isVisible());
     assert.ok(await page.locator(".recap-detail-buttons button.active", { hasText: "Detailed" }).isVisible());
 
-    await clickNav(page, "WEEK", "week");
+    await clickNav(page, "Week", "week");
     await page.locator(".calendar-recap-marker").click();
     await waitForView(page, "recap");
     await page.getByRole("button", { name: "Duplicate as draft" }).waitFor();
@@ -365,16 +365,16 @@ test("Recap edits, versions, saves, reopens, exports, and deep-links", { timeout
 
 test("week switches between Summary and Timeline and remembers the choice", { timeout: 60_000 }, async () => {
   await withDemoPage({ view: "week" }, async (page) => {
-    await page.getByRole("button", { name: "TIMELINE", exact: true }).click();
+    await page.getByRole("button", { name: "Timeline", exact: true }).click();
     await page.locator(".week-timeline").waitFor();
     assert.equal(await page.locator(".week-timeline .cal-track").count(), 4);
     assert.ok(await page.getByText("drag a ticket onto the timeline to log time").isVisible());
 
-    await clickNav(page, "TODAY", "today");
-    await clickNav(page, "WEEK", "week");
+    await clickNav(page, "Today", "today");
+    await clickNav(page, "Week", "week");
     await page.locator(".week-timeline").waitFor();
 
-    await page.getByRole("button", { name: "SUMMARY", exact: true }).click();
+    await page.getByRole("button", { name: "Summary", exact: true }).click();
     await page.locator(".week-grid").waitFor();
     assert.equal(await page.locator(".week-timeline").count(), 0);
   });
@@ -452,7 +452,7 @@ for (const view of ["today", "week"]) {
   test(`${view} drag-created slot survives entry-tab changes and saves the selected interval`, { timeout: 60_000 }, async () => {
     await withDemoPage({ view }, async (page) => {
       if (view === "week") {
-        await page.getByRole("button", { name: "TIMELINE", exact: true }).click();
+        await page.getByRole("button", { name: "Timeline", exact: true }).click();
       }
       const track = page.locator('.cal-track[title="Drag an empty slot to log time"]').first();
       await track.waitFor();
@@ -570,10 +570,10 @@ test("settings handles theme changes and update release notes", { timeout: 60_00
 test("mobile demo view renders without document overflow", { timeout: 60_000 }, async () => {
   await withDemoPage({ view: "week", theme: "light", viewport: { width: 390, height: 840 } }, async (page) => {
     await page.locator(".week-header").waitFor();
-    await clickNav(page, "TICKETS", "tickets");
+    await clickNav(page, "Tickets", "tickets");
     await page.locator(".tickets-header .eyebrow").waitFor();
 
-    await clickNav(page, "NOTES", "notes");
+    await clickNav(page, "Notes", "notes");
     await page.getByRole("button", { name: "Expand notes sidebar" }).click();
     await page.getByRole("button", { name: /^General notes\b/ }).click();
     await page.getByRole("textbox", { name: "General notes scratchpad" }).waitFor();

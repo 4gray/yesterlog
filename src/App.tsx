@@ -723,7 +723,7 @@ export const App = () => {
       },
       ...getVisibleNavViews(hiddenViews).map(({ id, label }, index) => ({
         id: `go-view-${id}`,
-        label: `Go to ${label.charAt(0)}${label.slice(1).toLowerCase()}`,
+        label: `Go to ${label}`,
         hint: formatShortcut(String(index + 1)),
         run: () => handleShellViewChange(id)
       })),

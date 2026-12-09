@@ -98,7 +98,7 @@ describe("AddTimeRecurringForm", () => {
     renderForm({ selectedEvent: recurringEvents[1], minutes: 75, note: "Planning" });
 
     const options = Array.from(container.querySelectorAll<HTMLButtonElement>(".recurring-option"));
-    expect(container.textContent).toContain("SCHEDULED THIS DAY");
+    expect(container.textContent).toContain("Scheduled this day");
     expect(container.textContent).toContain("Daily Standup");
     expect(container.textContent).toContain("Weekly Planning");
     expect(container.textContent).toContain("1h 15m");

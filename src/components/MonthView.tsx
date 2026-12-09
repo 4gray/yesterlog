@@ -73,7 +73,7 @@ export const MonthView = ({
           {onOpenRecap && (
             <button type="button" className="calendar-recap-link" onClick={onOpenRecap}>
               <Sparkles size={14} />
-              RECAP THIS MONTH
+              Recap this month
             </button>
           )}
           {monthSavedRecaps.length > 0 && (
@@ -91,7 +91,7 @@ export const MonthView = ({
             <>
               <button type="button" className="month-gap-jump" onClick={handleJumpToGap}>
                 <Search size={14} />
-                JUMP TO NEXT GAP
+                Jump to next gap
               </button>
               <div className="week-divider" />
             </>
@@ -107,7 +107,7 @@ export const MonthView = ({
 
       <div className="kpi-row">
         <div className="kpi">
-          <div className="kpi-label">LOGGED</div>
+          <div className="kpi-label">Logged</div>
           <div className="kpi-value">
             {formatHours(monthState.trackedHours).replace("h", "")}
             <span className="unit">h</span>
@@ -115,7 +115,7 @@ export const MonthView = ({
           <div className="kpi-note">{monthState.loggedPct}% of month target</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">WEEKS ON TARGET</div>
+          <div className="kpi-label">Weeks on target</div>
           <div className="kpi-value">
             {monthState.weeksOnTarget} <span className="unit">/ {monthState.closedWeekCount}</span>
           </div>
@@ -126,12 +126,12 @@ export const MonthView = ({
           </div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">GAPS TO FILL</div>
+          <div className="kpi-label">Gaps to fill</div>
           <div className={`kpi-value ${monthState.gapCount > 0 ? "is-amber" : ""}`}>{monthState.gapCount}</div>
           <div className="kpi-note">past days under {monthState.gapThresholdHours}h</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">AVG / FULL WEEK</div>
+          <div className="kpi-label">Avg / full week</div>
           <div className="kpi-value">{formatDuration(monthState.averageFullWeekHours)}</div>
           <div className="kpi-note">
             across {monthState.fullWeekCount} closed {monthState.fullWeekCount === 1 ? "week" : "weeks"}

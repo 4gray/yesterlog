@@ -55,7 +55,7 @@ describe("AppReconRoute", () => {
   it("surfaces the optional AI call to action when AI is disabled", () => {
     const markup = render();
     expect(markup).toContain("AI is off");
-    expect(markup).toContain("SET UP AI");
+    expect(markup).toContain("Set up AI");
   });
 
   it("builds an Add Time prefill from the first reconstructed row", () => {
