@@ -603,7 +603,7 @@ test("PR analytics filters repositories and authors, drills into periods, and gr
     assert.ok(await created() > mine, "All includes other authors");
     await page.getByRole("combobox", { name: "Repository", exact: true }).selectOption("auth");
     assert.ok(await created() < mine, "One repository narrows the pooled cohort");
-    await page.getByRole("button", { name: "Month", exact: true }).click();
+    await page.getByRole("group", { name: "Group by" }).getByRole("button", { name: "Month", exact: true }).click();
     assert.ok(await page.locator(".pa-bars button").count() < 12);
     const period = page.locator(".pa-bars button").first();
     const count = Number((await period.getAttribute("aria-label")).match(/(\d+) created/)[1]);
