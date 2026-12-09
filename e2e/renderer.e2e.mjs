@@ -295,7 +295,7 @@ test("demo shell navigates every primary view", { timeout: 60_000 }, async () =>
 
     await clickNav(page, "Recap", "recap");
     await page.locator(".recap-workspace").waitFor();
-    assert.ok(await page.getByText("Summarize a week, month, or quarter from your logged activity").isVisible());
+    assert.ok(await page.locator(".recap-header").getByText(/^RECAP · /).isVisible());
 
     await clickNav(page, "Settings", "settings");
     assert.ok(await page.getByRole("heading", { name: "Jira connection" }).isVisible());
