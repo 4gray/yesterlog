@@ -833,16 +833,19 @@ test("full backup moves all saved data between isolated profiles and keeps old C
     const notes = await second.evaluate(async () => (await import("/src/storage/db.ts")).getPersonalNotes("2026-01-05"));
     assert.equal(notes.length, 2);
     assert.ok(notes.some((note) => note.text === "Legacy note"));
-    // Settings drafts must be explicitly discarded, and must not block the committed restore's reload.
+    // Settings save themselves; a fresh edit is written before the restore replaces it.
     await second.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Jira", exact: true }).click();
-    await second.locator('input[type="email"]').fill("unsaved@example.com");
+    await second.locator('input[type="email"]').fill("autosaved@example.com");
+    await second.getByText("Changes save automatically").waitFor();
+    assert.equal(
+      await second.evaluate(async () => (await (await import("/src/storage/db.ts")).getSettings()).jiraEmail),
+      "autosaved@example.com"
+    );
     await second.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Data", exact: true }).click();
     await second.getByRole("button", { name: "Restore from backup", exact: true }).click();
     await second.getByLabel("Yesterlog backup file").setInputFiles({ name: "transfer.json", mimeType: "application/json", buffer });
     await dialog.waitFor();
     const replace = dialog.getByRole("button", { name: "Replace all data and restore", exact: true });
-    assert.equal(await replace.isDisabled(), true);
-    await dialog.getByRole("checkbox", { name: "Discard my unsaved settings changes when restoring" }).check();
     await Promise.all([second.waitForEvent("load"), replace.click()]);
     await second.locator('.app-shell[data-view="welcome"]').waitFor();
     const replaced = await second.evaluate(async () => (await import("/src/storage/db.ts")).createBackupSnapshot("test", localStorage));

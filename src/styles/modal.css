@@ -1724,4 +1724,3 @@
 .backup-counts > div { display: flex; justify-content: space-between; gap: 16px; }
 .backup-counts dd { margin: 0; font-variant-numeric: tabular-nums; }
 .backup-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-.backup-discard { display: flex; align-items: flex-start; gap: 8px; }

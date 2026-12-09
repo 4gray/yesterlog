@@ -1,6 +1,6 @@
 import { useAppDataTransfer } from "./app/useAppDataTransfer";
 import { DataTransferDialog } from "./components/DataTransferDialog";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppMainView } from "./app/AppMainView";
 import type { CommandPaletteCommand } from "./components/CommandPalette";
 import { formatShortcut } from "./utils/platform";
@@ -42,6 +42,7 @@ import { useReleaseUpdates } from "./app/useReleaseUpdates";
 import { useReportsHistory } from "./app/useReportsHistory";
 import { useReportTabState, useReviewTabState } from "./app/useReportTabState";
 import { useSettingsActions } from "./app/useSettingsActions";
+import { useSettingsAutosave } from "./app/useSettingsAutosave";
 import { useSidebarState } from "./app/useSidebarState";
 import { useSnackbars } from "./app/useSnackbars";
 import { useSyncControls } from "./app/useSyncControls";
@@ -75,25 +76,6 @@ export const App = () => {
   const { reportTab, setReportTab } = useReportTabState({ initialTab: demoConfig?.reportTab, persist: !isDemo });
   const { reviewTab, setReviewTab } = useReviewTabState({ initialTab: demoConfig?.reviewTab, persist: !isDemo });
   const { settings, setSettings, settingsDraft, setSettingsDraft } = useAppSettingsState({ demoScenario });
-  const isSettingsDirty = useMemo(
-    () => JSON.stringify(settings) !== JSON.stringify(settingsDraft),
-    [settings, settingsDraft]
-  );
-
-  // Quit/reload guard: unsaved settings edits live only in memory (settingsDraft),
-  // so the one moment they are truly lost is closing or reloading the app. In
-  // Electron this triggers the main-process will-prevent-unload confirm dialog.
-  useEffect(() => {
-    if (!isSettingsDirty || isDemo) {
-      return;
-    }
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [isSettingsDirty, isDemo]);
   const { weekStart, setWeekStart, monthAnchor, setMonthAnchor, weekOverride, setWeekOverride } = useAppCalendarState({
     currentDate,
     demoScenario
@@ -469,7 +451,7 @@ export const App = () => {
   const {
     isTesting,
     isTestingBitbucket,
-    handleSaveSettings,
+    commitSettings,
     handleWelcomeConnect,
     handleTestConnection,
     handleTestBitbucketConnection
@@ -486,6 +468,31 @@ export const App = () => {
     showSuccess,
     showError
   });
+  // Settings save themselves after a short pause; "dirty" is only that pause.
+  const settingsAutosave = useSettingsAutosave({ isBooting, setSettingsDraft, commitSettings, onError: showError });
+  const isSettingsDirty = settingsAutosave.isSaving;
+  const flushSettings = settingsAutosave.flush;
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  // Leaving Settings commits anything pending and swaps the as-typed draft for
+  // the cleaned settings (trimmed URL, normalized repos and bucket key).
+  useEffect(() => {
+    if (view === "settings") return;
+    void flushSettings().then((cleaned) => setSettingsDraft(cleaned ?? settingsRef.current));
+  }, [flushSettings, setSettingsDraft, view]);
+  // Quit/reload guard: a save still waiting out its pause is lost on close. In
+  // Electron this triggers the main-process will-prevent-unload confirm dialog.
+  useEffect(() => {
+    if (!isSettingsDirty || isDemo) {
+      return;
+    }
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isSettingsDirty, isDemo]);
   const {
     isLogging,
     isDeletingWorklog,
@@ -635,11 +642,11 @@ export const App = () => {
   });
 
   const dataTransfer = useAppDataTransfer({
-    isDemo, isDirty: isSettingsDirty,
-    isBusy: isSyncing || isSyncingJiraActivity || isSyncingReviews || isLogging || isLoggingReview || isImportingPersonalNotes || isTesting || isTestingBitbucket,
+    isDemo,
+    isBusy: isSettingsDirty || isSyncing || isSyncingJiraActivity || isSyncingReviews || isLogging || isLoggingReview || isImportingPersonalNotes || isTesting || isTestingBitbucket,
     discardSettings: () => setSettingsDraft(settings), showSuccess, showError
   });
-  const transferDialog = <DataTransferDialog transfer={dataTransfer} isDirty={isSettingsDirty} />;
+  const transferDialog = <DataTransferDialog transfer={dataTransfer} />;
 
   // A time-entry modal owns the screen and its own Esc handler; letting the
   // palette stack on top would leave one Esc closing both and losing the entry.
@@ -791,7 +798,6 @@ export const App = () => {
       syncLabel={syncLabel}
       syncState={syncState}
       hiddenViews={hiddenViews}
-      settingsDirty={isSettingsDirty}
       overlays={
         <AppOverlays
           commandPaletteOpen={commandPalette.open}
@@ -936,8 +942,7 @@ export const App = () => {
         setReviewTargetMode={setReviewTargetMode}
         toggleFavorite={toggleFavorite}
         handleLogTicket={handleLogTicket}
-        setSettingsDraft={setSettingsDraft}
-        handleSaveSettings={handleSaveSettings}
+        setSettingsDraft={settingsAutosave.editDraft}
         handleTestConnection={handleTestConnection}
         handleTestBitbucketConnection={handleTestBitbucketConnection}
         selectTheme={selectTheme}

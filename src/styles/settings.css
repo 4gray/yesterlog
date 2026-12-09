@@ -24,14 +24,13 @@
 }
 
 .settings-save-hint {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-sans);
+  font-size: 12px;
   color: var(--dim-2);
 }
 
-.settings-save-hint.is-dirty {
-  color: var(--amber);
+.settings-save-hint.is-saving {
+  color: var(--dim);
 }
 
 .settings-body {
