@@ -47,18 +47,8 @@
   color: var(--text-bright);
 }
 
-.day-ring-pct {
-  font-size: 0.62em;
-  font-weight: 700;
-  color: var(--dim-2);
-}
-
 .day-ring--hero .day-ring-num {
   font-size: 28px;
-}
-
-.day-ring--meter .day-ring-num {
-  font-size: 19px;
 }
 
 /* legend shared by Today + Reports headers */

@@ -178,14 +178,6 @@
   color: var(--muted);
 }
 
-.sync-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--dim);
-  white-space: nowrap;
-}
-
 /* ============================ generic view ============================ */
 .view {
   flex: 1;

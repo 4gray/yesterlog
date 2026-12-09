@@ -114,24 +114,6 @@
   border-color: var(--border-strong);
 }
 
-.modal-delete {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgba(255, 139, 132, 0.36);
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--red-soft);
-  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
-}
-
-.modal-delete:hover {
-  color: color-mix(in srgb, var(--red-soft) 70%, var(--text-bright));
-  border-color: rgba(255, 139, 132, 0.72);
-  background: rgba(255, 139, 132, 0.08);
-}
-
 .modal-body {
   padding: 22px 24px;
 }
