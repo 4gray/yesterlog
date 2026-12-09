@@ -146,7 +146,6 @@ export const NotesWorkspace = (props: NotesWorkspaceProps) => {
 
   return (
     <section className="notes-workspace" aria-label="Notes workspace" style={editorStyle}>
-      <header className="notes-titlebar">Yesterlog — Notes</header>
       <div className="notes-workspace-body">
         <NotesRail
           open={sidebarOpen}

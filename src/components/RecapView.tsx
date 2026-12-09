@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
+import { PageHeader } from "./PageHeader";
 import { Segmented } from "./Segmented";
 import {
   Bookmark, Check, ChevronLeft, ChevronRight, Copy, Download, ExternalLink, FileDown,
@@ -228,10 +229,14 @@ export const RecapView = ({ workspace: ws, onOpenCalendar }: RecapViewProps) => 
   ));
 
   return <div className="view recap-workspace">
-    <header className="recap-topbar"><span className="recap-title-icon"><Sparkles size={18} /></span><div><h1>Recap</h1><p>Summarize a week, month, or quarter from your logged activity</p></div>
-      <div className="recap-top-actions"><button type="button" className="recap-secondary recap-brag-toggle" onClick={() => setBragOpen(true)} aria-expanded={bragOpen}><Bookmark size={14} /> Brag doc</button><div className="recap-export-wrap"><button type="button" className="recap-secondary" onClick={() => setExportOpen((value) => !value)} disabled={!draft}><Download size={14} /> Export</button>{exportOpen && <div className="recap-export-menu"><button onClick={copy}><Copy size={14} /> Copy text</button><button onClick={download}><FileDown size={14} /> Download Markdown</button><button onClick={print}><Printer size={14} /> Print / Save PDF</button></div>}</div>
-        {ws.selectedSaved ? <><button className="recap-secondary" onClick={ws.closeSaved}><ChevronLeft size={14} /> Back to draft</button><button className="recap-primary" onClick={ws.duplicateSaved} disabled={ws.isLoading || ws.record?.intervalKey !== ws.selectedSaved.version.interval.key}><Copy size={14} /> Duplicate as draft</button></> : <button className="recap-primary" onClick={ws.saveCurrent} disabled={!draft || ws.isGenerating}><Save size={14} /> Save to brag doc</button>}</div>
-    </header>
+    <PageHeader
+      className="recap-header"
+      eyebrow={`RECAP · ${ws.interval.label.toUpperCase()}`}
+      figure={draft?.themes.length ? formatReconDuration(Math.round(draft.themes.reduce((sum, theme) => sum + theme.hours, 0) * 60)) : "—"}
+      caption={draft?.themes.length ? `across ${draft.themes.length} ${draft.themes.length === 1 ? "workstream" : "workstreams"}` : ws.isLoading ? "Reading local history…" : "Nothing logged in this period yet"}
+      controls={<><button type="button" className="recap-secondary recap-brag-toggle" onClick={() => setBragOpen(true)} aria-expanded={bragOpen}><Bookmark size={14} /> Brag doc</button><div className="recap-export-wrap"><button type="button" className="recap-secondary" onClick={() => setExportOpen((value) => !value)} disabled={!draft}><Download size={14} /> Export</button>{exportOpen && <div className="recap-export-menu"><button onClick={copy}><Copy size={14} /> Copy text</button><button onClick={download}><FileDown size={14} /> Download Markdown</button><button onClick={print}><Printer size={14} /> Print / Save PDF</button></div>}</div>
+        {ws.selectedSaved ? <><button className="recap-secondary" onClick={ws.closeSaved}><ChevronLeft size={14} /> Back to draft</button><button className="recap-primary" onClick={ws.duplicateSaved} disabled={ws.isLoading || ws.record?.intervalKey !== ws.selectedSaved.version.interval.key}><Copy size={14} /> Duplicate as draft</button></> : <button className="recap-primary" onClick={ws.saveCurrent} disabled={!draft || ws.isGenerating}><Save size={14} /> Save to brag doc</button>}</>}
+    />
     <div className="recap-layout">
       <aside className="recap-controls">
         <section><h2>Format</h2><div className="recap-format-list">{FORMATS.map(({ id, Icon }) => <button key={id} className={ws.format === id ? "active" : ""} onClick={() => ws.setFormat(id)} disabled={Boolean(ws.selectedSaved)}><Icon size={15} /><span>{recapFormatMeta[id].label}</span>{ws.format === id && <Check size={14} />}</button>)}</div></section>

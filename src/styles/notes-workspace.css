@@ -99,22 +99,15 @@
   background: rgba(124, 157, 255, 0.17);
 }
 
-.notes-titlebar {
-  position: relative;
-  z-index: 9;
-  flex: none;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-bottom: 1px solid var(--nw-line);
-  background: var(--nw-card);
-  color: var(--nw-faint-2);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
+/* The rail and editor headers are the window drag region; their controls stay clickable. */
+.notes-rail-header,
+.notes-editor-header {
   -webkit-app-region: drag;
-  user-select: none;
+}
+
+.notes-rail-header :is(button, a, input, select, textarea, [role="button"], [tabindex]),
+.notes-editor-header :is(button, a, input, select, textarea, [role="button"], [tabindex]) {
+  -webkit-app-region: no-drag;
 }
 
 .notes-workspace-body {
@@ -1973,11 +1966,6 @@
 }
 
 @media (max-width: 560px) {
-  .notes-titlebar {
-    justify-content: flex-end;
-    padding-right: 14px;
-  }
-
   .notes-filter-chips button,
   .notes-tool-button {
     padding-right: 7px;
