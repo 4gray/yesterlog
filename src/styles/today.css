@@ -111,12 +111,9 @@
 }
 
 .ticket-picker {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  z-index: 60;
-  max-height: min(420px, calc(100vh - 300px));
+  /* Positioned by Popover; spans the ticket row it hangs from. */
+  width: var(--radix-popover-trigger-width);
+  max-height: min(420px, calc(var(--radix-popover-content-available-height) - 8px));
   display: flex;
   flex-direction: column;
   overflow: hidden;

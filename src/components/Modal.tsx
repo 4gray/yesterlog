@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { OverlayInlineContext } from "./overlay";
 
 const FOCUSABLE =
   'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])';
@@ -9,6 +10,8 @@ export interface ModalProps {
   onClose: () => void;
   /** Extra class(es) on .modal-panel, e.g. "add-time-modal-panel". */
   panelClassName?: string;
+  /** Extra class(es) on .modal-overlay, e.g. "is-drawer" for a right-docked panel. */
+  overlayClassName?: string;
   /** Set false when the consumer owns the Escape key (e.g. nested pickers). */
   closeOnEscape?: boolean;
   /** ⌘/Ctrl+Enter handler; fires only while this is the topmost dialog. */
@@ -28,9 +31,14 @@ export const isModalOpen = () => document.querySelector('[aria-modal="true"]') !
  * .modal-panel convention (position: fixed, so it renders in place), closes
  * on Escape and backdrop click, traps Tab focus inside the panel and
  * restores focus on unmount. When dialogs stack, only the topmost handles keys.
+ * Popovers and menus inside render inline (OverlayInlineContext) so the Tab trap
+ * and backdrop count them as part of the dialog.
  */
-export const Modal = ({ label, onClose, panelClassName, closeOnEscape = true, onSubmitShortcut, children }: ModalProps) => {
+export const Modal = ({ label, onClose, panelClassName, overlayClassName, closeOnEscape = true, onSubmitShortcut, children }: ModalProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Recorded during the first render: by the time effects run, an autoFocus field
+  // inside the dialog has already taken focus and would be "restored" on close.
+  const [opener] = useState(() => (typeof document === "undefined" ? null : document.activeElement));
   // Latest callbacks in a ref: parents pass inline closures, and re-running the
   // mount effect on every render would bounce focus to the opener and back.
   const latest = useRef({ onClose, closeOnEscape, onSubmitShortcut });
@@ -43,7 +51,6 @@ export const Modal = ({ label, onClose, panelClassName, closeOnEscape = true, on
     if (!panel) {
       return undefined;
     }
-    const previouslyFocused = document.activeElement;
     openPanels.push(panel);
 
     // Respect autoFocus inside the panel; otherwise focus the panel itself.
@@ -57,7 +64,9 @@ export const Modal = ({ label, onClose, panelClassName, closeOnEscape = true, on
         return;
       }
       const { onClose: close, closeOnEscape: escapeCloses, onSubmitShortcut: submit } = latest.current;
-      if (event.key === "Escape" && escapeCloses) {
+      // A popover or menu inside the dialog already took this Escape (Radix calls
+      // preventDefault when it dismisses), so it closes only that innermost layer.
+      if (event.key === "Escape" && escapeCloses && !event.defaultPrevented) {
         event.stopPropagation();
         close();
         return;
@@ -93,17 +102,22 @@ export const Modal = ({ label, onClose, panelClassName, closeOnEscape = true, on
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       openPanels.splice(openPanels.indexOf(panel), 1);
-      if (previouslyFocused instanceof HTMLElement) {
-        previouslyFocused.focus({ preventScroll: true });
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus({ preventScroll: true });
       }
     };
   }, []);
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={label}>
+    <div
+      className={overlayClassName ? `modal-overlay ${overlayClassName}` : "modal-overlay"}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+    >
       <div className="modal-backdrop" onClick={onClose} />
       <div ref={panelRef} tabIndex={-1} className={panelClassName ? `modal-panel ${panelClassName}` : "modal-panel"}>
-        {children}
+        <OverlayInlineContext value={true}>{children}</OverlayInlineContext>
       </div>
     </div>
   );

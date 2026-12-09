@@ -187,12 +187,7 @@
 }
 
 /* ============================ tooltip ============================ */
-.tooltip-host {
-  display: contents;
-}
-
 .tooltip-bubble {
-  position: fixed;
   z-index: 120;
   pointer-events: none;
   padding: 5px 9px;
@@ -205,18 +200,13 @@
   letter-spacing: 0.06em;
   white-space: nowrap;
   box-shadow: var(--shadow-card);
+  animation: tooltip-in 0.12s ease-out;
 }
 
-.tooltip-bubble.is-top {
-  transform: translate(-50%, -100%);
-}
-
-.tooltip-bubble.is-bottom {
-  transform: translate(-50%, 0);
-}
-
-.tooltip-bubble.is-right {
-  transform: translate(0, -50%);
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ============================ loading ============================ */
@@ -280,10 +270,50 @@
   margin-top: 10px;
 }
 
-/* ============================ context menu ============================ */
-.ctx-menu {
-  position: fixed;
+/* Overlays (components/Popover.tsx, components/Menu.tsx). Radix positions the
+   panel in a fixed wrapper and copies this z-index onto it; collisions flip the
+   side, so no view positions its own panel. */
+.popover,
+.menu {
   z-index: 80;
+  animation: overlay-in 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* HoverCard: read-only detail under the pointer; never a click target. */
+.hover-card {
+  position: relative;
+  z-index: 70;
+  pointer-events: none;
+  animation: overlay-in 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.popover:focus-visible,
+.menu:focus-visible {
+  outline: none;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover,
+  .menu,
+  .hover-card,
+  .tooltip-bubble {
+    animation: none;
+  }
+}
+
+/* Menu: action list from a trigger button or at the pointer. */
+.menu {
   min-width: 200px;
   padding: 6px;
   display: grid;
@@ -292,54 +322,57 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-modal);
-  animation: wl-pop-in 0.12s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.ctx-menu-item {
+.menu-point-anchor {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.menu-item {
   display: flex;
   align-items: center;
   gap: 9px;
   width: 100%;
   padding: 8px 10px;
-  border: none;
   border-radius: var(--radius-sm);
-  background: none;
   color: var(--text-strong);
   font-family: var(--font-sans);
   font-size: 12.5px;
   text-align: left;
   cursor: pointer;
+  outline: none;
+  user-select: none;
   transition: background 120ms ease, color 120ms ease;
 }
 
-.ctx-menu-item:hover:not(:disabled),
-.ctx-menu-item:focus-visible {
-  outline: none;
+.menu-item[data-highlighted] {
   background: color-mix(in srgb, var(--blue) 12%, transparent);
 }
 
-.ctx-menu-item:disabled {
+.menu-item[data-disabled] {
   color: var(--dim-2);
   cursor: default;
 }
 
-.ctx-menu-icon {
+.menu-icon {
   display: inline-grid;
   place-items: center;
   width: 16px;
   color: var(--muted);
 }
 
-.ctx-menu-item:hover:not(:disabled) .ctx-menu-icon,
-.ctx-menu-item:focus-visible .ctx-menu-icon {
+.menu-item[data-highlighted] .menu-icon {
   color: var(--blue);
 }
 
-.ctx-menu-label {
+.menu-label {
   flex: 1;
 }
 
-.ctx-menu-hint {
+.menu-hint {
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--dim);

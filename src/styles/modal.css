@@ -14,6 +14,11 @@
   inset: 0;
 }
 
+/* Right-docked drawer variant (Recap sources): the panel positions itself. */
+.modal-overlay.is-drawer {
+  background: rgba(6, 7, 10, 0.58);
+}
+
 .modal-panel {
   position: relative;
   width: 680px;
