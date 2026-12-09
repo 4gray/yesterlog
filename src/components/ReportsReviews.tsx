@@ -15,9 +15,10 @@ import {
   LegendChip,
   ReportEmpty,
   ReportPageHeader,
-  ReportPanel
+  ReportPanel,
+  ReportWeekControls,
+  reportWeekEyebrow
 } from "./reportsShared";
-import { WeekNavigator } from "./WeekNavigator";
 import { APP_LOCALE } from "../utils/locale";
 
 interface ReportsReviewsProps {
@@ -28,6 +29,8 @@ interface ReportsReviewsProps {
   onPreviousWeek: () => void;
   onCurrentWeek: () => void;
   onNextWeek: () => void;
+  /** Absent when Recap is switched off in Labs. */
+  onOpenRecap?: () => void;
 }
 
 const formatSeconds = (seconds: number) => formatDuration(seconds / 3600);
@@ -84,11 +87,13 @@ export const ReportsReviews = ({
   issueTypesByKey,
   onPreviousWeek,
   onCurrentWeek,
-  onNextWeek
+  onNextWeek,
+  onOpenRecap
 }: ReportsReviewsProps) => {
   const report = useMemo(() => buildReportsReview(result), [result]);
   const navigator = (
-    <WeekNavigator
+    <ReportWeekControls
+      onOpenRecap={onOpenRecap}
       onPreviousWeek={onPreviousWeek}
       onCurrentWeek={onCurrentWeek}
       onNextWeek={onNextWeek}
@@ -96,7 +101,7 @@ export const ReportsReviews = ({
   );
   const header = (
     <ReportPageHeader
-      eyebrow="REPORTS / CODE REVIEW"
+      eyebrow={reportWeekEyebrow(weekState.weekKey)}
       figure={result ? formatSeconds(report.peerReview.totalSeconds) : "—"}
       unit={result ? "review effort" : undefined}
       accent="var(--purple)"

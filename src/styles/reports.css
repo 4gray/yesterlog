@@ -16,10 +16,9 @@
   border-bottom: 2px solid transparent;
   background: none;
   color: var(--dim);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
   transition: color 120ms ease, border-color 120ms ease;
 }
@@ -671,16 +670,63 @@
   border-bottom: none;
 }
 
+/* One header for every Reports tab: eyebrow, one figure line, optional details. */
 .report-page-header {
-  align-items: center;
-  padding-top: 20px;
-  padding-bottom: 16px;
+  align-items: flex-end;
+  padding-top: 22px;
+  padding-bottom: 20px;
 }
 
-.report-page-header .compact-figure .unit {
-  font-size: 14px;
+.report-page-heading {
+  min-width: 0;
+}
+
+.report-page-figure-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+}
+
+.report-page-figure {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text-bright);
+  white-space: nowrap;
+}
+
+.report-page-figure .unit {
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--dim-2);
+}
+
+.report-page-caption {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.report-page-caption .delta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.report-page-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 12px;
+}
+
+.report-page-details .reports-split,
+.report-page-details .reports-ring-legend {
+  margin-top: 0;
 }
 
 .report-page-header .reports-actions {
@@ -692,12 +738,12 @@
   padding: 26px var(--header-pad-x) 40px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 36px;
 }
 
 .report-columns {
   display: flex;
-  gap: 20px;
+  gap: 48px;
   align-items: stretch;
 }
 
@@ -710,11 +756,8 @@
   flex: 1.45;
 }
 
+/* Charts sit on the page background: a heading and spacing group them, no card. */
 .report-panel {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  padding: 22px 24px;
   display: flex;
   flex-direction: column;
 }
@@ -783,22 +826,14 @@
   font-family: var(--font-mono);
   font-size: 12.5px;
   color: var(--dim-2);
-  padding: 22px 24px;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-xl);
-  background: var(--bg-raised);
   text-wrap: pretty;
 }
 
-/* ---- Tinted insight callout ---- */
+/* ---- Insight line ---- */
 .report-insight {
   display: flex;
   align-items: center;
   gap: 13px;
-  padding: 16px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--bg-raised);
 }
 
 .report-insight-chip {

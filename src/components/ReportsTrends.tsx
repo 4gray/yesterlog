@@ -4,8 +4,14 @@ import type { WeekState } from "../../shared/types";
 import { buildReportsHistory, MIN_TREND_WEEKS, type TrendPoint } from "../domain/reportsTrend";
 import { buildTrends, type TrendKpi, type TrendsComparison } from "../domain/reportsInsights";
 import { formatDuration, formatHours } from "../utils/date";
-import { LegendChip, ReportEmpty, ReportPageHeader, ReportPanel } from "./reportsShared";
-import { WeekNavigator } from "./WeekNavigator";
+import {
+  LegendChip,
+  ReportEmpty,
+  ReportPageHeader,
+  ReportPanel,
+  ReportWeekControls,
+  reportWeekEyebrow
+} from "./reportsShared";
 
 interface ReportsTrendsProps {
   weekState: WeekState;
@@ -13,6 +19,8 @@ interface ReportsTrendsProps {
   onPreviousWeek: () => void;
   onCurrentWeek: () => void;
   onNextWeek: () => void;
+  /** Absent when Recap is switched off in Labs. */
+  onOpenRecap?: () => void;
 }
 
 type TrendKpiView = TrendKpi & { figure: string };
@@ -126,7 +134,8 @@ export const ReportsTrends = ({
   weekStates,
   onPreviousWeek,
   onCurrentWeek,
-  onNextWeek
+  onNextWeek,
+  onOpenRecap
 }: ReportsTrendsProps) => {
   const [comparison, setComparison] = useState<TrendsComparison>("last");
 
@@ -139,9 +148,6 @@ export const ReportsTrends = ({
     [weekStates, weekState.weekKey]
   );
 
-  const navigator = (
-    <WeekNavigator onPreviousWeek={onPreviousWeek} onCurrentWeek={onCurrentWeek} onNextWeek={onNextWeek} />
-  );
   const toggle = (
     <div className="report-segmented" role="tablist" aria-label="Comparison window">
       <button
@@ -173,15 +179,19 @@ export const ReportsTrends = ({
       : `${report.totalLogged.deltaUp ? "+" : "−"}${report.headlinePct}`;
   const header = (
     <ReportPageHeader
-      eyebrow="REPORTS — TRENDS"
+      eyebrow={reportWeekEyebrow(weekState.weekKey)}
       figure={headlineFigure}
       unit={report?.hasComparison ? (comparison === "4week" ? "% vs avg" : "% vs last") : undefined}
-      caption={report?.comparisonLabel ?? "building baseline"}
+      caption={report?.hasComparison ? report.comparisonLabel : "no earlier week to compare yet"}
       controls={
-        <>
+        <ReportWeekControls
+          onOpenRecap={onOpenRecap}
+          onPreviousWeek={onPreviousWeek}
+          onCurrentWeek={onCurrentWeek}
+          onNextWeek={onNextWeek}
+        >
           {toggle}
-          {navigator}
-        </>
+        </ReportWeekControls>
       }
     />
   );

@@ -10,13 +10,11 @@ import type {
 import { activitySegments, dayActivitySeconds, sumActivitySeconds, weekBillableSplit } from "../domain/activity";
 import { buildReportsReview } from "../domain/reportsReview";
 import { buildReportsHistory, type KpiDelta } from "../domain/reportsTrend";
-import { formatDuration, formatHours, fromLocalDateKey, getIsoWeekNumber } from "../utils/date";
-import { DayRing } from "./DayRing";
+import { formatDuration, formatHours } from "../utils/date";
 import { EmptyState } from "./EmptyState";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { TimeSplit } from "./TimeSplit";
-import { WeekNavigator } from "./WeekNavigator";
-import { Sparkles } from "lucide-react";
+import { ReportPageHeader, ReportWeekControls, reportWeekEyebrow } from "./reportsShared";
 import { formatReviewEffortOrigin } from "./ReportsReviews";
 
 interface ReportsSummaryProps {
@@ -151,8 +149,6 @@ export const ReportsSummary = ({
   onNextWeek,
   onOpenRecap
 }: ReportsSummaryProps) => {
-  const weekStart = fromLocalDateKey(weekState.weekKey);
-  const weekNumber = getIsoWeekNumber(weekStart);
   const dailyTarget = weekState.dailyTargetHours;
   const chartTarget = dailyTarget || 8;
   const targetDayCount = weekState.days.length;
@@ -259,37 +255,19 @@ export const ReportsSummary = ({
 
   return (
     <>
-      <div className="reports-header">
-        <div className="week-headline">
-          <DayRing
-            className="day-ring--meter"
-            segments={weekRingSegments}
-            targetHours={weekState.weeklyTargetHours}
-            size={78}
-            stroke={9}
-            ariaLabel={`${Math.round(targetPct)} percent of weekly target`}
-          >
-            <span className="day-ring-num">
-              {Math.round(targetPct)}
-              <span className="day-ring-pct">%</span>
-            </span>
-          </DayRing>
-          <div>
-            <div className="eyebrow">REPORTS — WEEK {weekNumber}</div>
-            <div className="reports-figure-row">
-              <div className="big-figure">
-                {formatHours(total)}
-                <span className="unit">
-                  {" "}
-                  / {formatHours(weekState.weeklyTargetHours)}
-                </span>
-              </div>
-              {remaining > 0 ? (
-                <span className="delta under">{formatHours(remaining)} under target</span>
-              ) : (
-                <span className="delta on">On target</span>
-              )}
-            </div>
+      <ReportPageHeader
+        eyebrow={reportWeekEyebrow(weekState.weekKey)}
+        figure={formatHours(total)}
+        unit={`/ ${formatHours(weekState.weeklyTargetHours)} · ${Math.round(targetPct)}%`}
+        caption={
+          remaining > 0 ? (
+            <span className="delta under">{formatHours(remaining)} under target</span>
+          ) : (
+            <span className="delta on">On target</span>
+          )
+        }
+        details={
+          <>
             {total > 0.01 && (
               <TimeSplit
                 billableHours={weekState.jiraTrackedWeekHours}
@@ -307,19 +285,17 @@ export const ReportsSummary = ({
                 </span>
               ))}
             </div>
-          </div>
-        </div>
-
-        <div className="reports-actions">
-          {onOpenRecap && (
-            <button type="button" className="report-recap-link" onClick={onOpenRecap}>
-              <Sparkles size={14} />
-              WRITE THE RECAP →
-            </button>
-          )}
-          <WeekNavigator onPreviousWeek={onPreviousWeek} onCurrentWeek={onCurrentWeek} onNextWeek={onNextWeek} />
-        </div>
-      </div>
+          </>
+        }
+        controls={
+          <ReportWeekControls
+            onOpenRecap={onOpenRecap}
+            onPreviousWeek={onPreviousWeek}
+            onCurrentWeek={onCurrentWeek}
+            onNextWeek={onNextWeek}
+          />
+        }
+      />
 
       <div className="kpi-row">
         <div className="kpi">

@@ -1,8 +1,16 @@
 import { useMemo } from "react";
 import type { WeekState } from "../../shared/types";
 import { buildFocus, type FocusRating } from "../domain/reportsInsights";
-import { LegendChip, ReportEmpty, ReportInsight, ReportPageHeader, ReportPanel, formatMinutes } from "./reportsShared";
-import { WeekNavigator } from "./WeekNavigator";
+import {
+  LegendChip,
+  ReportEmpty,
+  ReportInsight,
+  ReportPageHeader,
+  ReportPanel,
+  ReportWeekControls,
+  formatMinutes,
+  reportWeekEyebrow
+} from "./reportsShared";
 
 interface ReportsFocusProps {
   weekState: WeekState;
@@ -10,6 +18,8 @@ interface ReportsFocusProps {
   onPreviousWeek: () => void;
   onCurrentWeek: () => void;
   onNextWeek: () => void;
+  /** Absent when Recap is switched off in Labs. */
+  onOpenRecap?: () => void;
 }
 
 const RATING_TONE: Record<FocusRating, string> = {
@@ -40,7 +50,8 @@ export const ReportsFocus = ({
   weekStates,
   onPreviousWeek,
   onCurrentWeek,
-  onNextWeek
+  onNextWeek,
+  onOpenRecap
 }: ReportsFocusProps) => {
   const report = useMemo(() => {
     const index = weekStates?.findIndex((week) => week.weekKey === weekState.weekKey) ?? -1;
@@ -49,11 +60,16 @@ export const ReportsFocus = ({
   }, [weekState, weekStates]);
 
   const navigator = (
-    <WeekNavigator onPreviousWeek={onPreviousWeek} onCurrentWeek={onCurrentWeek} onNextWeek={onNextWeek} />
+    <ReportWeekControls
+      onOpenRecap={onOpenRecap}
+      onPreviousWeek={onPreviousWeek}
+      onCurrentWeek={onCurrentWeek}
+      onNextWeek={onNextWeek}
+    />
   );
   const header = (
     <ReportPageHeader
-      eyebrow="REPORTS — FOCUS"
+      eyebrow={reportWeekEyebrow(weekState.weekKey)}
       figure={report.deepSharePct}
       unit="% deep work"
       caption="focus blocks and context switches"

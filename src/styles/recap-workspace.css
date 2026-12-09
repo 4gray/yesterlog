@@ -38,6 +38,7 @@
 /* Recap discovery points in calendar and report surfaces. */
 .calendar-recap-link,.report-recap-link,.calendar-recap-marker,.month-week-recap-marker { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid color-mix(in srgb,var(--blue) 34%,var(--border)); color:var(--blue-soft); background:color-mix(in srgb,var(--blue) 7%,var(--bg-raised)); }
 .calendar-recap-link,.report-recap-link { min-height:34px; padding:0 11px; border-radius: var(--radius-md); white-space:nowrap; font:700 10.5px var(--font-sans); letter-spacing:.035em; }
+.report-recap-link { font:600 12.5px var(--font-sans); letter-spacing:normal; }
 .calendar-recap-link:hover,.report-recap-link:hover,.calendar-recap-marker:hover,.month-week-recap-marker:hover { border-color:var(--blue); color:var(--text-bright); background:color-mix(in srgb,var(--blue) 13%,var(--bg-raised)); }
 .calendar-recap-marker { min-width:28px; height:28px; padding:0 7px; border-radius: var(--radius-xl); font:700 10px var(--font-mono); }
 .month-week-recap-marker { width:max-content; min-width:27px; height:20px; margin-top:5px; padding:0 5px; border-radius: var(--radius-lg); font:700 9px var(--font-mono); }

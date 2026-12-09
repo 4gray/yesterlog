@@ -80,15 +80,16 @@ export const ReportsView = ({
       ) : reportTab === "composition" ? (
         <ReportsComposition weekState={weekState} onOpenRecap={onOpenRecap} {...nav} />
       ) : reportTab === "focus" ? (
-        <ReportsFocus weekState={weekState} weekStates={weekStates} {...nav} />
+        <ReportsFocus weekState={weekState} weekStates={weekStates} onOpenRecap={onOpenRecap} {...nav} />
       ) : reportTab === "trends" ? (
-        <ReportsTrends weekState={weekState} weekStates={weekStates} {...nav} />
+        <ReportsTrends weekState={weekState} weekStates={weekStates} onOpenRecap={onOpenRecap} {...nav} />
       ) : reportTab === "reviews" && showReviewReports ? (
         <ReportsReviews
           weekState={weekState}
           result={reviewResult}
           issueUrlsByKey={issueUrlsByKey}
           issueTypesByKey={issueTypesByKey}
+          onOpenRecap={onOpenRecap}
           {...nav}
         />
       ) : (

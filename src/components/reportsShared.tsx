@@ -1,14 +1,22 @@
+import { Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
-import { formatDuration } from "../utils/date";
+import { formatDuration, formatWeekRangeCompact, fromLocalDateKey, getIsoWeekNumber } from "../utils/date";
+import { WeekNavigator } from "./WeekNavigator";
 
 /** Minutes → "1h 50m" / "45m", reusing the app's duration formatter. */
 export const formatMinutes = (minutes: number) => formatDuration(minutes / 60);
 
+/** Eyebrow shared by every week-based Reports tab: "REPORTS · WEEK 25 · JUN 15–21". */
+export const reportWeekEyebrow = (weekKey: string) => {
+  const weekStart = fromLocalDateKey(weekKey);
+  return `REPORTS · WEEK ${getIsoWeekNumber(weekStart)} · ${formatWeekRangeCompact(weekStart)}`;
+};
+
 /**
- * Shared compact page header for the insight sub-pages (Composition / Focus /
- * Trends / Code review): one line of eyebrow + small figure + mono caption,
- * with a right-aligned controls slot (the week navigator). Hero figures stay
- * on the calendar views; Summary keeps its own dashboard header.
+ * The one header every Reports tab uses, so switching tabs never changes the
+ * page's shape: eyebrow (where you are), one figure line of the same size on
+ * every tab, an optional details row, and controls on the right. The active
+ * tab already names the page, so the eyebrow does not repeat it.
  */
 export const ReportPageHeader = ({
   eyebrow,
@@ -16,30 +24,65 @@ export const ReportPageHeader = ({
   unit,
   accent,
   caption,
+  details,
   controls
 }: {
-  eyebrow: string;
+  eyebrow: ReactNode;
   figure: ReactNode;
   unit?: ReactNode;
   /** Colour token for the figure, e.g. "var(--purple)". Defaults to bright. */
   accent?: string;
   caption?: ReactNode;
+  /** Optional second row under the figure (Summary's billable split and categories). */
+  details?: ReactNode;
   controls?: ReactNode;
 }) => (
   <div className="reports-header report-page-header">
-    <div className="compact-header-row">
+    <div className="report-page-heading">
       <div className="eyebrow">{eyebrow}</div>
-      <span className="compact-figure" style={accent ? { color: accent } : undefined}>
-        {figure}
-        {unit ? <span className="unit"> {unit}</span> : null}
-      </span>
-      {caption ? <span className="sub">{caption}</span> : null}
+      <div className="report-page-figure-row">
+        <span className="report-page-figure" style={accent ? { color: accent } : undefined}>
+          {figure}
+          {unit ? <span className="unit"> {unit}</span> : null}
+        </span>
+        {caption ? <span className="report-page-caption">{caption}</span> : null}
+      </div>
+      {details ? <div className="report-page-details">{details}</div> : null}
     </div>
     {controls ? <div className="reports-actions">{controls}</div> : null}
   </div>
 );
 
-/** A raised card panel used across the insight pages. */
+/**
+ * Controls shared by every week-based tab: the recap action (absent when Recap
+ * is off in Labs), any tab-specific control, then the week navigator.
+ */
+export const ReportWeekControls = ({
+  onOpenRecap,
+  onPreviousWeek,
+  onCurrentWeek,
+  onNextWeek,
+  children
+}: {
+  onOpenRecap?: () => void;
+  onPreviousWeek: () => void;
+  onCurrentWeek: () => void;
+  onNextWeek: () => void;
+  children?: ReactNode;
+}) => (
+  <>
+    {onOpenRecap ? (
+      <button type="button" className="report-recap-link" onClick={onOpenRecap}>
+        <Sparkles size={14} />
+        Write the recap
+      </button>
+    ) : null}
+    {children}
+    <WeekNavigator onPreviousWeek={onPreviousWeek} onCurrentWeek={onCurrentWeek} onNextWeek={onNextWeek} />
+  </>
+);
+
+/** A titled chart group on the page background (no card frame). */
 export const ReportPanel = ({
   title,
   aux,
@@ -64,7 +107,7 @@ export const ReportPanel = ({
   </div>
 );
 
-/** A tinted insight callout: square icon chip + one sentence. */
+/** An insight line: tinted icon chip + one sentence, no box. */
 export const ReportInsight = ({
   accent,
   icon,
@@ -75,13 +118,7 @@ export const ReportInsight = ({
   icon: ReactNode;
   children: ReactNode;
 }) => (
-  <div
-    className="report-insight"
-    style={{
-      borderColor: `color-mix(in srgb, ${accent} 28%, var(--border))`,
-      background: `color-mix(in srgb, ${accent} 6%, var(--bg-raised))`
-    }}
-  >
+  <div className="report-insight">
     <div className="report-insight-chip" style={{ background: `color-mix(in srgb, ${accent} 15%, transparent)`, color: accent }}>
       {icon}
     </div>
