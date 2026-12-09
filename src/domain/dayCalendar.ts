@@ -136,6 +136,31 @@ export const overlapsCommitted = (startMin: number, endMin: number, items: Calen
   committedBlocks(items, excludeId).some((item) => rangesOverlap(startMin, endMin, item.startMin, item.endMin));
 
 /**
+ * Start minute closest to `preferredStart` where a `durationMin` block fits
+ * without touching committed time. Returns `preferredStart` when it is already
+ * free, otherwise the nearest slot that ends where a block starts or starts
+ * where a block ends (earlier wins a tie, since logging is usually about past
+ * work). Returns undefined when the block fits nowhere in the day.
+ */
+export const nearestFreeStart = (
+  preferredStart: number,
+  durationMin: number,
+  items: CalendarItem[],
+  dayEnd = MINUTES_PER_DAY
+): number | undefined => {
+  const fits = (start: number) =>
+    start >= 0 && start + durationMin <= dayEnd && !overlapsCommitted(start, start + durationMin, items);
+  if (fits(preferredStart)) {
+    return preferredStart;
+  }
+  const candidates = committedBlocks(items)
+    .flatMap((item) => [item.startMin - durationMin, item.endMin])
+    .filter(fits)
+    .sort((a, b) => Math.abs(a - preferredStart) - Math.abs(b - preferredStart) || a - b);
+  return candidates[0];
+};
+
+/**
  * Largest end a range starting at `startMin` can reach before hitting the next
  * committed block — the ceiling for a resize-from-bottom.
  */

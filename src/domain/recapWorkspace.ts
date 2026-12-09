@@ -36,10 +36,11 @@ import {
   startOfWeekMonday,
   toLocalDateKey
 } from "../utils/date";
+import { APP_LOCALE } from "../utils/locale";
 
-const MONTH_LONG = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
-const MONTH_SHORT = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
-const DAY_SHORT = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+const MONTH_LONG = new Intl.DateTimeFormat(APP_LOCALE, { month: "long", year: "numeric" });
+const MONTH_SHORT = new Intl.DateTimeFormat(APP_LOCALE, { month: "short", year: "numeric" });
+const DAY_SHORT = new Intl.DateTimeFormat(APP_LOCALE, { month: "short", day: "numeric" });
 const COLORS: RecapColorToken[] = ["blue", "purple", "teal", "amber", "coral"];
 export const RECAP_SCHEMA_VERSION = 4;
 
@@ -93,13 +94,13 @@ export const recapIntervalForDate = (period: RecapPeriod, input: Date): RecapInt
       endDateKeyExclusive: toLocalDateKey(end),
       label: MONTH_LONG.format(start),
       shortLabel: MONTH_SHORT.format(start),
-      calendarLabel: new Intl.DateTimeFormat(undefined, { month: "long" }).format(start)
+      calendarLabel: new Intl.DateTimeFormat(APP_LOCALE, { month: "long" }).format(start)
     };
   }
   const q = Math.floor(date.getMonth() / 3) + 1;
   const start = new Date(date.getFullYear(), (q - 1) * 3, 1);
   const end = new Date(date.getFullYear(), q * 3, 1);
-  const months = `${new Intl.DateTimeFormat(undefined, { month: "short" }).format(start)}-${new Intl.DateTimeFormat(undefined, { month: "short" }).format(addDays(end, -1))}`;
+  const months = `${new Intl.DateTimeFormat(APP_LOCALE, { month: "short" }).format(start)}-${new Intl.DateTimeFormat(APP_LOCALE, { month: "short" }).format(addDays(end, -1))}`;
   return {
     key: keyFor(period, start),
     period,

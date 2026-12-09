@@ -10,7 +10,14 @@ import type {
   WorklogAllocationDirection,
   WorklogEstimateAdjustment
 } from "../../shared/types";
-import { clockTimeToMinutes, minutesToClockTime, type Range } from "../domain/dayCalendar";
+import {
+  buildCommittedItems,
+  clockTimeToMinutes,
+  minutesToClockTime,
+  nearestFreeStart,
+  type Range
+} from "../domain/dayCalendar";
+import { getWorklogDisplayStarted } from "../domain/worklogAllocation";
 import { formatClock, fromLocalDateKey, jiraUnitDurationToSeconds, toLocalDateKey } from "../utils/date";
 import {
   AddTimeDurationPicker,
@@ -24,6 +31,7 @@ import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
 import { Modal } from "./Modal";
 import { TicketPicker, type TicketSearchHandler } from "./TicketPicker";
+import { APP_LOCALE } from "../utils/locale";
 
 export interface LogRecurringPayload {
   eventId: string;
@@ -162,9 +170,42 @@ const getInitialStart = (
   return Number.isNaN(started.getTime()) ? date : started;
 };
 
+const worklogDayKey = (worklog: JiraWorklog) => {
+  const started = new Date(getWorklogDisplayStarted(worklog));
+  return Number.isNaN(started.getTime()) ? undefined : toLocalDateKey(started);
+};
+
+/**
+ * A fresh entry should not open on top of time that is already logged: move
+ * the proposed start to the nearest free slot of that day (see nearestFreeStart).
+ */
+const freeInitialStart = (
+  start: Date,
+  seconds: number,
+  worklogs: JiraWorklog[],
+  notes: PersonalNote[],
+  recurring: RecurringEntry[]
+) => {
+  const dateKey = toLocalDateKey(start);
+  const items = buildCommittedItems(
+    worklogs.filter((worklog) => worklogDayKey(worklog) === dateKey),
+    notes.filter((note) => note.dateKey === dateKey),
+    recurring.filter((entry) => entry.dateKey === dateKey)
+  );
+  const startMin = start.getHours() * 60 + start.getMinutes();
+  const durationMin = Math.max(1, Math.round(seconds / 60));
+  const freeMin = nearestFreeStart(startMin, durationMin, items);
+  if (freeMin === undefined || freeMin === startMin) {
+    return start;
+  }
+  const next = new Date(start);
+  next.setHours(0, freeMin, 0, 0);
+  return next;
+};
+
 const dayLabel = (date: Date) =>
-  `${new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date).toUpperCase()} · ${date.getDate()} ${new Intl.DateTimeFormat(
-    undefined,
+  `${new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" }).format(date).toUpperCase()} · ${date.getDate()} ${new Intl.DateTimeFormat(
+    APP_LOCALE,
     { month: "short" }
   )
     .format(date)
@@ -172,8 +213,8 @@ const dayLabel = (date: Date) =>
 
 const optionLabel = (dateKey: string) => {
   const date = fromLocalDateKey(dateKey);
-  const weekday = new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date).toUpperCase();
-  const month = new Intl.DateTimeFormat(undefined, { month: "short" }).format(date).toUpperCase();
+  const weekday = new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" }).format(date).toUpperCase();
+  const month = new Intl.DateTimeFormat(APP_LOCALE, { month: "short" }).format(date).toUpperCase();
   return { weekday, date: `${date.getDate()} ${month}` };
 };
 
@@ -266,11 +307,21 @@ export const AddTimeModal = ({
     ? getSelectableRetrospectiveStart(date, requestedInitialSeconds, dateOptions)
     : undefined;
   const initialSeconds = retrospectiveInitial?.timeSpentSeconds ?? requestedInitialSeconds;
-  const initialStart =
+  const requestedInitialStart =
     retrospectiveInitial?.started ??
     (isRetrospectiveEntry && isInitialBulkDuration
       ? date
       : getInitialStart(date, initialSeconds, editingWorklog, editingPersonalNote, activePrefill));
+  const initialStart =
+    isEditing || activePrefill?.startedISO || (isRetrospectiveEntry && isInitialBulkDuration)
+      ? requestedInitialStart
+      : freeInitialStart(
+          requestedInitialStart,
+          initialSeconds,
+          timelineWorklogs,
+          timelinePersonalNotes,
+          timelineRecurringEntries
+        );
   const initialPreset = PRESETS.some((preset) => preset.seconds === initialSeconds);
   const initialDateKey = toLocalDateKey(initialStart);
   const shouldPreserveInitialDate = isEditingWorklog || isEditingPersonalNote;
@@ -483,11 +534,15 @@ export const AddTimeModal = ({
       ? getSelectableRetrospectiveStart(date, requestedSeconds, dateOptions)
       : undefined;
     const seconds = retrospectiveStart?.timeSpentSeconds ?? requestedSeconds;
-    const start =
+    const requestedStart =
       retrospectiveStart?.started ??
       (nextPrefill?.retrospective && !nextPrefill.startedISO && isBulkRequest
         ? date
         : getInitialStart(date, seconds, editingWorklog, editingPersonalNote, nextPrefill));
+    const start =
+      editingWorklog || editingPersonalNote || nextPrefill?.startedISO || (nextPrefill?.retrospective && isBulkRequest)
+        ? requestedStart
+        : freeInitialStart(requestedStart, seconds, timelineWorklogs, timelinePersonalNotes, timelineRecurringEntries);
     const hasPreset = PRESETS.some((preset) => preset.seconds === seconds);
     const prefillTicket = nextPrefill?.ticket;
 
@@ -561,8 +616,15 @@ export const AddTimeModal = ({
     }
 
     const retrospectiveStart = getSelectableRetrospectiveStart(date, seconds, selectableDateOptions);
-    setDateStr(toLocalDateKey(retrospectiveStart.started));
-    setTimeStr(`${pad(retrospectiveStart.started.getHours())}:${pad(retrospectiveStart.started.getMinutes())}`);
+    const started = freeInitialStart(
+      retrospectiveStart.started,
+      retrospectiveStart.timeSpentSeconds,
+      timelineWorklogs,
+      timelinePersonalNotes,
+      timelineRecurringEntries
+    );
+    setDateStr(toLocalDateKey(started));
+    setTimeStr(`${pad(started.getHours())}:${pad(started.getMinutes())}`);
     return retrospectiveStart.timeSpentSeconds;
   };
 

@@ -23,6 +23,7 @@ import { EmptyState } from "./EmptyState";
 import { Modal } from "./Modal";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { WeekNavigator } from "./WeekNavigator";
+import { APP_LOCALE } from "../utils/locale";
 
 interface ReviewViewProps {
   weekKey: string;
@@ -180,7 +181,7 @@ const buildTargetPreview = (
   }));
 
 const formatReviewWorklogDay = (date: Date) =>
-  new Intl.DateTimeFormat(undefined, {
+  new Intl.DateTimeFormat(APP_LOCALE, {
     weekday: "short",
     month: "short",
     day: "numeric"
@@ -753,8 +754,8 @@ export const ReviewView = ({
               <div className="review-day" key={dateKey}>
                 <div className="review-day-head">
                   <span>
-                    {new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date).toUpperCase()} ·{" "}
-                    {new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(date).toUpperCase()}
+                    {new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" }).format(date).toUpperCase()} ·{" "}
+                    {new Intl.DateTimeFormat(APP_LOCALE, { month: "short", day: "numeric" }).format(date).toUpperCase()}
                   </span>
                   <strong>{formatClock(getDayTotalSeconds(daySessions))}</strong>
                 </div>

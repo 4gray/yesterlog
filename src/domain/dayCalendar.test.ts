@@ -26,6 +26,7 @@ import {
   minuteToY,
   minutesFromMidnight,
   minutesToClockTime,
+  nearestFreeStart,
   noteToItem,
   overlapsCommitted,
   pendingRecurringToItem,
@@ -395,5 +396,24 @@ describe("minutesFromMidnight & startedISOForMinute", () => {
   it("round-trips a minute back into a local start instant", () => {
     const iso = startedISOForMinute(new Date(2026, 6, 8), 570);
     expect(minutesFromMidnight(new Date(iso))).toBe(570);
+  });
+});
+
+describe("nearestFreeStart", () => {
+  const items = [committed("a", 540, 600), committed("b", 660, 720)]; // 9–10, 11–12
+
+  it("keeps a preferred start that is already free", () => {
+    expect(nearestFreeStart(600, 60, items)).toBe(600);
+  });
+
+  it("moves an overlapping start to the closest free slot, earlier on a tie", () => {
+    // 10:30 for 1h hits 11–12; the closest fits are 10:00 (after a) and 12:00 (after b).
+    expect(nearestFreeStart(630, 60, items)).toBe(600);
+    // 11:30 for 2h: before a (7:00) or after b (12:00) — 12:00 is closer.
+    expect(nearestFreeStart(690, 120, items)).toBe(720);
+  });
+
+  it("returns undefined when the block fits nowhere", () => {
+    expect(nearestFreeStart(0, MINUTES_PER_DAY, items)).toBeUndefined();
   });
 });

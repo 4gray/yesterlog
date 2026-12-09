@@ -473,8 +473,12 @@ export const buildTrends = (
     return undefined;
   }
   const current = weekStates[currentIndex];
-  const lastWeek = currentIndex > 0 ? weekStates[currentIndex - 1] : undefined;
-  const priorWeeks = weekStates.slice(Math.max(0, currentIndex - 3), currentIndex);
+  // A week with nothing tracked (not synced yet, vacation) is no baseline: comparing
+  // against it reads as "+100% vs last" when there is simply nothing to compare.
+  const hasTrackedTime = (week: WeekState) => week.trackedWeekHours > 0;
+  const previousWeek = currentIndex > 0 ? weekStates[currentIndex - 1] : undefined;
+  const lastWeek = previousWeek && hasTrackedTime(previousWeek) ? previousWeek : undefined;
+  const priorWeeks = weekStates.slice(Math.max(0, currentIndex - 3), currentIndex).filter(hasTrackedTime);
 
   const currentTotal = current.trackedWeekHours;
   const invisibleNow = weekInvisiblePct(current);

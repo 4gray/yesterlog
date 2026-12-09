@@ -18,6 +18,7 @@ import {
   ReportPanel
 } from "./reportsShared";
 import { WeekNavigator } from "./WeekNavigator";
+import { APP_LOCALE } from "../utils/locale";
 
 interface ReportsReviewsProps {
   weekState: WeekState;
@@ -189,7 +190,7 @@ export const ReportsReviews = ({
                     return (
                       <div className="review-report-day" key={dateKey}>
                         <span className="review-report-day-label">
-                          {new Intl.DateTimeFormat(undefined, { weekday: "short" })
+                          {new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" })
                             .format(date)
                             .toUpperCase()}
                         </span>

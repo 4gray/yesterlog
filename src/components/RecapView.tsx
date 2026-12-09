@@ -29,6 +29,7 @@ import {
   visibleRecapLines,
   visibleRecapNarrativeParagraphs
 } from "../domain/recapWorkspace";
+import { APP_LOCALE } from "../utils/locale";
 
 type Workspace = ReturnType<typeof useRecapWorkspace>;
 interface RecapViewProps { workspace: Workspace; onOpenCalendar: () => void; }
@@ -247,7 +248,7 @@ export const RecapView = ({ workspace: ws, onOpenCalendar }: RecapViewProps) => 
           <div className="recap-generation-row" aria-busy={ws.isGenerating}>{!ws.selectedSaved && <><button className="recap-secondary" onClick={ws.refreshActivity} disabled={ws.isGenerating} title="Rebuild from cached Jira, Bitbucket and local activity">{ws.isRefreshing ? <Loader2 className="spin" size={13} /> : <RefreshCw size={13} />} {ws.isRefreshing ? "Refreshing activity" : `Refresh activity${ws.newEvidenceCount ? ` (${ws.newEvidenceCount})` : ""}`}</button>
             {ws.canEnhanceWithAi && <button className="recap-secondary recap-ai-action" onClick={ws.rewriteWithAi} disabled={ws.isGenerating}><Sparkles className={ws.isRewriting ? "spin" : ""} size={13} /> {ws.isRewriting ? "Writing new version" : "Rewrite with AI"}</button>}</>}
             {!ws.selectedSaved && ws.record && <select aria-label="Draft version" value={ws.record.activeVersion} onChange={(event) => ws.setActiveVersion(Number(event.target.value))}>{ws.record.versions.map((version) => <option key={version.version} value={version.version}>Version {version.version}</option>)}</select>}
-            <span>{ws.selectedSaved ? `Saved ${new Date(ws.selectedSaved.savedAt).toLocaleDateString()}` : ws.isRefreshing ? "Rebuilding from cached activity" : ws.isRewriting ? "Creating a separate AI version" : `${currentFormatEnhanced ? "AI-assisted" : "Local"} ${meta.label.toLowerCase()} · ${draft.editedAt ? "edited" : "not yet saved"}`}</span>
+            <span>{ws.selectedSaved ? `Saved ${new Date(ws.selectedSaved.savedAt).toLocaleDateString(APP_LOCALE, { month: "short", day: "numeric", year: "numeric" })}` : ws.isRefreshing ? "Rebuilding from cached activity" : ws.isRewriting ? "Creating a separate AI version" : `${currentFormatEnhanced ? "AI-assisted" : "Local"} ${meta.label.toLowerCase()} · ${draft.editedAt ? "edited" : "not yet saved"}`}</span>
           </div>
           {ws.format === "perf" || ws.format === "manager"
             ? <NarrativeReport draft={draft} format={ws.format} detail={ws.detail} readOnly={Boolean(ws.selectedSaved)} onSources={() => {
@@ -265,7 +266,7 @@ export const RecapView = ({ workspace: ws, onOpenCalendar }: RecapViewProps) => 
         {!historyOnly && draft && (ws.selectedSaved
           ? <button className="recap-draft-card" onClick={ws.closeSaved}><div><code>DRAFT</code><strong>Current draft</strong><span>RETURN</span></div><p>Resume the editable report</p></button>
           : <button className="recap-draft-card"><div><code>{draft.interval.shortLabel}</code><strong>{meta.label}</strong><span>DRAFT</span></div><p><i className="recap-saved-dots">{draft.themes.map((theme) => <b key={theme.id} className={`is-${theme.colorToken}`} />)}</i>{draft.themes.length} focus {draft.themes.length === 1 ? "area" : "areas"} · editing now</p></button>)}
-        {ws.saved.length ? ws.saved.map((item) => <button key={item.id} className={`recap-saved-card ${ws.selectedSaved?.id === item.id ? "active" : ""}`} onClick={() => { ws.selectSaved(item.id); setBragOpen(false); }}><div><code>{item.version.interval.shortLabel}</code><strong>{recapFormatMeta[item.format].label}</strong><time>{new Date(item.savedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</time></div><p><i className="recap-saved-dots">{item.version.themes.map((theme) => <b key={theme.id} className={`is-${theme.colorToken}`} />)}</i>{item.version.themes.length} focus areas · v{item.version.version}</p></button>) : <EmptyState className="recap-brag-empty" title="Saved recaps will collect here." />}
+        {ws.saved.length ? ws.saved.map((item) => <button key={item.id} className={`recap-saved-card ${ws.selectedSaved?.id === item.id ? "active" : ""}`} onClick={() => { ws.selectSaved(item.id); setBragOpen(false); }}><div><code>{item.version.interval.shortLabel}</code><strong>{recapFormatMeta[item.format].label}</strong><time>{new Date(item.savedAt).toLocaleDateString(APP_LOCALE, { month: "short", day: "numeric" })}</time></div><p><i className="recap-saved-dots">{item.version.themes.map((theme) => <b key={theme.id} className={`is-${theme.colorToken}`} />)}</i>{item.version.themes.length} focus areas · v{item.version.version}</p></button>) : <EmptyState className="recap-brag-empty" title="Saved recaps will collect here." />}
       </div><footer><span>{ws.saved.length ? `${ws.saved.length} local recaps` : "Nothing saved yet"}</span><button onClick={() => setHistoryOnly((value) => !value)}>{historyOnly ? "Show draft" : "Saved only"}</button></footer></aside>
     </div>
     {sourcesOpen && draft && <SourceDrawer draft={draft} themeId={sourceThemeId} onClose={() => setSourcesOpen(false)} onOpenCalendar={onOpenCalendar} />}

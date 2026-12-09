@@ -1,6 +1,7 @@
 import { Button } from "./Button";
 import { Modal } from "./Modal";
 import type { useAppDataTransfer } from "../app/useAppDataTransfer";
+import { APP_LOCALE } from "../utils/locale";
 
 const labels: Record<string, string> = {
   settings: "Settings and account context", weekOverrides: "Calendar overrides", syncResults: "Jira weekly history",
@@ -37,7 +38,7 @@ export const DataTransferDialog = ({ transfer, isDirty }: {
         <h2>{transfer.backup ? "Restore backup" : "Data transfer"}</h2>
         {transfer.progress ? <p role="status">{transfer.progress}</p> : transfer.backup && (
           <>
-            <p>Created {new Date(transfer.backup.exportedAt).toLocaleString()} · Yesterlog {transfer.backup.appVersion}</p>
+            <p>Created {new Date(transfer.backup.exportedAt).toLocaleString(APP_LOCALE, { dateStyle: "medium", timeStyle: "short", hourCycle: "h23" })} · Yesterlog {transfer.backup.appVersion}</p>
             <dl className="backup-counts">
               {Object.entries(transfer.backup.stores).map(([name, rows]) => (
                 <div key={name}><dt>{labels[name]}</dt><dd>{countEntries(name, rows)}</dd></div>

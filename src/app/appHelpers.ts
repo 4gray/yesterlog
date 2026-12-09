@@ -10,6 +10,7 @@ import type {
 } from "../../shared/types";
 import { GITHUB_RELEASES_URL } from "../../shared/releases";
 import { formatRelativeTime } from "../components/activeWork";
+import { APP_LOCALE } from "../utils/locale";
 
 export const isJiraConfigured = (settings: AppSettings) =>
   Boolean(settings.jiraBaseUrl.trim() && settings.jiraEmail.trim() && settings.jiraApiToken.trim());
@@ -38,7 +39,7 @@ export const formatSyncTime = (syncResult?: SyncResult) => {
     return "NOT SYNCED";
   }
 
-  const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" })
+  const time = new Intl.DateTimeFormat(APP_LOCALE, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
     .format(new Date(syncResult.syncedAt))
     .toUpperCase();
   return `SYNCED ${time}`;

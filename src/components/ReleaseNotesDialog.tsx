@@ -5,6 +5,7 @@ import type { AppReleaseInfo, AppUpdateInfo } from "../../shared/types";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
 import { ReleaseNotesMarkdown } from "./ReleaseNotesMarkdown";
+import { APP_LOCALE } from "../utils/locale";
 
 interface ReleaseNotesDialogProps {
   updateInfo: AppUpdateInfo;
@@ -28,9 +29,10 @@ const formatPublishedAt = (publishedAt?: string) => {
     return "Release date unknown";
   }
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     dateStyle: "medium",
-    timeStyle: "short"
+    timeStyle: "short",
+    hourCycle: "h23"
   }).format(new Date(publishedAt));
 };
 

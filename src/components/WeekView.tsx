@@ -58,6 +58,7 @@ import {
   RecurringEntryRow,
   type RecurringConfirmPayload
 } from "./WeekRecurringRows";
+import { APP_LOCALE } from "../utils/locale";
 
 const LANE_HOURS = [0.5, 1, 2, 4] as const;
 
@@ -682,7 +683,7 @@ export const WeekView = ({
     for (const day of weekState.days) {
       const date = fromLocalDateKey(day.dateKey);
       const weekdayShort = day.weekdayName.slice(0, 3).toUpperCase();
-      const monthShort = date.toLocaleString(undefined, { month: "short" }).toUpperCase();
+      const monthShort = date.toLocaleString(APP_LOCALE, { month: "short" }).toUpperCase();
       map.set(day.dateKey, {
         droppable: day.isConfiguredWorkingDay && !day.isSkipped && day.dateKey <= todayKey,
         label: `${weekdayShort} · ${date.getDate()} ${monthShort}`,

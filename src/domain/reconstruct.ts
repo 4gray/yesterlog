@@ -677,13 +677,19 @@ export const getReconstructSummary = (day: ReconstructDay): ReconstructSummary =
     };
   }
   const accounted = day.reconstructedMinutes + day.loggedMinutes + day.localMinutes;
+  // Nothing placed yet: lead with what is already accounted instead of "0m reconstructed",
+  // and offer the manual Add Time flow instead of "Log 0 entries".
+  const hasReconstructed = day.reconstructedMinutes > 0;
   return {
-    bigLabel: formatReconDuration(day.reconstructedMinutes),
-    bigWord: "reconstructed",
-    sub: `· ${formatReconDuration(accounted)} of ${formatReconDuration(target)} accounted`,
+    bigLabel: formatReconDuration(hasReconstructed ? day.reconstructedMinutes : accounted),
+    bigWord: hasReconstructed ? "reconstructed" : "accounted",
+    sub: hasReconstructed
+      ? `· ${formatReconDuration(accounted)} of ${formatReconDuration(target)} accounted`
+      : `· of ${formatReconDuration(target)} target`,
     gapLabel: formatReconDuration(day.gapMinutes),
     footerTail: day.isToday ? "unaccounted so far" : "still unaccounted",
-    sendBtnLabel: `Log ${day.sendCount} ${day.sendCount === 1 ? "entry" : "entries"} in Jira`,
+    sendBtnLabel:
+      day.sendCount > 0 ? `Log ${day.sendCount} ${day.sendCount === 1 ? "entry" : "entries"} in Jira` : "Log time manually",
     unplacedLabel: `${day.unplacedSignalIds.length} unplaced`,
     dayTag: day.kind === "today" ? "TODAY" : "PAST DAY"
   };

@@ -9,6 +9,7 @@ import {
   overlapsCommitted,
   type CalendarItem
 } from "./dayCalendar";
+import { APP_LOCALE } from "../utils/locale";
 
 /**
  * Pure helpers behind "copy this worklog to another day". Yesterlog never duplicates a Jira
@@ -194,7 +195,7 @@ export const buildBookCommands = (syncResult?: SyncResult): BookCommandEntry[] =
       list.push(worklog);
       byIssue.set(worklog.issueKey, list);
     }
-    const weekday = fromLocalDateKey(dateKey).toLocaleDateString(undefined, { weekday: "short" }).toUpperCase();
+    const weekday = fromLocalDateKey(dateKey).toLocaleDateString(APP_LOCALE, { weekday: "short" }).toUpperCase();
     for (const [issueKey, logs] of byIssue) {
       const seconds = logs.reduce((sum, log) => sum + log.timeSpentSeconds, 0);
       entries.push({

@@ -22,6 +22,7 @@ import { DayCalendar } from "./DayCalendar";
 import type { AddTimePrefill } from "./AddTimeModal";
 import { ActiveWorkDock } from "./ActiveWorkDock";
 import { useActiveWorkDock } from "./useActiveWorkDock";
+import { APP_LOCALE } from "../utils/locale";
 
 interface TodayViewProps {
   date: Date;
@@ -171,7 +172,7 @@ export const TodayView = ({
           </DayRing>
           <div>
             <div className="eyebrow">
-              {new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" })
+              {new Intl.DateTimeFormat(APP_LOCALE, { weekday: "long", day: "numeric", month: "long" })
                 .format(todayDate)
                 .toUpperCase()}
             </div>

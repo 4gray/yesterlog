@@ -41,6 +41,7 @@ import {
   saveReconstructDraft
 } from "../storage/db";
 import { addDays, fromLocalDateKey, isoWeekday, startOfWeekMonday, toLocalDateKey } from "../utils/date";
+import { APP_LOCALE } from "../utils/locale";
 
 /** Trailing days the stepper spans, ending today — the worklog sync/edit window. */
 const WINDOW_DAYS = 14;
@@ -70,7 +71,7 @@ interface WindowDay {
 }
 
 const upper = (date: Date, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(undefined, options).format(date).toUpperCase();
+  new Intl.DateTimeFormat(APP_LOCALE, options).format(date).toUpperCase();
 
 const buildDateLabels = (date: Date): ReconstructDateLabels => ({
   longLabel: `${upper(date, { weekday: "long" })} ${date.getDate()} ${upper(date, { month: "long" })}`,
