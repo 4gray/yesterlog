@@ -101,7 +101,7 @@
   display: grid;
   place-items: center;
   margin-top: 2px;
-  border: 1px solid rgba(188, 155, 255, 0.48);
+  border: 1px solid color-mix(in srgb, var(--purple) 48%, transparent);
   border-radius: var(--radius-md);
   color: transparent;
   background: transparent;
@@ -109,7 +109,7 @@
 }
 
 .review-check.active {
-  color: #211536;
+  color: var(--on-purple);
   background: var(--purple);
 }
 
@@ -123,7 +123,7 @@
 }
 
 .review-session.is-logged .review-session-main {
-  border-left-color: rgba(62, 207, 142, 0.72);
+  border-left-color: color-mix(in srgb, var(--green) 72%, transparent);
 }
 
 .review-session.is-logged .review-title {
@@ -131,8 +131,8 @@
 }
 
 .review-session.is-logged .review-check.active:disabled {
-  color: #0f241b;
-  border-color: rgba(62, 207, 142, 0.8);
+  color: var(--on-green);
+  border-color: color-mix(in srgb, var(--green) 80%, transparent);
   background: var(--green);
   opacity: 1;
 }

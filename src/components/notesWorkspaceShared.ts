@@ -90,13 +90,14 @@ export const jiraOrigin = (value?: string) => {
   }
 };
 
+/** Readable per-ticket accents as theme tokens, so notes follow every theme. */
 export const TICKET_COLORS = [
-  "#4f7cff",
-  "#edc488",
-  "#bda6f5",
-  "#7fc8e8",
-  "#6bd0c2",
-  "#f08a8a"
+  "var(--ticket-1-text)",
+  "var(--ticket-4-text)",
+  "var(--ticket-3-text)",
+  "var(--ticket-2-text)",
+  "var(--ticket-5-text)",
+  "var(--ticket-6-text)"
 ];
 
 export const uid = (prefix: string) => {

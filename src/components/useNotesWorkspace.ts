@@ -588,7 +588,7 @@ export const useNotesWorkspace = ({
         idLabel: "",
         title: "General notes",
         nick: "General",
-        color: "#9d9b95",
+        color: "var(--muted)",
         statusLabel: "Local",
         statusKind: "scratchpad",
         metaLine: "not tied to a ticket",
@@ -602,7 +602,7 @@ export const useNotesWorkspace = ({
         idLabel: "",
         title: selectedNotebook.title,
         nick: selectedNotebook.title,
-        color: "#9d9b95",
+        color: "var(--muted)",
         statusLabel: "Notebook",
         statusKind: "notebook",
         metaLine: "not tied to a ticket",
@@ -940,7 +940,7 @@ export const useNotesWorkspace = ({
         containerId: notebookContainerId(notebook.id),
         label: notebook.title,
         typeLabel: "NOTEBOOK",
-        color: "#9d9b95"
+        color: "var(--muted)"
       }));
     const jiraTargets = searchResults
       .filter(
@@ -985,7 +985,7 @@ export const useNotesWorkspace = ({
         containerId: GENERAL_NOTES_CONTAINER_ID,
         label: "General notes",
         typeLabel: "SCRATCHPAD",
-        color: "#9d9b95"
+        color: "var(--muted)"
       };
     }
     const notebook = notebooks.find(
@@ -996,7 +996,7 @@ export const useNotesWorkspace = ({
         containerId: newNoteTarget,
         label: notebook.title,
         typeLabel: "NOTEBOOK",
-        color: "#9d9b95"
+        color: "var(--muted)"
       };
     }
     const jira =
