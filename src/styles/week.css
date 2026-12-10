@@ -157,11 +157,6 @@
   border-color: var(--border-strong);
 }
 
-.command-bar:focus-visible {
-  outline: none;
-  border-color: var(--blue);
-}
-
 .command-bar-placeholder {
   flex: 1;
   min-width: 0;
@@ -195,11 +190,6 @@
   position: relative;
   width: 38px;
   padding: 0;
-}
-
-.week-strip-sync:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
 }
 
 .sync-dot {
@@ -370,12 +360,6 @@
 
 .week-nav-today:hover {
   background: var(--bg-active);
-}
-
-.week-nav-arrow:focus-visible,
-.week-nav-today:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
 }
 
 .pill {
@@ -716,8 +700,6 @@
 }
 
 .ticket-key-button:focus-visible {
-  outline: 2px solid rgba(79, 124, 255, 0.48);
-  outline-offset: 3px;
   border-radius: var(--radius-xs);
 }
 
@@ -1744,11 +1726,6 @@
   background: color-mix(in srgb, var(--blue) 9%, transparent);
 }
 
-.copy-pop-day:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
-}
-
 .copy-pop-day:disabled {
   color: var(--dim-2);
   border-style: dashed;
@@ -1804,7 +1781,6 @@
 .copy-pop-multi-toggle:hover,
 .copy-pop-multi-toggle:focus-visible {
   text-decoration: underline;
-  outline: none;
 }
 
 .copy-pop-day.is-selected {

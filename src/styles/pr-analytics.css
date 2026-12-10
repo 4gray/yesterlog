@@ -8,13 +8,6 @@
   color: var(--muted);
   font-size: 12px;
 }
-.pr-analytics button:focus-visible,
-.pr-analytics select:focus-visible,
-.pr-analytics summary:focus-visible,
-.pr-analytics a:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 3px;
-}
 .pa-filters {
   display: flex;
   gap: 20px;
@@ -544,8 +537,11 @@
   color: var(--muted);
 }
 .pa-search:focus-within {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
+  border-color: var(--blue);
+  box-shadow: var(--focus-ring);
+}
+.pa-search input:focus {
+  box-shadow: none;
 }
 .pa-search input {
   width: 175px;

@@ -63,13 +63,6 @@
   border: 0;
 }
 
-.notes-workspace button:focus-visible,
-.notes-workspace input:focus-visible,
-.notes-workspace a:focus-visible {
-  outline: 1px solid var(--nw-blue);
-  outline-offset: 2px;
-}
-
 .notes-workspace-loading {
   align-items: center;
   justify-content: center;
@@ -1567,6 +1560,13 @@
 .notes-modal-composer > button.is-active {
   background: rgba(79, 124, 255, 0.16);
   color: var(--nw-blue-soft);
+}
+
+.notes-composer input:focus,
+.notes-modal-composer input:focus,
+.notes-modal-search input:focus,
+.notes-inline-edit:focus {
+  box-shadow: none;
 }
 
 .notes-composer input,
