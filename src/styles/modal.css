@@ -478,7 +478,7 @@
 .exact-duration-control.active,
 .exact-duration-control:focus-within {
   border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.14);
+  box-shadow: var(--focus-ring);
 }
 
 .exact-duration-control.active > span {
@@ -805,7 +805,7 @@
 }
 
 .add-time-timeline-handle:focus-visible {
-  outline: 1px solid currentColor;
+  outline-offset: 1px;
   border-radius: var(--radius-xs);
 }
 
@@ -1540,6 +1540,10 @@
   height: 46px;
   border-bottom: 1px solid var(--line);
   color: var(--dim);
+}
+
+.command-palette-input:focus {
+  box-shadow: none;
 }
 
 .command-palette-input {

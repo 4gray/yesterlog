@@ -212,8 +212,7 @@ input:focus {
 }
 
 .settings-token button:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .scope-guide {

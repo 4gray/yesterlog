@@ -146,9 +146,27 @@
   border-color: var(--red-strong);
 }
 
-:is(.primary-button, .secondary-button, .ghost-button, .icon-button):focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
+/* One keyboard focus ring for every interactive control. :where() keeps the
+   specificity at zero, so a component can still move the ring inward with
+   outline-offset (see .segmented-option). Text fields use the border +
+   --focus-ring halo instead. */
+:where(
+  button,
+  a[href],
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"],
+  [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
 }
 
 :is(.primary-button, .secondary-button, .ghost-button, .icon-button):disabled {
@@ -542,7 +560,6 @@
 }
 
 .segmented-option:focus-visible {
-  outline: 2px solid var(--blue);
   outline-offset: -2px;
 }
 
@@ -582,11 +599,6 @@
 .switch.on span {
   transform: translateX(20px);
   background: var(--switch-accent);
-}
-
-.switch:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
 }
 
 .switch:disabled {

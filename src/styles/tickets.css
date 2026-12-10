@@ -69,11 +69,6 @@
   transform: translateY(-1px);
 }
 
-.filter-chip:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--blue) 65%, transparent);
-  outline-offset: 2px;
-}
-
 .filter-chip:disabled {
   cursor: not-allowed;
   opacity: 0.45;
@@ -164,8 +159,14 @@
 
 .ticket-search-control:focus-within,
 .ticket-sort-control:focus-within {
-  border-color: color-mix(in srgb, var(--blue) 54%, var(--border));
+  border-color: var(--blue);
+  box-shadow: var(--focus-ring);
   background: var(--bg-raised);
+}
+
+/* the wrapper draws the focus state; keep the global input:focus halo off the bare input */
+.ticket-search-control input:focus {
+  box-shadow: none;
 }
 
 .ticket-search-control input {
@@ -203,11 +204,6 @@
 .ticket-search-clear:hover {
   background: var(--bg-hover);
   color: var(--text);
-}
-
-.ticket-search-clear:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--blue) 65%, transparent);
-  outline-offset: 1px;
 }
 
 .ticket-sort-control {
