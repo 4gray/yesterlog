@@ -276,6 +276,13 @@
   color: var(--dim);
 }
 
+.dock-card-unlogged {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--amber-soft);
+}
+
 .dock-card-activity {
   flex: none;
   font-family: var(--font-mono);

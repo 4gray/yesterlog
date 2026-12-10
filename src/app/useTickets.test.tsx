@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppSettings, JiraTicket, SyncResult, TicketsResult } from "../../shared/types";
 import type { DemoScenario } from "../demo/fixtures";
-import { useTickets, type TicketsClient } from "./useTickets";
+import { TICKETS_FOCUS_REFRESH_MS, TICKETS_IDLE_REFRESH_MS, useTickets, type TicketsClient } from "./useTickets";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -382,6 +382,81 @@ describe("useTickets", () => {
     expect(getApi().ticketViewTickets?.inProgress[0].key).toBe(
       "TEAM-REFRESH"
     );
+  });
+
+  describe("background refresh", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-10T09:00:00.000Z"));
+      fetchAssignedTickets.mockResolvedValue(makeTicketsResult());
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const focusWindow = () => act(() => void window.dispatchEvent(new Event("focus")));
+
+    it("refreshes on window focus only once the pool is stale", async () => {
+      renderHarness({ isBooting: false });
+      await flushAsyncUpdates();
+      expect(fetchAssignedTickets).toHaveBeenCalledTimes(1);
+
+      vi.setSystemTime(Date.now() + TICKETS_FOCUS_REFRESH_MS - 1000);
+      focusWindow();
+      expect(fetchAssignedTickets).toHaveBeenCalledTimes(1);
+
+      vi.setSystemTime(Date.now() + 2000);
+      focusWindow();
+      await flushAsyncUpdates();
+      expect(fetchAssignedTickets).toHaveBeenCalledTimes(2);
+    });
+
+    it("refreshes a visible idle window on a slow cadence", async () => {
+      renderHarness({ isBooting: false });
+      await flushAsyncUpdates();
+
+      await act(async () => {
+        vi.advanceTimersByTime(TICKETS_IDLE_REFRESH_MS - 60_000);
+      });
+      expect(fetchAssignedTickets).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        vi.advanceTimersByTime(60_000);
+      });
+      expect(fetchAssignedTickets).toHaveBeenCalledTimes(2);
+    });
+
+    it("skips background refresh while offline, in demo mode, or before boot", async () => {
+      const onLine = vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
+      renderHarness({ isBooting: false });
+      await flushAsyncUpdates();
+      vi.setSystemTime(Date.now() + TICKETS_IDLE_REFRESH_MS * 2);
+      focusWindow();
+      expect(fetchAssignedTickets).toHaveBeenCalledTimes(1);
+      onLine.mockRestore();
+
+      fetchAssignedTickets.mockClear();
+      renderHarness({ isBooting: false, demoScenario: makeDemoScenario() });
+      vi.setSystemTime(Date.now() + TICKETS_IDLE_REFRESH_MS * 2);
+      focusWindow();
+      expect(fetchAssignedTickets).not.toHaveBeenCalled();
+    });
+  });
+
+  it("ranks touched tickets into the dock without adding them to ticket options", async () => {
+    fetchAssignedTickets.mockResolvedValue(
+      makeTicketsResult({
+        touched: [buildTicket("REV-1", { statusName: "In Review", activity: { updatedByMe: true } })]
+      })
+    );
+
+    renderHarness({ isBooting: false });
+    await flushAsyncUpdates();
+
+    expect(getApi().dockTickets.map((ticket) => ticket.key)).toEqual(["TB-1", "TB-2", "REV-1", "TB-3"]);
+    expect(getApi().activeTicketCount).toBe(3);
+    expect(getApi().ticketOptions.map((ticket) => ticket.key)).not.toContain("REV-1");
   });
 
   it("reports load errors without throwing", async () => {

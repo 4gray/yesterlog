@@ -584,6 +584,17 @@ export interface JiraTicket {
   issueType?: JiraIssueTypeInfo;
   epic?: JiraEpicInfo;
   url: string;
+  /** Read-only signals about the current user's own recent Jira activity, used to rank the active-work dock. */
+  activity?: JiraTicketActivity;
+}
+
+export interface JiraTicketActivity {
+  /** The current user logged a worklog on this issue in the last 14 days. */
+  loggedRecently?: boolean;
+  /** The current user changed this issue (transition, edit, comment) in the last 14 days. */
+  updatedByMe?: boolean;
+  /** Whether the current user has any worklog on this issue; only checked for Done issues. */
+  hasMyWorklog?: boolean;
 }
 
 export interface JiraIssueDetails extends JiraTicket {
@@ -689,6 +700,12 @@ export interface TicketsResult {
   accountId: string;
   inProgress: JiraTicket[];
   recentlyClosed: JiraTicket[];
+  /**
+   * Tickets the user recently logged time on or changed but is not assigned to
+   * (e.g. moved to review and reassigned). Only filled for the assigned scope;
+   * used by the active-work dock, not by the Tickets view.
+   */
+  touched?: JiraTicket[];
 }
 
 export type TicketSortMode = "createdAsc" | "createdDesc";

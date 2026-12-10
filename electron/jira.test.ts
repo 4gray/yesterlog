@@ -42,9 +42,9 @@ const jiraSearchResponse = (issues: unknown[] = []) =>
     }
   );
 
-const jsonResponse = (body: unknown) =>
+const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
-    status: 200,
+    status,
     headers: {
       "Content-Type": "application/json"
     }
@@ -484,7 +484,19 @@ describe("fetchAssignedTickets", () => {
     vi.unstubAllGlobals();
   });
 
-  it("scopes both ticket buckets to the current user by default", async () => {
+  const searchedJql = (fetchMock: ReturnType<typeof vi.fn>) =>
+    fetchMock.mock.calls
+      .map(([url]) => new URL(String(url)))
+      .filter((url) => url.pathname === "/rest/api/3/search/jql")
+      .map((url) => url.searchParams.get("jql"));
+
+  const issue = (key: string, statusCategory: string, extra: Record<string, unknown> = {}) => ({
+    id: key,
+    key,
+    fields: { summary: key, status: { name: statusCategory, statusCategory: { key: statusCategory } }, ...extra }
+  });
+
+  it("scopes ticket buckets to the current user and adds my recent activity", async () => {
     const fetchMock = vi.fn(async (url: string | URL | Request) => {
       const requestedUrl = new URL(String(url));
       return requestedUrl.pathname === "/rest/api/3/myself"
@@ -493,16 +505,86 @@ describe("fetchAssignedTickets", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    await fetchAssignedTickets({ settings });
+    const result = await fetchAssignedTickets({ settings });
 
-    const jql = fetchMock.mock.calls
-      .map(([url]) => new URL(String(url)))
-      .filter((url) => url.pathname === "/rest/api/3/search/jql")
-      .map((url) => url.searchParams.get("jql"));
-    expect(jql).toEqual([
+    expect(searchedJql(fetchMock)).toEqual([
       "assignee = currentUser() AND statusCategory != Done ORDER BY statusCategory DESC, updated DESC",
-      "assignee = currentUser() AND statusCategory = Done AND resolved >= -14d ORDER BY resolved DESC"
+      "assignee = currentUser() AND statusCategory = Done AND statusCategoryChangedDate >= -14d ORDER BY statusCategoryChangedDate DESC",
+      'worklogAuthor = currentUser() AND worklogDate >= "-14d" ORDER BY updated DESC',
+      'issue in updatedBy("me", "-14d") ORDER BY updated DESC'
     ]);
+    expect(result.touched).toEqual([]);
+  });
+
+  it("collects touched tickets, activity signals and my-worklog checks for Done issues", async () => {
+    const worklogAuthors: Record<string, string> = { "ACT-1": "me", "ACT-9": "me", "TEAM-5": "teammate" };
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const requestedUrl = new URL(String(url));
+      if (requestedUrl.pathname === "/rest/api/3/myself") return jsonResponse({ accountId: "me" });
+      const worklogMatch = requestedUrl.pathname.match(/^\/rest\/api\/3\/issue\/([^/]+)\/worklog$/);
+      if (worklogMatch) {
+        const author = worklogAuthors[decodeURIComponent(worklogMatch[1])];
+        return jsonResponse({ startAt: 0, maxResults: 100, total: 1, worklogs: [{ id: "1", author: { accountId: author } }] });
+      }
+      const jql = requestedUrl.searchParams.get("jql") ?? "";
+      if (jql.startsWith("assignee = currentUser() AND statusCategory != Done")) {
+        return jiraSearchResponse([issue("ACT-1", "indeterminate")]);
+      }
+      if (jql.startsWith("assignee = currentUser() AND statusCategory = Done")) {
+        return jiraSearchResponse([issue("ACT-2", "done"), issue("ACT-3", "done")]);
+      }
+      if (jql.startsWith("worklogAuthor")) {
+        // TEAM-5 matches only because a teammate logged recently; it must be dropped.
+        return jiraSearchResponse([issue("ACT-1", "indeterminate"), issue("TEAM-5", "indeterminate"), issue("ACT-9", "done")]);
+      }
+      if (jql.startsWith("issue in updatedBy")) {
+        return jiraSearchResponse([issue("REV-4", "indeterminate"), issue("ACT-1", "indeterminate")]);
+      }
+      if (jql.startsWith("key in")) {
+        return jiraSearchResponse([issue("ACT-3", "done")]);
+      }
+      return jiraSearchResponse();
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchAssignedTickets({ settings });
+
+    expect(searchedJql(fetchMock)).toContain("key in (ACT-2, ACT-3, ACT-9) AND worklogAuthor = currentUser()");
+    expect(result.inProgress.map((ticket) => [ticket.key, ticket.activity])).toEqual([
+      ["ACT-1", { loggedRecently: true, updatedByMe: true }]
+    ]);
+    expect(result.recentlyClosed.map((ticket) => [ticket.key, ticket.activity])).toEqual([
+      ["ACT-2", { hasMyWorklog: false }],
+      ["ACT-3", { hasMyWorklog: true }]
+    ]);
+    expect(result.touched?.map((ticket) => [ticket.key, ticket.activity])).toEqual([
+      ["ACT-9", { loggedRecently: true, hasMyWorklog: true }],
+      ["REV-4", { updatedByMe: true }]
+    ]);
+  });
+
+  it("falls back to resolution dates and tolerates failing activity queries", async () => {
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const requestedUrl = new URL(String(url));
+      if (requestedUrl.pathname === "/rest/api/3/myself") return jsonResponse({ accountId: "me" });
+      const jql = requestedUrl.searchParams.get("jql") ?? "";
+      if (jql.includes("statusCategoryChangedDate") || jql.includes("updatedBy") || jql.startsWith("worklogAuthor")) {
+        return jsonResponse({ errorMessages: ["Unsupported JQL"] }, 400);
+      }
+      if (jql.includes("resolved >= -14d")) return jiraSearchResponse([issue("ACT-2", "done")]);
+      if (jql.startsWith("key in")) return jsonResponse({ errorMessages: ["nope"] }, 400);
+      return jiraSearchResponse();
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchAssignedTickets({ settings });
+
+    expect(searchedJql(fetchMock)).toContain(
+      "assignee = currentUser() AND statusCategory = Done AND resolved >= -14d ORDER BY resolved DESC"
+    );
+    expect(result.recentlyClosed.map((ticket) => ticket.key)).toEqual(["ACT-2"]);
+    expect(result.recentlyClosed[0].activity).toBeUndefined();
+    expect(result.touched).toEqual([]);
   });
 
   it("can fetch accessible tickets across assignees", async () => {
