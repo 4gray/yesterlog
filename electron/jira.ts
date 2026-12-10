@@ -1714,11 +1714,39 @@ const RECENTLY_DONE_JQL =
 /** Older Jira sites may reject statusCategoryChangedDate; resolution-based fallback. */
 const RECENTLY_RESOLVED_JQL = "statusCategory = Done AND resolved >= -14d ORDER BY resolved DESC";
 const LOGGED_RECENTLY_JQL = 'worklogAuthor = currentUser() AND worklogDate >= "-14d" ORDER BY updated DESC';
-const UPDATED_BY_ME_JQL = 'issue in updatedBy(currentUser(), "-14d") ORDER BY updated DESC';
+/** Jira rejects currentUser() inside updatedBy(), so pass the resolved account ID. */
+const updatedByMeJql = (accountId: string) =>
+  `issue in updatedBy("${escapeJqlString(accountId)}", "-14d") ORDER BY updated DESC`;
+const RECENT_ACTIVITY_DAYS = 14;
+const WORKLOG_RECENCY_CONCURRENCY = 4;
 const TOUCHED_TICKET_LIMIT = 50;
 const WORKLOG_CHECK_KEY_LIMIT = 100;
 
 const bestEffort = <T>(task: Promise<T>, fallback: T) => task.catch(() => fallback);
+
+/**
+ * The worklogAuthor/worklogDate JQL clauses match at issue level, so an issue I
+ * logged on months ago still matches when a teammate logged yesterday. Confirm a
+ * worklog of mine started inside the window; unverifiable issues are dropped.
+ */
+const filterIssuesWithMyRecentWorklog = async (
+  settings: AppSettings,
+  issues: JiraTicketIssue[],
+  accountId: string,
+  now = new Date()
+) => {
+  const since = new Date(now.getTime() - RECENT_ACTIVITY_DAYS * 24 * 60 * 60 * 1000);
+  const until = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const verified = await mapWithConcurrency(issues, WORKLOG_RECENCY_CONCURRENCY, async (issue) => {
+    try {
+      const { worklogs } = await fetchIssueWorklogs(settings, issue.key, since, until);
+      return worklogs.some((worklog) => worklog.author?.accountId === accountId) ? issue : undefined;
+    } catch {
+      return undefined;
+    }
+  });
+  return verified.filter((issue): issue is JiraTicketIssue => Boolean(issue));
+};
 
 /**
  * Of the given Done issues, which ones carry a worklog by the current user.
@@ -1760,14 +1788,15 @@ export const fetchAssignedTickets = async (request: TicketsRequest): Promise<Tic
   }
 
   const assigned = "assignee = currentUser() AND ";
-  const [openIssues, closedIssues, loggedIssues, updatedIssues] = await Promise.all([
+  const [openIssues, closedIssues, loggedCandidates, updatedIssues] = await Promise.all([
     searchTickets(settings, `${assigned}${OPEN_TICKETS_JQL}`, ASSIGNED_OPEN_TICKET_LIMIT),
     searchTickets(settings, `${assigned}${RECENTLY_DONE_JQL}`, RECENTLY_CLOSED_TICKET_LIMIT).catch(() =>
       searchTickets(settings, `${assigned}${RECENTLY_RESOLVED_JQL}`, RECENTLY_CLOSED_TICKET_LIMIT)
     ),
     bestEffort(searchTickets(settings, LOGGED_RECENTLY_JQL, TOUCHED_TICKET_LIMIT), []),
-    bestEffort(searchTickets(settings, UPDATED_BY_ME_JQL, TOUCHED_TICKET_LIMIT), [])
+    bestEffort(searchTickets(settings, updatedByMeJql(currentUser.accountId), TOUCHED_TICKET_LIMIT), [])
   ]);
+  const loggedIssues = await filterIssuesWithMyRecentWorklog(settings, loggedCandidates, currentUser.accountId);
 
   const loggedRecently = new Set(loggedIssues.map((issue) => issue.key));
   const updatedByMe = new Set(updatedIssues.map((issue) => issue.key));

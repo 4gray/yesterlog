@@ -12,8 +12,11 @@ It also only refreshes on launch, manual Sync, and after worklog writes.
   - Closed bucket uses `statusCategoryChangedDate >= -14d` so Done without a
     resolution still counts; falls back to the old `resolved` query on error.
   - `touched` = tickets with my worklogs in the last 14 days
-    (`worklogAuthor = currentUser() AND worklogDate >= "-14d"`) plus
-    `issue in updatedBy(currentUser(), "-14d")`. Each query is best-effort.
+    (`worklogAuthor = currentUser() AND worklogDate >= "-14d"`, then each
+    candidate's worklogs are checked for one of mine in the window, because
+    the JQL clauses match at issue level) plus
+    `issue in updatedBy("<accountId>", "-14d")` (Jira rejects `currentUser()`
+    inside `updatedBy()`). Each query is best-effort.
   - `hasMyWorklog` on Done candidates via one `key in (...) AND worklogAuthor = currentUser()` query.
   - Signals ride on `JiraTicket.activity` (optional, Jira-derived only).
 - The all-accessible Tickets view request (`assignedOnly: false`) is unchanged.

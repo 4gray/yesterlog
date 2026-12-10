@@ -511,15 +511,21 @@ describe("fetchAssignedTickets", () => {
       "assignee = currentUser() AND statusCategory != Done ORDER BY statusCategory DESC, updated DESC",
       "assignee = currentUser() AND statusCategory = Done AND statusCategoryChangedDate >= -14d ORDER BY statusCategoryChangedDate DESC",
       'worklogAuthor = currentUser() AND worklogDate >= "-14d" ORDER BY updated DESC',
-      'issue in updatedBy(currentUser(), "-14d") ORDER BY updated DESC'
+      'issue in updatedBy("me", "-14d") ORDER BY updated DESC'
     ]);
     expect(result.touched).toEqual([]);
   });
 
   it("collects touched tickets, activity signals and my-worklog checks for Done issues", async () => {
+    const worklogAuthors: Record<string, string> = { "ACT-1": "me", "ACT-9": "me", "TEAM-5": "teammate" };
     const fetchMock = vi.fn(async (url: string | URL | Request) => {
       const requestedUrl = new URL(String(url));
       if (requestedUrl.pathname === "/rest/api/3/myself") return jsonResponse({ accountId: "me" });
+      const worklogMatch = requestedUrl.pathname.match(/^\/rest\/api\/3\/issue\/([^/]+)\/worklog$/);
+      if (worklogMatch) {
+        const author = worklogAuthors[decodeURIComponent(worklogMatch[1])];
+        return jsonResponse({ startAt: 0, maxResults: 100, total: 1, worklogs: [{ id: "1", author: { accountId: author } }] });
+      }
       const jql = requestedUrl.searchParams.get("jql") ?? "";
       if (jql.startsWith("assignee = currentUser() AND statusCategory != Done")) {
         return jiraSearchResponse([issue("ACT-1", "indeterminate")]);
@@ -528,7 +534,8 @@ describe("fetchAssignedTickets", () => {
         return jiraSearchResponse([issue("ACT-2", "done"), issue("ACT-3", "done")]);
       }
       if (jql.startsWith("worklogAuthor")) {
-        return jiraSearchResponse([issue("ACT-1", "indeterminate"), issue("ACT-9", "done")]);
+        // TEAM-5 matches only because a teammate logged recently; it must be dropped.
+        return jiraSearchResponse([issue("ACT-1", "indeterminate"), issue("TEAM-5", "indeterminate"), issue("ACT-9", "done")]);
       }
       if (jql.startsWith("issue in updatedBy")) {
         return jiraSearchResponse([issue("REV-4", "indeterminate"), issue("ACT-1", "indeterminate")]);
