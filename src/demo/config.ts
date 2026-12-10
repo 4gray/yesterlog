@@ -1,12 +1,14 @@
 import { REPORT_TABS, REVIEW_TABS, type AppView, type ReportTab, type ReviewTab, type ThemeMode } from "../components/Sidebar";
 import { fromLocalDateKey } from "../utils/date";
+import { findTheme } from "../domain/themes";
 
 export interface DemoConfig {
   enabled: true;
   view: AppView;
   reportTab: ReportTab;
   reviewTab: ReviewTab;
-  theme: ThemeMode;
+  /** "light" / "dark" (a Yesterlog theme) or any theme id from domain/themes. */
+  theme: string;
   seed: string;
   today: Date;
   updateAvailable: boolean;
@@ -32,6 +34,7 @@ const REVIEW_TAB_IDS: ReviewTab[] = REVIEW_TABS.map((tab) => tab.id);
 
 const isAppView = (value: string | null): value is AppView => Boolean(value && VIEWS.includes(value as AppView));
 const isThemeMode = (value: string | null): value is ThemeMode => Boolean(value && THEMES.includes(value as ThemeMode));
+const isDemoTheme = (value: string | null): value is string => isThemeMode(value) || Boolean(findTheme(value));
 const isReportTab = (value: string | null): value is ReportTab =>
   Boolean(value && REPORT_TAB_IDS.includes(value as ReportTab));
 const isReviewTab = (value: string | null): value is ReviewTab =>
@@ -80,7 +83,7 @@ export const getDemoConfig = (): DemoConfig | undefined => {
     view: isAppView(view) ? view : "week",
     reportTab: isReportTab(reportTab) ? reportTab : "summary",
     reviewTab: isReviewTab(reviewTab) ? reviewTab : "sessions",
-    theme: isThemeMode(theme) ? theme : "dark",
+    theme: isDemoTheme(theme) ? theme : "dark",
     seed: params.get("seed")?.trim() || DEFAULT_SEED,
     today: parseDemoToday(params.get("today")),
     updateAvailable: update === "available"

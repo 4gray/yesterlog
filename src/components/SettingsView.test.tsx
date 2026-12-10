@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { describe, expect, it } from "vitest";
 import type { AppSettings, AppUpdateInfo } from "../../shared/types";
 import { SettingsView } from "./SettingsView";
+import { DEFAULT_THEME_PREFERENCE } from "../domain/themes";
 
 const settings: AppSettings = {
   jiraBaseUrl: "https://example.atlassian.net",
@@ -47,8 +48,7 @@ const renderSettings = (overrides: Partial<ComponentProps<typeof SettingsView>> 
       onTestBitbucketConnection={() => undefined}
       isTesting={false}
       isTestingBitbucket={false}
-      effectiveTheme="dark"
-      onSelectTheme={() => undefined}
+      themeControls={{ preference: DEFAULT_THEME_PREFERENCE, activeThemeId: "yesterlog-dark", choose: () => undefined, setFollow: () => undefined }}
       updateInfo={updateInfo}
       isCheckingUpdates={false}
       onCheckForUpdates={() => undefined}
@@ -70,6 +70,38 @@ const renderSettings = (overrides: Partial<ComponentProps<typeof SettingsView>> 
   );
 
 describe("SettingsView", () => {
+  it("lists every theme and marks the light and dark pair while following the system", () => {
+    const markup = renderSettings({
+      initialSection: "appearance",
+      themeControls: {
+        preference: { follow: true, theme: "nord", light: "catppuccin-latte", dark: "catppuccin-mocha" },
+        activeThemeId: "catppuccin-mocha",
+        choose: () => undefined,
+        setFollow: () => undefined
+      }
+    });
+
+    expect(markup.match(/class="theme-tile( is-selected)?"/g)).toHaveLength(18);
+    expect(markup.match(/aria-pressed="true"/g)).toHaveLength(2);
+    expect(markup).toContain("Light: Catppuccin Latte · Dark: Catppuccin Mocha");
+    expect(markup).toContain('aria-checked="true"');
+  });
+
+  it("names the single theme when not following the system", () => {
+    const markup = renderSettings({
+      initialSection: "appearance",
+      themeControls: {
+        preference: { follow: false, theme: "nord", light: "yesterlog-light", dark: "yesterlog-dark" },
+        activeThemeId: "nord",
+        choose: () => undefined,
+        setFollow: () => undefined
+      }
+    });
+
+    expect(markup).toContain("Nord is used everywhere.");
+    expect(markup.match(/aria-pressed="true"/g)).toHaveLength(1);
+  });
+
   it("offers full-day timeline framing preferences under Tracking", () => {
     const markup = renderSettings({ initialSection: "tracking" });
 

@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppSettings, AppUpdateInfo } from "../../shared/types";
 import { AppSettingsRoute, type AppSettingsRouteProps } from "./AppSettingsRoute";
+import { DEFAULT_THEME_PREFERENCE } from "../domain/themes";
 import { ALL_LABS_ON } from "../domain/labs";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -18,7 +19,7 @@ vi.mock("../components/SettingsView", () => ({
     return (
       <section
         data-testid="settings-view"
-        data-theme={String(props.effectiveTheme)}
+        data-theme={String((props.themeControls as { activeThemeId: string }).activeThemeId)}
         data-testing={String(props.isTesting)}
         data-testing-bitbucket={String(props.isTestingBitbucket)}
         data-importing={String(props.isImportingPersonalNotes)}
@@ -26,7 +27,7 @@ vi.mock("../components/SettingsView", () => ({
         <button type="button" onClick={() => (props.onDraftChange as (draft: unknown) => void)({ edited: true })}>
           edit
         </button>
-        <button type="button" onClick={() => (props.onSelectTheme as (theme: string) => void)("light")}>
+        <button type="button" onClick={() => (props.themeControls as { choose: (id: string) => void }).choose("nord")}>
           theme
         </button>
         <button type="button" onClick={() => (props.onExportBackup as () => void)()}>
@@ -76,8 +77,7 @@ const baseProps = (): AppSettingsRouteProps => ({
   handleTestBitbucketConnection: noop,
   isTesting: false,
   isTestingBitbucket: false,
-  effectiveTheme: "dark",
-  selectTheme: noop,
+  themeControls: { preference: DEFAULT_THEME_PREFERENCE, activeThemeId: "yesterlog-dark", choose: noop, setFollow: noop },
   updateInfo,
   isCheckingUpdates: false,
   checkForUpdatesFromSettings: noop,
@@ -125,7 +125,7 @@ describe("AppSettingsRoute", () => {
     renderRoute({ isTesting: true, isTestingBitbucket: true, isImportingPersonalNotes: true });
 
     const rendered = container.querySelector("[data-testid='settings-view']");
-    expect(rendered?.getAttribute("data-theme")).toBe("dark");
+    expect(rendered?.getAttribute("data-theme")).toBe("yesterlog-dark");
     expect(settingsViewProps[0]?.dataTransferDisabled).toBe(false);
     expect(rendered?.getAttribute("data-testing")).toBe("true");
     expect(rendered?.getAttribute("data-testing-bitbucket")).toBe("true");
@@ -136,12 +136,12 @@ describe("AppSettingsRoute", () => {
 
   it("passes SettingsView actions through unchanged", () => {
     const setSettingsDraft = vi.fn();
-    const selectTheme = vi.fn();
+    const choose = vi.fn();
     const handleExportBackup = vi.fn();
     const handleImportPersonalNotes = vi.fn();
     renderRoute({
       setSettingsDraft,
-      selectTheme,
+      themeControls: { preference: DEFAULT_THEME_PREFERENCE, activeThemeId: "yesterlog-dark", choose, setFollow: vi.fn() },
       handleExportBackup,
       handleImportPersonalNotes
     });
@@ -154,7 +154,7 @@ describe("AppSettingsRoute", () => {
     });
 
     expect(setSettingsDraft).toHaveBeenCalledWith({ edited: true });
-    expect(selectTheme).toHaveBeenCalledWith("light");
+    expect(choose).toHaveBeenCalledWith("nord");
     expect(handleExportBackup).toHaveBeenCalledTimes(1);
     expect(handleImportPersonalNotes).toHaveBeenCalledTimes(1);
   });

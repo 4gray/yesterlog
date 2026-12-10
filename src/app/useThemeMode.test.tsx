@@ -2,8 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ThemeMode } from "../components/Sidebar";
-import { THEME_STORAGE_KEY, useThemeMode } from "./useThemeMode";
+import { THEME_CACHE_STORAGE_KEY, THEME_STORAGE_KEY, useThemeMode } from "./useThemeMode";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -13,7 +12,7 @@ let container: HTMLDivElement;
 let root: Root;
 let api: ThemeApi | undefined;
 
-function Harness({ initialTheme, persist }: { initialTheme?: ThemeMode; persist?: boolean }) {
+function Harness({ initialTheme, persist }: { initialTheme?: string; persist?: boolean }) {
   api = useThemeMode({ initialTheme, persist });
   return null;
 }
@@ -25,11 +24,13 @@ const getApi = () => {
   return api;
 };
 
-const renderHarness = (props: { initialTheme?: ThemeMode; persist?: boolean } = {}) => {
+const renderHarness = (props: { initialTheme?: string; persist?: boolean } = {}) => {
   act(() => {
     root.render(<Harness {...props} />);
   });
 };
+
+const html = document.documentElement;
 
 const installMatchMedia = (matches: boolean) => {
   let currentMatches = matches;
@@ -40,36 +41,34 @@ const installMatchMedia = (matches: boolean) => {
       return currentMatches;
     },
     addEventListener: vi.fn((eventName: string, listener: (event: MediaQueryListEvent) => void) => {
-      if (eventName === "change") {
-        listeners.add(listener);
-      }
+      if (eventName === "change") listeners.add(listener);
     }),
     removeEventListener: vi.fn((eventName: string, listener: (event: MediaQueryListEvent) => void) => {
-      if (eventName === "change") {
-        listeners.delete(listener);
-      }
+      if (eventName === "change") listeners.delete(listener);
     })
   } as unknown as MediaQueryList;
 
-  Object.defineProperty(window, "matchMedia", {
-    configurable: true,
-    value: vi.fn(() => mediaQueryList)
-  });
+  Object.defineProperty(window, "matchMedia", { configurable: true, value: vi.fn(() => mediaQueryList) });
 
   return {
     setMatches(next: boolean) {
       currentMatches = next;
       const event = { matches: next, media: mediaQueryList.media } as MediaQueryListEvent;
       listeners.forEach((listener) => listener(event));
-    },
-    mediaQueryList
+    }
   };
+};
+
+const resetHtml = () => {
+  html.classList.remove("theme-light", "theme-dark");
+  html.removeAttribute("style");
+  delete html.dataset.palette;
 };
 
 beforeEach(() => {
   api = undefined;
   localStorage.clear();
-  document.documentElement.classList.remove("theme-light", "theme-dark");
+  resetHtml();
   installMatchMedia(false);
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -81,71 +80,83 @@ afterEach(() => {
   container.remove();
   vi.restoreAllMocks();
   localStorage.clear();
-  document.documentElement.classList.remove("theme-light", "theme-dark");
+  resetHtml();
 });
 
 describe("useThemeMode", () => {
-  it("loads the primary stored theme and persists explicit selections", () => {
+  it("reads the legacy stored mode as a fixed Yesterlog theme", () => {
     localStorage.setItem(THEME_STORAGE_KEY, "light");
 
     renderHarness();
 
-    expect(getApi().selectedTheme).toBe("light");
+    expect(getApi().preference.follow).toBe(false);
+    expect(getApi().activeTheme.id).toBe("yesterlog-light");
     expect(getApi().effectiveTheme).toBe("light");
-    expect(document.documentElement.classList.contains("theme-light")).toBe(true);
-
-    act(() => getApi().selectTheme("dark"));
-
-    expect(getApi().selectedTheme).toBe("dark");
-    expect(getApi().effectiveTheme).toBe("dark");
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
-    expect(document.documentElement.classList.contains("theme-dark")).toBe(true);
+    expect(html.classList.contains("theme-light")).toBe(true);
+    expect(html.dataset.palette).toBeUndefined();
   });
 
-  it("falls back to the legacy stored theme key", () => {
-    localStorage.setItem(THEME_STORAGE_KEY, "dark");
-
+  it("applies a palette theme inline and persists the choice with a pre-paint cache", () => {
     renderHarness();
 
-    expect(getApi().selectedTheme).toBe("dark");
-    expect(getApi().effectiveTheme).toBe("dark");
-    expect(document.documentElement.classList.contains("theme-dark")).toBe(true);
+    act(() => getApi().setFollow(false));
+    act(() => getApi().chooseTheme("nord"));
+
+    expect(getApi().activeTheme.id).toBe("nord");
+    expect(html.dataset.palette).toBe("nord");
+    expect(html.classList.contains("theme-dark")).toBe(true);
+    expect(html.style.getPropertyValue("--bg")).toBe("#2e3440");
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) ?? "{}")).toMatchObject({ follow: false, theme: "nord" });
+    const cache = JSON.parse(localStorage.getItem(THEME_CACHE_STORAGE_KEY) ?? "{}");
+    expect(cache.fixed).toMatchObject({ id: "nord", mode: "dark" });
+    expect(cache.fixed.tokens["--bg"]).toBe("#2e3440");
   });
 
-  it("applies the resolved class when following the system preference", () => {
-    installMatchMedia(true);
+  it("clears palette tokens when going back to a Yesterlog theme", () => {
+    renderHarness({ initialTheme: "nord", persist: false });
+    expect(html.style.getPropertyValue("--bg")).toBe("#2e3440");
 
-    renderHarness();
+    act(() => getApi().chooseTheme("yesterlog-dark"));
 
-    expect(getApi().selectedTheme).toBeNull();
-    expect(getApi().effectiveTheme).toBe("light");
-    expect(document.documentElement.classList.contains("theme-light")).toBe(true);
-    expect(document.documentElement.classList.contains("theme-dark")).toBe(false);
+    expect(html.style.getPropertyValue("--bg")).toBe("");
+    expect(html.dataset.palette).toBeUndefined();
   });
 
-  it("updates the effective theme when the system preference changes", () => {
+  it("follows the system with the chosen light and dark pair", () => {
     const media = installMatchMedia(false);
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ follow: true, theme: "yesterlog-dark", light: "catppuccin-latte", dark: "catppuccin-mocha" })
+    );
     renderHarness();
 
-    expect(getApi().effectiveTheme).toBe("dark");
+    expect(getApi().activeTheme.id).toBe("catppuccin-mocha");
 
     act(() => media.setMatches(true));
 
-    expect(getApi().selectedTheme).toBeNull();
-    expect(getApi().effectiveTheme).toBe("light");
+    expect(getApi().activeTheme.id).toBe("catppuccin-latte");
+    expect(html.classList.contains("theme-light")).toBe(true);
+    expect(html.dataset.palette).toBe("catppuccin-latte");
+  });
+
+  it("toggles to the same family's other mode", () => {
+    renderHarness({ initialTheme: "catppuccin-mocha", persist: false });
+
+    act(() => getApi().toggleTheme());
+
+    expect(getApi().activeTheme.id).toBe("catppuccin-latte");
+    expect(getApi().preference.follow).toBe(false);
   });
 
   it("does not persist demo theme changes when persistence is disabled", () => {
     renderHarness({ initialTheme: "dark", persist: false });
 
-    expect(getApi().selectedTheme).toBe("dark");
-    expect(document.documentElement.classList.contains("theme-dark")).toBe(true);
+    expect(getApi().activeTheme.id).toBe("yesterlog-dark");
 
-    act(() => getApi().selectTheme("light"));
+    act(() => getApi().chooseTheme("yesterlog-light"));
 
-    expect(getApi().selectedTheme).toBe("light");
     expect(getApi().effectiveTheme).toBe("light");
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
-    expect(document.documentElement.classList.contains("theme-light")).toBe(true);
+    expect(localStorage.getItem(THEME_CACHE_STORAGE_KEY)).toBeNull();
   });
 });

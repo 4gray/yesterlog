@@ -396,6 +396,144 @@ input:focus {
   font-size: 13px;
 }
 
+/* Theme picker (components/ThemePicker.tsx). Tiles show each palette's own
+   colors in the preview and swatches; the tile itself stays on app tokens. */
+.theme-picker-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.theme-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  text-align: left;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.theme-tile:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.theme-tile.is-selected {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 10%, var(--bg));
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.theme-tile-preview {
+  flex: none;
+  display: flex;
+  width: 64px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+}
+
+.theme-tile-preview-side {
+  width: 13px;
+  flex: none;
+}
+
+.theme-tile-preview-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+}
+
+.theme-tile-preview-line {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.theme-tile-preview-line.is-title {
+  width: 60%;
+  height: 4px;
+}
+
+.theme-tile-preview-bars {
+  display: flex;
+  gap: 2px;
+}
+
+.theme-tile-preview-bars span {
+  height: 5px;
+  border-radius: 2px;
+}
+
+.theme-tile-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.theme-tile-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.theme-tile-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-tile-mode {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.theme-tile-swatches {
+  display: flex;
+  gap: 3px;
+}
+
+.theme-tile-swatches span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.theme-tile-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--on-accent);
+  background: var(--blue);
+}
+
 .version-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

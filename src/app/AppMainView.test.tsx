@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppMainView, type AppMainViewProps } from "./AppMainView";
+import { DEFAULT_THEME_PREFERENCE } from "../domain/themes";
 import { ALL_LABS_ON } from "../domain/labs";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -163,7 +164,7 @@ const baseProps = (): AppMainViewProps => ({
   ticketsError: undefined,
   isTesting: false,
   isTestingBitbucket: false,
-  effectiveTheme: "dark",
+  themeControls: { preference: DEFAULT_THEME_PREFERENCE, activeThemeId: "yesterlog-dark", choose: noop, setFollow: noop },
   updateInfo: undefined,
   isCheckingUpdates: false,
   recurringEvents: [],
@@ -188,7 +189,6 @@ const baseProps = (): AppMainViewProps => ({
   setSettingsDraft: noop,
   handleTestConnection: noop,
   handleTestBitbucketConnection: noop,
-  selectTheme: noop,
   checkForUpdatesFromSettings: noop,
   openCurrentReleaseNotes: noop,
   downloadCurrentUpdate: noop,

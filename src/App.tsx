@@ -132,10 +132,14 @@ export const App = () => {
   const { sidebarCollapsed, toggleSidebarCollapsed } = useSidebarState();
   const { addModalDate, setAddModalDate, addTimePrefill, setAddTimePrefill, editingWorklog, setEditingWorklog } =
     useAppTimeEntryModalState();
-  const { effectiveTheme, selectTheme } = useThemeMode({
+  const { effectiveTheme, activeTheme, preference: themePreference, chooseTheme, setFollow, toggleTheme } = useThemeMode({
     initialTheme: demoConfig?.theme,
     persist: !isDemo
   });
+  const themeControls = useMemo(
+    () => ({ preference: themePreference, activeThemeId: activeTheme.id, choose: chooseTheme, setFollow }),
+    [activeTheme.id, chooseTheme, setFollow, themePreference]
+  );
   const {
     updateInfo,
     isCheckingUpdates,
@@ -742,7 +746,7 @@ export const App = () => {
       {
         id: "toggle-theme",
         label: effectiveTheme === "dark" ? "Switch to light theme" : "Switch to dark theme",
-        run: () => selectTheme(effectiveTheme === "dark" ? "light" : "dark")
+        run: toggleTheme
       },
       ...bookCommands
     ],
@@ -758,9 +762,9 @@ export const App = () => {
       handleViewChange,
       hiddenViews,
       isConfigured,
-      selectTheme,
       selectWeekViewMode,
       syncState,
+      toggleTheme,
       weekViewMode
     ]
   );
@@ -916,7 +920,7 @@ export const App = () => {
         ticketsError={ticketsError}
         isTesting={isTesting}
         isTestingBitbucket={isTestingBitbucket}
-        effectiveTheme={effectiveTheme}
+        themeControls={themeControls}
         updateInfo={updateInfo}
         isCheckingUpdates={isCheckingUpdates}
         recurringEvents={recurringEvents}
@@ -945,7 +949,6 @@ export const App = () => {
         setSettingsDraft={settingsAutosave.editDraft}
         handleTestConnection={handleTestConnection}
         handleTestBitbucketConnection={handleTestBitbucketConnection}
-        selectTheme={selectTheme}
         checkForUpdatesFromSettings={checkForUpdatesFromSettings}
         openCurrentReleaseNotes={openCurrentReleaseNotes}
         downloadCurrentUpdate={downloadCurrentUpdate}
