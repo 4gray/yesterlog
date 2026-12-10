@@ -15,6 +15,7 @@ import type {
   JiraIssueSummary,
   JiraIssueTypeInfo,
   JiraTicket,
+  JiraTicketActivity,
   JiraWorklog,
   MoveWorklogRequest,
   MoveWorklogResult,
@@ -1707,29 +1708,100 @@ export const fetchJiraIssueDetails = async (request: IssueDetailsRequest): Promi
   return details;
 };
 
+const OPEN_TICKETS_JQL = "statusCategory != Done ORDER BY statusCategory DESC, updated DESC";
+const RECENTLY_DONE_JQL =
+  "statusCategory = Done AND statusCategoryChangedDate >= -14d ORDER BY statusCategoryChangedDate DESC";
+/** Older Jira sites may reject statusCategoryChangedDate; resolution-based fallback. */
+const RECENTLY_RESOLVED_JQL = "statusCategory = Done AND resolved >= -14d ORDER BY resolved DESC";
+const LOGGED_RECENTLY_JQL = 'worklogAuthor = currentUser() AND worklogDate >= "-14d" ORDER BY updated DESC';
+const UPDATED_BY_ME_JQL = 'issue in updatedBy(currentUser(), "-14d") ORDER BY updated DESC';
+const TOUCHED_TICKET_LIMIT = 50;
+const WORKLOG_CHECK_KEY_LIMIT = 100;
+
+const bestEffort = <T>(task: Promise<T>, fallback: T) => task.catch(() => fallback);
+
+/**
+ * Of the given Done issues, which ones carry a worklog by the current user.
+ * Returns undefined when Jira could not answer, so callers do not show a
+ * misleading "no time logged" hint.
+ */
+const fetchKeysWithMyWorklogs = async (settings: AppSettings, keys: string[]) => {
+  const checked = keys.slice(0, WORKLOG_CHECK_KEY_LIMIT);
+  if (checked.length === 0) {
+    return { checked: new Set<string>(), logged: new Set<string>() };
+  }
+  try {
+    const issues = await searchTickets(
+      settings,
+      `key in (${checked.join(", ")}) AND worklogAuthor = currentUser()`,
+      checked.length
+    );
+    return { checked: new Set(checked), logged: new Set(issues.map((issue) => issue.key)) };
+  } catch {
+    return undefined;
+  }
+};
+
 export const fetchAssignedTickets = async (request: TicketsRequest): Promise<TicketsResult> => {
   const { settings } = request;
   const currentUser = await fetchCurrentUser(settings);
-  const assigneeClause = request.assignedOnly === false ? "" : "assignee = currentUser() AND ";
 
-  const [openIssues, closedIssues] = await Promise.all([
-    searchTickets(
-      settings,
-      `${assigneeClause}statusCategory != Done ORDER BY statusCategory DESC, updated DESC`,
-      ASSIGNED_OPEN_TICKET_LIMIT
+  if (request.assignedOnly === false) {
+    const [openIssues, closedIssues] = await Promise.all([
+      searchTickets(settings, OPEN_TICKETS_JQL, ASSIGNED_OPEN_TICKET_LIMIT),
+      searchTickets(settings, RECENTLY_RESOLVED_JQL, RECENTLY_CLOSED_TICKET_LIMIT)
+    ]);
+    return {
+      fetchedAt: new Date().toISOString(),
+      accountId: currentUser.accountId,
+      inProgress: openIssues.map((issue) => toTicket(settings, issue)),
+      recentlyClosed: closedIssues.map((issue) => toTicket(settings, issue))
+    };
+  }
+
+  const assigned = "assignee = currentUser() AND ";
+  const [openIssues, closedIssues, loggedIssues, updatedIssues] = await Promise.all([
+    searchTickets(settings, `${assigned}${OPEN_TICKETS_JQL}`, ASSIGNED_OPEN_TICKET_LIMIT),
+    searchTickets(settings, `${assigned}${RECENTLY_DONE_JQL}`, RECENTLY_CLOSED_TICKET_LIMIT).catch(() =>
+      searchTickets(settings, `${assigned}${RECENTLY_RESOLVED_JQL}`, RECENTLY_CLOSED_TICKET_LIMIT)
     ),
-    searchTickets(
-      settings,
-      `${assigneeClause}statusCategory = Done AND resolved >= -14d ORDER BY resolved DESC`,
-      RECENTLY_CLOSED_TICKET_LIMIT
-    )
+    bestEffort(searchTickets(settings, LOGGED_RECENTLY_JQL, TOUCHED_TICKET_LIMIT), []),
+    bestEffort(searchTickets(settings, UPDATED_BY_ME_JQL, TOUCHED_TICKET_LIMIT), [])
   ]);
+
+  const loggedRecently = new Set(loggedIssues.map((issue) => issue.key));
+  const updatedByMe = new Set(updatedIssues.map((issue) => issue.key));
+  const assignedKeys = new Set([...openIssues, ...closedIssues].map((issue) => issue.key));
+  const touchedIssues = new Map<string, JiraTicketIssue>();
+  for (const issue of [...loggedIssues, ...updatedIssues]) {
+    if (!assignedKeys.has(issue.key) && !touchedIssues.has(issue.key)) {
+      touchedIssues.set(issue.key, issue);
+    }
+  }
+
+  const doneKeys = [...closedIssues, ...touchedIssues.values()]
+    .filter((issue) => normalizeStatusCategory(issue.fields?.status?.statusCategory?.key) === "done")
+    .map((issue) => issue.key);
+  const worklogCheck = await fetchKeysWithMyWorklogs(settings, doneKeys);
+
+  const withActivity = (issue: JiraTicketIssue): JiraTicket => {
+    const ticket = toTicket(settings, issue);
+    const activity: JiraTicketActivity = {};
+    if (loggedRecently.has(issue.key)) activity.loggedRecently = true;
+    if (updatedByMe.has(issue.key)) activity.updatedByMe = true;
+    if (worklogCheck?.checked.has(issue.key)) {
+      // A recent worklog of mine also proves one exists, even past the check limit.
+      activity.hasMyWorklog = worklogCheck.logged.has(issue.key) || loggedRecently.has(issue.key);
+    }
+    return Object.keys(activity).length > 0 ? { ...ticket, activity } : ticket;
+  };
 
   return {
     fetchedAt: new Date().toISOString(),
     accountId: currentUser.accountId,
-    inProgress: openIssues.map((issue) => toTicket(settings, issue)),
-    recentlyClosed: closedIssues.map((issue) => toTicket(settings, issue))
+    inProgress: openIssues.map(withActivity),
+    recentlyClosed: closedIssues.map(withActivity),
+    touched: [...touchedIssues.values()].map(withActivity)
   };
 };
 

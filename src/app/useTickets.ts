@@ -13,6 +13,7 @@ import type { DemoScenario } from "../demo/fixtures";
 import { saveFavoriteKeys as saveFavoriteKeysToStorage } from "../storage/db";
 import { nativeApi } from "../api/native";
 import { compareTicketsByCreated, compareTicketsForView, isJiraConfigured } from "./appHelpers";
+import { rankDockTickets } from "../components/activeWork";
 
 export interface TicketsClient {
   fetchAssignedTickets(request: TicketsRequest): Promise<TicketsResult>;
@@ -33,6 +34,14 @@ export const DEFAULT_TICKET_FILTERS: TicketFilters = {
   query: "",
   sortMode: "updatedDesc"
 };
+
+/** Returning to the window refreshes the dock's ticket pool once it is this old. */
+export const TICKETS_FOCUS_REFRESH_MS = 2 * 60 * 1000;
+/** A visible, idle window refreshes on this cadence; also catches sleep/wake. */
+export const TICKETS_IDLE_REFRESH_MS = 10 * 60 * 1000;
+const TICKETS_REFRESH_CHECK_MS = 60 * 1000;
+
+const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 
 interface QueuedTicketLoad {
   settings: AppSettings;
@@ -93,6 +102,7 @@ export const useTickets = ({
   const allAccessibleRequestIdRef = useRef(0);
   const ticketLoadsInFlightRef = useRef(new Map<string, Promise<TicketsResult | undefined>>());
   const queuedTicketLoadsRef = useRef(new Map<string, QueuedTicketLoad>());
+  const lastTicketLoadAtRef = useRef(0);
   const beginTicketLoadRef = useRef<(settingsForLoad: AppSettings) => Promise<TicketsResult | undefined>>(undefined);
 
   const ticketOptions = useMemo(() => {
@@ -113,15 +123,7 @@ export const useTickets = ({
     return [...map.values()];
   }, [favoriteKeys, selectedTicket, tickets]);
 
-  const dockTickets = useMemo(() => {
-    const byKey = new Map<string, JiraTicket>();
-    for (const ticket of [...(tickets?.inProgress ?? []), ...(tickets?.recentlyClosed ?? [])]) {
-      if (!byKey.has(ticket.key)) {
-        byKey.set(ticket.key, ticket);
-      }
-    }
-    return [...byKey.values()];
-  }, [tickets]);
+  const dock = useMemo(() => rankDockTickets(tickets, favoriteKeys), [favoriteKeys, tickets]);
 
   const ticketViewTickets = useMemo(() => {
     const source = demoScenario?.tickets ?? (ticketFilters.assignedOnly ? tickets : allAccessibleTickets);
@@ -199,6 +201,7 @@ export const useTickets = ({
 
       setTicketsLoading(true);
       setTicketsError(undefined);
+      lastTicketLoadAtRef.current = Date.now();
 
       try {
         const result = await client.fetchAssignedTickets({ settings: settingsForLoad });
@@ -366,6 +369,39 @@ export const useTickets = ({
     void loadTickets();
   }, [demoScenario, isBooting, loadTickets]);
 
+  // The app is long-lived, so the dock would otherwise show the pool from launch
+  // until a manual Sync. Refresh when the user comes back to the window and on
+  // a slow cadence while it stays visible. Every load (boot, Sync, post-write)
+  // resets the clock, so this never stacks on top of a fresh request.
+  const configured = isJiraConfigured(settings);
+  useEffect(() => {
+    if (isBooting || demoScenario || !configured) {
+      return;
+    }
+
+    const refreshIfOlderThan = (maxAgeMs: number) => {
+      if (document.visibilityState === "hidden" || isOffline()) {
+        return;
+      }
+      if (Date.now() - lastTicketLoadAtRef.current < maxAgeMs) {
+        return;
+      }
+      void loadTickets();
+    };
+    const onReturn = () => refreshIfOlderThan(TICKETS_FOCUS_REFRESH_MS);
+    const intervalId = window.setInterval(() => refreshIfOlderThan(TICKETS_IDLE_REFRESH_MS), TICKETS_REFRESH_CHECK_MS);
+
+    window.addEventListener("focus", onReturn);
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("online", onReturn);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", onReturn);
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("online", onReturn);
+    };
+  }, [configured, demoScenario, isBooting, loadTickets]);
+
   return {
     tickets,
     ticketViewTickets,
@@ -378,8 +414,8 @@ export const useTickets = ({
     selectedTicket,
     setSelectedTicket,
     ticketOptions,
-    dockTickets,
-    activeTicketCount: tickets?.inProgress.length ?? 0,
+    dockTickets: dock.tickets,
+    activeTicketCount: dock.activeCount,
     loadTickets,
     searchTickets,
     toggleFavorite

@@ -109,7 +109,8 @@ const ticket = ({
   createdAt,
   updatedAt,
   assigneeDisplayName,
-  issueType
+  issueType,
+  activity
 }: Omit<JiraTicket, "projectKey" | "url">): JiraTicket => ({
   id,
   key,
@@ -123,7 +124,8 @@ const ticket = ({
   updatedAt: updatedAt ?? createdAt,
   assigneeDisplayName: assigneeDisplayName ?? DEMO_ASSIGNEES[key.split("-")[0]],
   issueType,
-  url: ticketUrl(key)
+  url: ticketUrl(key),
+  ...(activity ? { activity } : {})
 });
 
 const seconds = (hours: number, minutes = 0) => hours * 3600 + minutes * 60;
@@ -591,7 +593,8 @@ export const createDemoScenario = (config: DemoConfig): DemoScenario => {
       statusCategory: "done",
       loggedSecondsTotal: seconds(5, 30),
       createdAt: "2026-05-29T11:15:00.000Z",
-      issueType: ISSUE_TYPES.task
+      issueType: ISSUE_TYPES.task,
+      activity: { hasMyWorklog: true }
     }),
     ticket({
       id: "demo-019",
@@ -602,7 +605,26 @@ export const createDemoScenario = (config: DemoConfig): DemoScenario => {
       statusCategory: "done",
       loggedSecondsTotal: seconds(3, 30),
       createdAt: "2026-05-24T14:05:00.000Z",
-      issueType: ISSUE_TYPES.story
+      issueType: ISSUE_TYPES.story,
+      // Teammates logged on it, the demo user never did: the dock flags it.
+      activity: { hasMyWorklog: false }
+    })
+  ];
+
+  // Moved to review and reassigned to a reviewer; only the dock shows it.
+  const touched = [
+    ticket({
+      id: "demo-077",
+      key: "API-77",
+      summary: "Paginate worklog search results",
+      projectName: "Platform API",
+      statusName: "In Review",
+      statusCategory: "indeterminate",
+      loggedSecondsTotal: seconds(2, 0),
+      createdAt: "2026-06-04T09:10:00.000Z",
+      assigneeDisplayName: "Reviewer",
+      issueType: ISSUE_TYPES.task,
+      activity: { updatedByMe: true, loggedRecently: true }
     })
   ];
 
@@ -936,7 +958,8 @@ export const createDemoScenario = (config: DemoConfig): DemoScenario => {
       fetchedAt: today.toISOString(),
       accountId: ACCOUNT_ID,
       inProgress,
-      recentlyClosed
+      recentlyClosed,
+      touched
     },
     favoriteKeys: ["YLOG-204", "PAY-142", "WEB-88"],
     selectedTicket: byKey("YLOG-401")

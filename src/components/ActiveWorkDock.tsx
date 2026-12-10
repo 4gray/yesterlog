@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { ChevronDown, ChevronUp, Hand, LayoutGrid, MousePointerClick, Plus } from "lucide-react";
 import type { JiraTicket } from "../../shared/types";
 import { formatHours } from "../utils/date";
-import { buildDockColorMap, DOCK_PALETTE, formatRelativeTime, getDockStatus } from "./activeWork";
+import { buildDockColorMap, DOCK_PALETTE, formatRelativeTime, getDockStatus, isUnloggedDone } from "./activeWork";
 import { EpicPill } from "./EpicPill";
 import { getIssueTypeBadgeLabel } from "./IssueTypeBadge";
 import { TicketKeyLink } from "./TicketKeyLink";
@@ -56,6 +56,9 @@ const DockCard = ({
   const status = getDockStatus(ticket);
   const badge = getIssueTypeBadgeLabel(ticket.issueType);
   const isDone = status.tone === "done";
+  // Finished but never logged by me: the likeliest forgotten entry, so it stays
+  // at full strength instead of the dimmed done style.
+  const isUnlogged = isUnloggedDone(ticket);
   const createdRelative = formatRelativeTime(ticket.createdAt, now);
   const loggedHours = ticket.loggedSecondsTotal / 3600;
   const isInteractive = Boolean(onGrabCard || onActivateCard);
@@ -64,7 +67,7 @@ const DockCard = ({
 
   return (
     <div
-      className={`dock-card ${onActivateCard ? "is-activatable" : ""} ${isDragging ? "is-dragging" : ""} ${isDone ? "is-done" : ""}`}
+      className={`dock-card ${onActivateCard ? "is-activatable" : ""} ${isDragging ? "is-dragging" : ""} ${isDone && !isUnlogged ? "is-done" : ""}`}
       onMouseDown={onGrabCard ? (event) => onGrabCard(ticket, event) : undefined}
       onClick={onActivateCard ? () => onActivateCard(ticket) : undefined}
       onKeyDown={
@@ -111,7 +114,11 @@ const DockCard = ({
         )}
         <span className="dock-card-spacer" />
         {/* One trailing fact only — both together crowd the project name out. */}
-        {loggedHours > 0.01 ? (
+        {isUnlogged ? (
+          <span className="dock-card-unlogged" title="Done, and you have no time logged on it">
+            No time logged
+          </span>
+        ) : loggedHours > 0.01 ? (
           <span className="dock-card-logged">{formatHours(loggedHours)} logged</span>
         ) : (
           createdRelative && <span className="dock-card-activity">{createdRelative}</span>

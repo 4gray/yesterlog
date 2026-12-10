@@ -1,4 +1,4 @@
-import type { JiraTicket } from "../../shared/types";
+import type { JiraTicket, TicketsResult } from "../../shared/types";
 
 /** Accent palette shared with the week grid — stable per ticket key.
  *  Values are the theme-aware --ticket-N tokens from styles/base.css. */
@@ -47,6 +47,75 @@ export const getDockStatus = (ticket: JiraTicket): { tone: DockStatusTone; label
     return { tone: "new", label };
   }
   return { tone: "progress", label };
+};
+
+/** A Done ticket where Jira confirmed the current user has no worklog at all. */
+export const isUnloggedDone = (ticket: JiraTicket) =>
+  ticket.statusCategory === "done" && ticket.activity?.hasMyWorklog === false;
+
+interface RankedDockTicket {
+  ticket: JiraTicket;
+  tier: number;
+  favorite: boolean;
+  loggedRecently: boolean;
+  updatedTime: number;
+}
+
+/**
+ * Orders the active-work dock by what the user most likely needs to log next:
+ * 0 in progress, 1 in review, 2 recently done with no time of mine, 3 other
+ * recent work, 4 To Do I touched, 5 the rest of the backlog. Tickets I am not
+ * assigned to and only touched (comment/transition, no worklog) never rank as
+ * in-progress work, so colleagues' issues stay out of the front of the rail.
+ */
+export const rankDockTickets = (
+  result: TicketsResult | undefined,
+  favoriteKeys: readonly string[] = []
+): { tickets: JiraTicket[]; activeCount: number } => {
+  if (!result) {
+    return { tickets: [] as JiraTicket[], activeCount: 0 };
+  }
+  const favorites = new Set(favoriteKeys);
+  const assignedKeys = new Set([...result.inProgress, ...result.recentlyClosed].map((ticket) => ticket.key));
+  const byKey = new Map<string, JiraTicket>();
+  for (const ticket of [...result.inProgress, ...result.recentlyClosed, ...(result.touched ?? [])]) {
+    if (!byKey.has(ticket.key)) {
+      byKey.set(ticket.key, ticket);
+    }
+  }
+
+  const ranked: RankedDockTicket[] = [...byKey.values()].map((ticket) => {
+    const tone = getDockStatus(ticket).tone;
+    const assigned = assignedKeys.has(ticket.key);
+    const loggedRecently = Boolean(ticket.activity?.loggedRecently);
+    const favorite = favorites.has(ticket.key);
+    const onlyTouched = !assigned && !loggedRecently && !favorite;
+    let tier: number;
+    if (tone === "progress") {
+      tier = onlyTouched ? 3 : 0;
+    } else if (tone === "review") {
+      tier = 1;
+    } else if (tone === "done") {
+      tier = isUnloggedDone(ticket) && !onlyTouched ? 2 : 3;
+    } else {
+      tier = !onlyTouched && (favorite || loggedRecently || ticket.activity?.updatedByMe) ? 4 : 5;
+    }
+    const updatedTime = ticket.updatedAt ? Date.parse(ticket.updatedAt) : Number.NaN;
+    return { ticket, tier, favorite, loggedRecently, updatedTime: Number.isNaN(updatedTime) ? 0 : updatedTime };
+  });
+
+  ranked.sort(
+    (a, b) =>
+      a.tier - b.tier ||
+      Number(b.favorite) - Number(a.favorite) ||
+      Number(b.loggedRecently) - Number(a.loggedRecently) ||
+      b.updatedTime - a.updatedTime
+  );
+  return {
+    tickets: ranked.map((entry) => entry.ticket),
+    /** Header count: work in flight (tiers 0–1), not backlog, done or others' issues. */
+    activeCount: ranked.filter((entry) => entry.tier <= 1).length
+  };
 };
 
 const RELATIVE_DIVISIONS: { amount: number; unit: Intl.RelativeTimeFormatUnit }[] = [
