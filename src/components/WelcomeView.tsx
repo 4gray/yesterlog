@@ -14,6 +14,7 @@ import {
   Zap
 } from "lucide-react";
 import type { AppSettings, JiraConnectionResult } from "../../shared/types";
+import { Button } from "./Button";
 
 export type WelcomeConnectPayload = Pick<AppSettings, "jiraBaseUrl" | "jiraEmail" | "jiraApiToken">;
 
@@ -140,9 +141,9 @@ export const WelcomeView = ({
 
       <section className="welcome-connect">
         <div className="welcome-card">
-        {onRestoreBackup && <button type="button" className="secondary-button welcome-restore-button" onClick={onRestoreBackup} disabled={isVerifying}>
+        {onRestoreBackup && <Button variant="secondary" className="welcome-restore-button" onClick={onRestoreBackup} disabled={isVerifying}>
           <Upload size={14} /> Restore from backup
-        </button>}
+        </Button>}
 
 
           {isConnected ? (
@@ -164,9 +165,9 @@ export const WelcomeView = ({
                 <em>LINKED</em>
               </div>
 
-              <button type="button" className="welcome-primary" onClick={onEnterApp}>
+              <Button variant="primary" size="lg" className="welcome-primary" onClick={onEnterApp}>
                 Enter Yesterlog <ArrowRight size={17} />
-              </button>
+              </Button>
             </div>
           ) : (
             <>
@@ -227,10 +228,10 @@ export const WelcomeView = ({
                 </div>
               )}
 
-              <button type="button" className="welcome-primary" onClick={connect} disabled={!canSubmit}>
+              <Button variant="primary" size="lg" className="welcome-primary" onClick={connect} disabled={!canSubmit}>
                 {isVerifying ? <Loader2 className="spin" size={15} /> : <ShieldCheck size={16} />}
                 Connect Jira
-              </button>
+              </Button>
 
               <div className="welcome-help">
                 <KeyRound size={14} />

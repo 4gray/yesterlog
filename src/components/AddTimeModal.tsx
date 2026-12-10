@@ -704,9 +704,9 @@ export const AddTimeModal = ({
             <span className="modal-day">{dayLabel(selectedDate)}</span>
           </div>
           <div className="modal-head-actions">
-            <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+            <Button variant="icon" onClick={onClose} aria-label="Close">
               <X size={14} strokeWidth={2.2} />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -1043,27 +1043,27 @@ export const AddTimeModal = ({
         <div className="modal-foot">
           {(isEditingWorklog || isEditingPersonalNote) && onDelete && !isMovingWorklog ? (
             <div className="modal-foot-secondary">
-              <button
-                type="button"
-                className="modal-delete-action"
+              <Button
+                variant="secondary"
+                tone="danger"
                 onClick={handleDelete}
                 disabled={isLogging || isDeleting}
                 title={isEditingPersonalNote ? "Delete note" : "Delete worklog"}
               >
                 {isDeleting ? <Loader2 className="spin" size={14} /> : <Trash2 size={14} strokeWidth={2} />}
                 Delete
-              </button>
+              </Button>
               {editingWorklog && onCopyToAnotherDay && !editingWorklog.allocation && (
-                <button
-                  type="button"
-                  className="modal-copy-action"
+                <Button
+                  variant="secondary"
+                  tone="accent"
                   onClick={() => onCopyToAnotherDay(editingWorklog)}
                   disabled={isLogging || isDeleting}
                   title="Book this worklog on another day"
                 >
                   <CalendarPlus size={14} strokeWidth={2} />
                   Book on…
-                </button>
+                </Button>
               )}
             </div>
           ) : (
@@ -1072,13 +1072,13 @@ export const AddTimeModal = ({
             </span>
           )}
           <div className="modal-foot-actions">
-            <button type="button" className="modal-cancel" onClick={onClose}>
+            <Button variant="secondary" onClick={onClose}>
               Cancel
-            </button>
+            </Button>
             {(!isRecurringView || recurringCandidates.length > 0) && (
               <Button
                 variant="primary"
-                className={isRecurringView ? "is-recurring" : undefined}
+                tone={isRecurringView ? "purple" : undefined}
                 onClick={handleSubmit}
                 disabled={!canSubmit}
               >

@@ -261,15 +261,15 @@ export const ReconstructView = ({
           </button>
 
           {isActive && isEnhancing ? (
-            <Tooltip text="Stop drafting"><button type="button" className="recon-primary is-stop" onClick={onStopAi}>
+            <Tooltip text="Stop drafting"><Button type="button" variant="secondary" tone="ai" onClick={onStopAi}>
               <Loader2 size={15} strokeWidth={2} className="spin" />
               Stop drafting
-            </button></Tooltip>
+            </Button></Tooltip>
           ) : isActive ? (
-            <button type="button" className={`recon-primary ${aiOn ? "is-ai" : ""}`} onClick={onPrimaryAction}>
+            <Button type="button" variant={aiOn ? "primary" : "secondary"} tone={aiOn ? "ai" : undefined} onClick={onPrimaryAction}>
               {aiOn ? <Sparkles size={15} strokeWidth={2} /> : <Zap size={15} strokeWidth={2} />}
               {aiOn ? "Auto-draft all" : "Auto-distribute"}
-            </button>
+            </Button>
           ) : null}
         </div>
         }
@@ -296,7 +296,7 @@ export const ReconstructView = ({
             <span className="mono">‹ ›</span>, or log time anyway if you worked.
           </span>
           <span className="recon-banner-spacer" />
-          <Button variant="secondary" className="recon-ghost-btn" onClick={onLogTime}>
+          <Button variant="secondary" size="sm" onClick={onLogTime}>
             Log time anyway
           </Button>
         </div>
@@ -330,7 +330,7 @@ export const ReconstructView = ({
             Connect a provider to auto-draft worklog descriptions and reason about gaps.
           </span>
           <span className="recon-banner-spacer" />
-          <Button variant="secondary" className="recon-setup-btn" onClick={onOpenSettings}>
+          <Button variant="secondary" size="sm" tone="amber" onClick={onOpenSettings}>
             Set up AI
           </Button>
         </div>
@@ -412,7 +412,7 @@ export const ReconstructView = ({
                 title="Not synced yet"
                 hint="Sync your Jira and Bitbucket activity to reconstruct this day."
                 action={
-                  <Button variant="secondary" className="recon-rail-sync-btn" onClick={onSync}>
+                  <Button variant="secondary" size="sm" tone="accent" onClick={onSync}>
                     <RefreshCw size={14} strokeWidth={1.9} />
                     Sync now
                   </Button>
@@ -436,7 +436,7 @@ export const ReconstructView = ({
 
           {isActive && railSignals.some((signal) => !signal.isMarker) && (
             <div className="recon-rail-foot">
-              <Button variant="secondary" className="recon-rail-btn" onClick={onPlaceAll}>
+              <Button variant="secondary" size="lg" className="recon-rail-btn" onClick={onPlaceAll}>
                 <Zap size={16} strokeWidth={1.9} />
                 Place everything
               </Button>
@@ -541,7 +541,7 @@ export const ReconstructView = ({
                 <span className="mono recon-foot-gap">{summary.gapLabel}</span> {summary.footerTail}
               </div>
               <div className="recon-foot-actions">
-                <Button variant={day.sendCount > 0 ? "primary" : "secondary"} className="recon-send-btn" onClick={onLogTime} disabled={isComplete} title={isComplete ? summary.sendBtnLabel : "Open the Add Time flow to log these entries"}>
+                <Button variant={day.sendCount > 0 ? "primary" : "secondary"} onClick={onLogTime} disabled={isComplete} title={isComplete ? summary.sendBtnLabel : "Open the Add Time flow to log these entries"}>
                   <Send size={15} strokeWidth={2.2} />
                   {summary.sendBtnLabel}
                 </Button>
@@ -671,9 +671,9 @@ const TimelineRowView = ({
                   <Sparkles size={14} strokeWidth={2} />
                 </span>
                 <span className="recon-gap-text">{row.gapText}</span>
-                <button type="button" className="recon-gap-cta" onClick={onLogTime}>
+                <Button type="button" variant="secondary" size="sm" tone="ai" onClick={onLogTime}>
                   {row.gapCta ?? "Add"}
-                </button>
+                </Button>
               </>
             ) : (
               <>

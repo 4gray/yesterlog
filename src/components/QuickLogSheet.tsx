@@ -8,6 +8,7 @@ import { AddTimeTimelineEditor } from "./AddTimeTimelineEditor";
 import { Modal } from "./Modal";
 import { Segmented } from "./Segmented";
 import type { DockColor } from "./activeWork";
+import { Button } from "./Button";
 
 export interface QuickLogContext {
   ticketKey: string;
@@ -165,9 +166,9 @@ export const QuickLogSheet = ({
               {timeline ? ` · ${timeline.time}` : ""}
             </span>
           </div>
-          <button type="button" className="quicklog-close" onClick={onCancel} aria-label="Cancel">
+          <Button variant="icon" onClick={onCancel} aria-label="Cancel">
             <X size={14} strokeWidth={2.2} />
-          </button>
+          </Button>
         </div>
 
         <div className="quicklog-content">
@@ -273,12 +274,11 @@ export const QuickLogSheet = ({
               : "⌘⏎ TO ADD · ESC TO CANCEL"}
           </span>
           <div className="quicklog-actions">
-            <button type="button" className="quicklog-cancel" onClick={onCancel}>
+            <Button variant="secondary" onClick={onCancel}>
               Cancel
-            </button>
-            <button
-              type="button"
-              className="quicklog-confirm"
+            </Button>
+            <Button
+              variant="primary"
               onClick={onConfirm}
               disabled={isLogging || context.hours <= 0 || Boolean(validationMessage)}
             >
@@ -286,7 +286,7 @@ export const QuickLogSheet = ({
               {isCopy
                 ? `Book ${formatDuration(context.hours)} on ${targetDay}`
                 : `Log ${formatDuration(context.hours)} to ${context.ticketKey}`}
-            </button>
+            </Button>
           </div>
         </div>
     </Modal>

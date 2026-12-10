@@ -205,7 +205,7 @@ describe("WeekView copy to another day", () => {
     expect(sheet!.textContent).toContain("14:00–16:00 · same time as Monday");
     expect(sheet!.querySelector<HTMLTextAreaElement>(".quicklog-comment")?.value).toBe("Investigated redirect loop");
 
-    const confirm = sheet!.querySelector<HTMLButtonElement>(".quicklog-confirm");
+    const confirm = sheet!.querySelector<HTMLButtonElement>(".quicklog-actions .primary-button");
     expect(confirm?.textContent).toContain("Book 2h on Tuesday");
     expect(confirm?.disabled).toBe(false);
 
@@ -334,7 +334,7 @@ describe("WeekView copy to another day", () => {
     act(() => chips[3].click());
     expect(chips[1].getAttribute("aria-pressed")).toBe("true");
     expect(chips[3].getAttribute("aria-pressed")).toBe("true");
-    const confirmMany = picker.querySelector<HTMLButtonElement>(".copy-pop-confirm");
+    const confirmMany = picker.querySelector<HTMLButtonElement>(".primary-button");
     expect(confirmMany?.textContent).toBe("Book on 2 days");
 
     act(() => confirmMany!.click());
@@ -343,7 +343,7 @@ describe("WeekView copy to another day", () => {
     expect(sheet.textContent).toContain("TUE, THU · 2 DAYS");
     expect(sheet.textContent).toContain("Tue 14:00 · Thu 14:00");
     expect(sheet.querySelector(".add-time-timeline-track")).toBeNull();
-    const confirm = sheet.querySelector<HTMLButtonElement>(".quicklog-confirm");
+    const confirm = sheet.querySelector<HTMLButtonElement>(".quicklog-actions .primary-button");
     expect(confirm?.textContent).toContain("Book 2h on 2 days");
 
     await act(async () => {

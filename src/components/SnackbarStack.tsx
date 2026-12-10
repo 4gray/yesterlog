@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, Download, ExternalLink, FileText, Info, RefreshCw, X } from "lucide-react";
 import { useEffect } from "react";
+import { Button } from "./Button";
 
 export type SnackbarKind = "success" | "error" | "info";
 export type SnackbarActionIcon = "download" | "external" | "notes" | "restart";
@@ -73,10 +74,10 @@ const SnackbarItem = ({ notification, onDismiss, durationMs }: SnackbarItemProps
                     : ExternalLink;
 
             return (
-              <button className="snackbar-action" type="button" onClick={action.onAction} key={action.label}>
+              <Button variant="secondary" size="sm" tone="accent" className="snackbar-action" type="button" onClick={action.onAction} key={action.label}>
                 <ActionIcon size={14} />
                 {action.label}
-              </button>
+              </Button>
             );
           })}
         </div>

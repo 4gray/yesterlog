@@ -151,7 +151,7 @@ describe("QuickLogSheet", () => {
 
     expect(markup).toContain('role="alert"');
     expect(markup).toContain("this interval is unavailable");
-    expect(markup).toContain('class="quicklog-confirm" disabled=""');
+    expect(markup).toContain('class="primary-button" disabled=""');
   });
 
 

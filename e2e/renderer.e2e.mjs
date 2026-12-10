@@ -502,7 +502,7 @@ for (const view of ["today", "week"]) {
 test("Reconstruction prefill survives tabs with its ticket, comment, and duration", { timeout: 60_000 }, async () => {
   await withDemoPage({ view: "recon", today: "2026-06-18" }, async (page) => {
     await page.getByRole("button", { name: "Place", exact: true }).first().click();
-    await page.locator(".recon-send-btn").click();
+    await page.locator(".recon-foot-actions button").click();
     const dialog = page.getByRole("dialog");
     await dialog.waitFor();
     const start = await dialog.locator('input[type="time"]').inputValue();

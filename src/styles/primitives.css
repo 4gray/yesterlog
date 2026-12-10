@@ -1,95 +1,95 @@
 /* ============================ shared primitives ============================
    Canonical styles for the shared components in src/components:
-   Button (primary/secondary/ghost/icon), EmptyState. New views use these;
-   view-local button and *-empty classes migrate here over time. */
+   Button, EmptyState, Segmented, Switch, Popover, Menu. */
 
-/* canonical primary CTA: sans, white-on-accent, accent glow. Accent is the
-   --cta-accent token so variants (e.g. .is-recurring) recolor both fill and
-   glow in one place. Header CTAs (.add-time-button, .review-log-button) are
-   the compact members of this family. */
-.primary-button {
+/* ---- Button ----------------------------------------------------------
+   Four variants (.primary-button, .secondary-button, .ghost-button,
+   .icon-button), three heights (.is-sm 30px, md 38px, .is-lg 48px) and an
+   optional tone (.is-toned + .tone-*). View classes on a Button only
+   position it; they don't restyle it. */
+.primary-button,
+.secondary-button,
+.ghost-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
   font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: -0.01em;
-  color: var(--on-accent);
-  background: var(--cta-accent);
-  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   border-radius: var(--radius-md);
-  padding: 11px 18px;
-  box-shadow: 0 2px 14px color-mix(in srgb, var(--cta-accent) 45%, transparent);
-  transition: filter 150ms ease;
+  transition: filter 150ms ease, color 150ms ease, border-color 150ms ease, background 150ms ease;
 }
 
-.primary-button:hover {
+:is(.primary-button, .secondary-button, .ghost-button).is-sm {
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+:is(.primary-button, .secondary-button, .ghost-button).is-lg {
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+  border-radius: var(--radius-lg);
+}
+
+/* filled CTA: --cta-accent recolors both fill and glow (tones, .is-recurring) */
+.primary-button {
+  padding: 0 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--cta-on, var(--on-accent));
+  background: var(--cta-accent);
+  border: none;
+  box-shadow: 0 2px 14px color-mix(in srgb, var(--cta-accent) 42%, transparent);
+}
+
+.primary-button.is-sm {
+  box-shadow: none;
+}
+
+.primary-button:hover:not(:disabled) {
   filter: brightness(1.08);
 }
 
-.primary-button:disabled {
-  opacity: 0.45;
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-.primary-button:disabled:hover {
-  filter: none;
-}
-
 .secondary-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
   color: var(--text-strong);
   background: none;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 10px 14px;
-  transition: border-color 150ms ease, color 150ms ease;
 }
 
-.secondary-button:hover {
-  border-color: var(--border-strong);
+.secondary-button:hover:not(:disabled) {
   color: var(--text-bright);
-}
-
-.secondary-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
 }
 
 /* borderless low-emphasis action */
 .ghost-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-sans);
-  font-size: 13px;
   font-weight: 500;
   color: var(--muted);
   background: none;
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
-  transition: color 150ms ease, background 150ms ease;
 }
 
-.ghost-button:hover {
+.ghost-button:hover:not(:disabled) {
   color: var(--text-bright);
   background: var(--bg-hover);
 }
 
-/* square icon-only action. View-local icon buttons keep their classes but
-   size themselves from the same --icon-btn-sm / --icon-btn / --icon-btn-lg
-   scale in base.css. */
+/* square icon-only action on the --icon-btn-sm / --icon-btn / --icon-btn-lg scale */
 .icon-button {
-  width: var(--icon-btn);
-  height: var(--icon-btn);
+  --icon-size: var(--icon-btn);
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -101,9 +101,60 @@
   transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
 }
 
-.icon-button:hover {
+.icon-button.is-sm {
+  --icon-size: var(--icon-btn-sm);
+}
+
+.icon-button.is-lg {
+  --icon-size: var(--icon-btn-lg);
+  border-radius: var(--radius-md);
+}
+
+.icon-button:hover:not(:disabled) {
   color: var(--text-bright);
   border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+/* tones */
+.tone-accent { --tone: var(--blue); --tone-text: var(--blue-soft); }
+.tone-ai { --tone: var(--ai); --tone-text: var(--ai); }
+.tone-purple { --tone: var(--purple); --tone-text: var(--purple); --cta-on: var(--on-purple); }
+.tone-amber { --tone: var(--amber); --tone-text: var(--amber-soft); }
+.tone-danger { --tone: var(--red-strong); --tone-text: var(--red-soft); }
+
+.primary-button.is-toned {
+  --cta-accent: var(--tone);
+}
+
+:is(.secondary-button, .ghost-button, .icon-button).is-toned {
+  color: var(--tone-text);
+  border-color: color-mix(in srgb, var(--tone) 34%, var(--border));
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+}
+
+:is(.secondary-button, .ghost-button, .icon-button).is-toned:hover:not(:disabled) {
+  color: var(--text-bright);
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+
+/* destructive: fills on hover so the click is a deliberate one */
+:is(.secondary-button, .icon-button).tone-danger:hover:not(:disabled) {
+  color: var(--on-accent);
+  background: var(--red-strong);
+  border-color: var(--red-strong);
+}
+
+:is(.primary-button, .secondary-button, .ghost-button, .icon-button):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+:is(.primary-button, .secondary-button, .ghost-button, .icon-button):disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
 }
 
 /* ============================ page header ============================

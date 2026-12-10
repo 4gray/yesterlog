@@ -15,16 +15,6 @@
 }
 
 /* delete lives inside the edit editor (left), mirroring the note dialog */
-.rec-icon-btn.is-danger {
-  color: var(--red-soft);
-  border-color: rgba(255, 139, 132, 0.32);
-}
-
-.rec-icon-btn.is-danger:hover {
-  color: var(--on-accent);
-  background: var(--red-strong);
-  border-color: var(--red-strong);
-}
 
 /* — week column: pending suggestion cards — */
 .rec-pending-list {
@@ -101,41 +91,7 @@
   margin-left: 0;
 }
 
-.rec-icon-btn {
-  width: var(--icon-btn);
-  height: var(--icon-btn);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--muted);
-  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
-}
-
-.week-grid.is-compact .rec-icon-btn {
-  width: var(--icon-btn-sm);
-  height: var(--icon-btn-sm);
-}
-
-.rec-icon-btn:hover {
-  color: var(--text-bright);
-  border-color: var(--border-strong);
-}
-
 /* the primary action keeps a soft amber hint; never the loud filled chip */
-.rec-icon-btn.is-confirm {
-  color: var(--amber);
-  border-color: color-mix(in srgb, var(--amber) 32%, transparent);
-  background: color-mix(in srgb, var(--amber) 9%, transparent);
-}
-
-.rec-icon-btn.is-confirm:hover {
-  color: var(--bg);
-  background: var(--amber);
-  border-color: var(--amber);
-}
 
 .rec-pending-chips {
   display: flex;
@@ -307,11 +263,6 @@
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--purple);
-}
-
-.primary-button.is-recurring {
-  --cta-accent: var(--purple);
-  color: var(--on-purple);
 }
 
 /* — Settings: recurring subpage — */
@@ -568,4 +519,8 @@
 .recurring-row-actions button:hover {
   color: var(--text-bright);
   border-color: var(--border-strong);
+}
+
+.week-grid.is-compact .rec-icon-btn {
+  --icon-size: var(--icon-btn-sm);
 }

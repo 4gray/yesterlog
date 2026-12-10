@@ -25,6 +25,7 @@ import { demoPrAnalytics } from "../demo/prAnalytics";
 import { PageHeader } from "./PageHeader";
 import { Segmented } from "./Segmented";
 import { EmptyState } from "./EmptyState";
+import { Button } from "./Button";
 
 interface Props {
   settings: AppSettings;
@@ -221,15 +222,15 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
         figure={<span id="pr-analytics-title">Pull request analytics</span>}
         caption="How work moves from a pull request to a merge"
         controls={
-          <button
-            className="pa-button"
+          <Button
+            variant="secondary" size="sm"
             type="button"
             disabled={source.loadingCache || isDemo || !source.repositories.length}
             onClick={() => (source.syncing ? source.cancel() : void source.refresh(refreshScope))}
           >
             {source.syncing ? <X size={14} /> : <RefreshCw size={14} />}
             {source.syncing ? "Stop sync" : "Refresh"}
-          </button>
+          </Button>
         }
       />
     <section className="pr-analytics" aria-labelledby="pr-analytics-title">
@@ -399,14 +400,14 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
           }
           action={
             source.repositories.length > 0 ? (
-              <button
+              <Button
                 type="button"
-                className="pa-button"
+                variant="secondary" size="sm"
                 disabled={source.syncing || source.loadingCache}
                 onClick={() => void source.refresh(refreshScope)}
               >
                 Load analytics
-              </button>
+              </Button>
             ) : undefined
           }
         />
@@ -735,16 +736,16 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
                   )}
                 </div>
                 {selectedBucket && (
-                  <button
+                  <Button
                     type="button"
-                    className="pa-button"
+                    variant="secondary" size="sm"
                     onClick={() => {
                       setBucketKey(undefined);
                       setPage(0);
                     }}
                   >
                     Clear period <X size={12} />
-                  </button>
+                  </Button>
                 )}
                 <select
                   aria-label="PR cohort"
@@ -857,22 +858,22 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
                   : "0 pull requests"}
               </span>
               <div>
-                <button
-                  className="pa-button"
+                <Button
+                  variant="secondary" size="sm"
                   type="button"
                   disabled={activePage === 0}
                   onClick={() => setPage(activePage - 1)}
                 >
                   Previous
-                </button>
-                <button
-                  className="pa-button"
+                </Button>
+                <Button
+                  variant="secondary" size="sm"
                   type="button"
                   disabled={activePage + 1 >= pageCount}
                   onClick={() => setPage(activePage + 1)}
                 >
                   Next
-                </button>
+                </Button>
               </div>
             </div>
           </section>

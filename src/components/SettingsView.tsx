@@ -1210,14 +1210,14 @@ export const SettingsView = ({
             </label>
 
             <div className="recurring-editor-actions">
-              <button
-                type="button"
-                className="primary-button is-recurring"
+              <Button
+                variant="primary"
+                tone="purple"
                 onClick={submitRecurringForm}
                 disabled={!recurringForm.title.trim() || recurringForm.daysOfWeek.length === 0}
               >
                 {saveLabel}
-              </button>
+              </Button>
               <Button variant="secondary" onClick={closeRecurringForm}>
                 Cancel
               </Button>

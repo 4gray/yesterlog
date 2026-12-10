@@ -125,26 +125,6 @@
   border-color: color-mix(in srgb, var(--amber-soft) 40%, transparent);
 }
 
-.recon-rail-sync-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 4px;
-  padding: 8px 13px;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(79, 124, 255, 0.4);
-  background: rgba(79, 124, 255, 0.1);
-  color: var(--blue);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  transition: background 120ms ease;
-}
-
-.recon-rail-sync-btn:hover {
-  background: rgba(79, 124, 255, 0.16);
-}
-
 .recon-ai-pill {
   display: flex;
   align-items: center;
@@ -184,44 +164,6 @@
   100% {
     background-position: 220% 0;
   }
-}
-
-.recon-primary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  flex: none;
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
-  font-weight: 700;
-  border-radius: var(--radius-md);
-  padding: 11px 16px;
-  color: var(--text-strong);
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  transition: filter 120ms ease;
-}
-
-.recon-primary:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-
-.recon-primary.is-ai {
-  color: var(--on-accent);
-  background: var(--ai);
-  border: none;
-  box-shadow: 0 2px 14px color-mix(in srgb, var(--ai) 45%, transparent);
-}
-
-.recon-primary.is-stop {
-  color: var(--ai);
-  background: color-mix(in srgb, var(--ai) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ai) 40%, transparent);
-}
-
-.recon-primary.is-stop:hover {
-  background: color-mix(in srgb, var(--ai) 18%, transparent);
 }
 
 /* AI-drafted timeline rows get a clear local-AI treatment */
@@ -341,41 +283,6 @@
 .recon-banner.is-off > svg {
   color: var(--amber-soft);
   flex: none;
-}
-
-.recon-setup-btn {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  font-weight: 700;
-  color: var(--amber-soft);
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--amber-soft) 40%, transparent);
-  border-radius: var(--radius-md);
-  padding: 9px 13px;
-  white-space: nowrap;
-}
-
-.recon-ghost-btn {
-  flex: none;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  font-weight: 700;
-  color: var(--text-strong);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 9px 13px;
-  white-space: nowrap;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.recon-ghost-btn:hover {
-  background: var(--bg-hover);
-  color: var(--text-bright);
 }
 
 /* ---- body ---- */
@@ -595,32 +502,6 @@
   flex: none;
   padding: 12px 0 18px;
   border-top: 1px solid var(--line);
-}
-
-.recon-rail-btn {
-  width: 100%;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  border-radius: var(--radius-lg);
-  font-size: 13px;
-  font-weight: 700;
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-strong);
-  transition: filter 120ms ease;
-}
-
-.recon-rail-btn:hover {
-  filter: brightness(1.08);
-}
-
-.recon-rail-btn.is-ai {
-  background: color-mix(in srgb, var(--ai) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ai) 34%, transparent);
-  color: var(--ai);
 }
 
 /* ---- timeline ---- */
@@ -884,24 +765,6 @@
   min-width: 0;
 }
 
-.recon-gap-cta {
-  flex: none;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--ai);
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--ai) 34%, transparent);
-  border-radius: var(--radius-sm);
-  padding: 7px 11px;
-  white-space: nowrap;
-}
-
-.recon-gap-cta.is-plain {
-  color: var(--text-strong);
-  border-color: var(--border);
-}
-
 /* ---- rest panel ---- */
 .recon-rest-panel {
   flex: 1;
@@ -983,33 +846,8 @@
   gap: 10px;
 }
 
-.recon-send-btn {
-  height: 40px;
-  padding: 0 18px;
-  background: var(--blue);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--on-accent);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: filter 120ms ease;
-}
-
-.recon-send-btn:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
-
 /* Nothing drafted yet: the footer button only opens the manual Add Time flow,
    so it stops competing with "Place everything" as a filled primary. */
-.recon-send-btn.secondary-button {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text);
-}
 
 /* ============================ drag & drop ============================ */
 .recon-sig[draggable="true"] {
@@ -1396,4 +1234,8 @@
 .ai-chain-result.is-active {
   color: var(--ai);
   background: color-mix(in srgb, var(--ai) 13%, transparent);
+}
+
+.recon-rail-btn {
+  width: 100%;
 }

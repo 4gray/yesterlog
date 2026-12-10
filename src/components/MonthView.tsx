@@ -6,6 +6,7 @@ import { formatDuration, formatHours, fromLocalDateKey } from "../utils/date";
 import { DayRing } from "./DayRing";
 import { MonthNavigator } from "./MonthNavigator";
 import { ProgressRing } from "./ProgressRing";
+import { Button } from "./Button";
 
 interface MonthViewProps {
   monthState: MonthState;
@@ -71,10 +72,10 @@ export const MonthView = ({
 
         <div className="month-actions">
           {onOpenRecap && (
-            <button type="button" className="calendar-recap-link" onClick={onOpenRecap}>
+            <Button type="button" variant="secondary" tone="accent" className="calendar-recap-link" onClick={onOpenRecap}>
               <Sparkles size={14} />
               Recap this month
-            </button>
+            </Button>
           )}
           {monthSavedRecaps.length > 0 && (
             <button

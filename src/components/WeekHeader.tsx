@@ -86,10 +86,10 @@ export const WeekHeader = ({
 
       <div className="week-actions">
         {onOpenRecap && (
-          <button type="button" className="calendar-recap-link" onClick={onOpenRecap}>
+          <Button type="button" variant="secondary" tone="accent" className="calendar-recap-link" onClick={onOpenRecap}>
             <Sparkles size={14} />
             Recap this week
-          </button>
+          </Button>
         )}
         {savedRecapCount > 0 && (
           <button

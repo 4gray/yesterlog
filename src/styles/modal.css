@@ -102,23 +102,6 @@
   gap: 8px;
 }
 
-.modal-close {
-  display: grid;
-  place-items: center;
-  width: var(--icon-btn);
-  height: var(--icon-btn);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--muted);
-  transition: color 150ms ease, border-color 150ms ease;
-}
-
-.modal-close:hover {
-  color: var(--text-bright);
-  border-color: var(--border-strong);
-}
-
 .modal-body {
   padding: 22px 24px;
 }
@@ -963,48 +946,7 @@
   gap: 10px;
 }
 
-.modal-cancel {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 10px 16px;
-  transition: border-color 150ms ease, color 150ms ease;
-}
-
-.modal-cancel:hover {
-  color: var(--text-strong);
-  border-color: var(--border-strong);
-}
-
 /* destructive action, anchored to the left of the footer */
-.modal-delete-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--red-soft);
-  background: none;
-  border: 1px solid rgba(255, 139, 132, 0.32);
-  border-radius: var(--radius-md);
-  padding: 10px 14px;
-  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
-}
-
-.modal-delete-action:hover:not(:disabled) {
-  color: var(--on-accent);
-  background: var(--red-strong);
-  border-color: var(--red-strong);
-}
-
-.modal-delete-action:disabled {
-  opacity: 0.55;
-}
 
 /* ============================ ticket details ============================ */
 .ticket-details-panel {
@@ -1690,31 +1632,6 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-
-.modal-copy-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 10px 14px;
-  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
-}
-
-.modal-copy-action:hover:not(:disabled) {
-  color: var(--text-strong);
-  border-color: var(--blue);
-  background: color-mix(in srgb, var(--blue) 9%, transparent);
-}
-
-.modal-copy-action:disabled {
-  opacity: 0.55;
 }
 
 .data-transfer-dialog { padding: 24px; width: min(620px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }

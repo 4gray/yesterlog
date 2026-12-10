@@ -8,6 +8,7 @@ import { Modal } from "./Modal";
 import { EpicPill } from "./EpicPill";
 import { IssueTypeBadge } from "./IssueTypeBadge";
 import { TicketStatusBadge } from "./TicketStatusBadge";
+import { Button } from "./Button";
 
 export interface TicketDetailsDialogProps {
   issueKey: string;
@@ -90,9 +91,9 @@ export const TicketDetailsDialog = ({
           </div>
           <div className="modal-head-actions">
             {isLoading ? <Loader2 className="spin" size={16} /> : null}
-            <button type="button" className="modal-close" onClick={onClose} aria-label="Close ticket details">
+            <Button variant="icon" onClick={onClose} aria-label="Close ticket details">
               <X size={16} strokeWidth={2} />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -188,9 +189,9 @@ export const TicketDetailsDialog = ({
         <div className="modal-foot">
           <span className="modal-foot-hint">READ-ONLY JIRA DETAILS</span>
           <div className="modal-foot-actions">
-            <button type="button" className="modal-cancel" onClick={onClose}>
+            <Button variant="secondary" onClick={onClose}>
               Close
-            </button>
+            </Button>
           </div>
         </div>
     </Modal>

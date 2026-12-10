@@ -280,9 +280,9 @@ const ReviewDialogFrame = ({ title, eyebrow, onClose, children, footerHint, acti
         <span className="modal-title">{title}</span>
         {eyebrow ? <span className="modal-day">{eyebrow}</span> : null}
       </div>
-      <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+      <Button variant="icon" onClick={onClose} aria-label="Close">
         <X size={14} strokeWidth={2.2} />
-      </button>
+      </Button>
     </div>
     <div className="modal-body review-dialog-body">{children}</div>
     <div className="modal-foot">
@@ -660,7 +660,7 @@ export const ReviewView = ({
               {isSyncing ? <Loader2 className="spin" size={14} /> : <RotateCw size={14} strokeWidth={2} />}
               Sync
             </Button>
-            <Button variant="primary" className="review-log-button" onClick={openLogDialog} disabled={isLogging || selectedIds.length === 0}>
+            <Button variant="primary" tone="purple" className="review-log-button" onClick={openLogDialog} disabled={isLogging || selectedIds.length === 0}>
               {isLogging ? <Loader2 className="spin" size={15} /> : <Check size={15} strokeWidth={2.4} />}
               Log {selectedIds.length} {selectedIds.length === 1 ? "session" : "sessions"}
             </Button>
@@ -697,7 +697,7 @@ export const ReviewView = ({
             label: ownershipFilterCopy[filter]
           }))}
         />
-        <Tooltip text="How review time is estimated"><Button variant="icon" className="review-info-button" onClick={() => setDialog({ kind: "estimate-info" })} aria-label="How review time is estimated">
+        <Tooltip text="How review time is estimated"><Button variant="icon" size="lg" onClick={() => setDialog({ kind: "estimate-info" })} aria-label="How review time is estimated">
           <CircleHelp size={15} strokeWidth={2} />
         </Button></Tooltip>
         <span className="review-filter-hint">
@@ -856,9 +856,9 @@ export const ReviewView = ({
           footerHint="NO JIRA WORKLOGS ARE CREATED UNTIL YOU CONFIRM"
           actions={
             <>
-              <button type="button" className="modal-cancel" onClick={() => setDialog(undefined)} disabled={isLogging}>
+              <Button variant="secondary" onClick={() => setDialog(undefined)} disabled={isLogging}>
                 Cancel
-              </button>
+              </Button>
               <Button variant="primary" onClick={confirmLog} disabled={!canConfirmLog || isLogging}>
                 {isLogging ? <Loader2 className="spin" size={15} /> : null}
                 CREATE {logPreview.length} {logPreview.length === 1 ? "WORKLOG" : "WORKLOGS"}
@@ -890,9 +890,9 @@ export const ReviewView = ({
           footerHint="THIS ONLY CHANGES THE TARGET MODE; IT DOES NOT WRITE TO JIRA"
           actions={
             <>
-              <button type="button" className="modal-cancel" onClick={() => setDialog(undefined)}>
+              <Button variant="secondary" onClick={() => setDialog(undefined)}>
                 Cancel
-              </button>
+              </Button>
               <Button variant="primary" onClick={confirmTargetMode}>
                 {dialog.mode === targetMode ? "Keep target" : "Use target"}
               </Button>

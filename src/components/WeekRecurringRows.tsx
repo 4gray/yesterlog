@@ -92,7 +92,7 @@ export const PendingRecurringCard = ({ pending, onConfirm, onSkip }: PendingRecu
           <div className="rec-pending-bar">
             <span className="rec-pending-meta">{pending.localTime}</span>
             <span className="rec-pending-actions">
-              <Button variant="icon" className="rec-icon-btn is-confirm" onClick={confirm} title={`Log ${durLabel} locally`} aria-label={`Log ${durLabel} locally`}>
+              <Button variant="icon" tone="amber" className="rec-icon-btn" onClick={confirm} title={`Log ${durLabel} locally`} aria-label={`Log ${durLabel} locally`}>
                 <Check size={14} strokeWidth={2.4} />
               </Button>
               <Tooltip text="Cancel"><Button variant="icon" className="rec-icon-btn" onClick={() => setEditing(false)} aria-label="Cancel editing">
@@ -107,7 +107,7 @@ export const PendingRecurringCard = ({ pending, onConfirm, onSkip }: PendingRecu
             {pending.localTime} · {durLabel}
           </span>
           <span className="rec-pending-actions">
-            <Button variant="icon" className="rec-icon-btn is-confirm" onClick={confirm} title={`Log ${durLabel} locally`} aria-label={`Log ${durLabel} locally`}>
+            <Button variant="icon" tone="amber" className="rec-icon-btn" onClick={confirm} title={`Log ${durLabel} locally`} aria-label={`Log ${durLabel} locally`}>
               <Check size={14} strokeWidth={2.4} />
             </Button>
             <Tooltip text="Adjust duration & note"><Button variant="icon" className="rec-icon-btn" onClick={() => setEditing(true)} aria-label="Adjust duration and note">
@@ -180,12 +180,12 @@ export const RecurringEntryRow = ({ entry, onSave, onDelete }: RecurringEntryRow
         />
         <div className="rec-pending-bar">
           {onDelete && (
-            <Tooltip text="Delete this entry"><Button variant="icon" className="rec-icon-btn is-danger" onClick={() => void onDelete(entry.eventId, entry.dateKey)} aria-label={`Delete ${entry.title}`}>
+            <Tooltip text="Delete this entry"><Button variant="icon" tone="danger" className="rec-icon-btn" onClick={() => void onDelete(entry.eventId, entry.dateKey)} aria-label={`Delete ${entry.title}`}>
               <Trash2 size={14} strokeWidth={2} />
             </Button></Tooltip>
           )}
           <span className="rec-pending-actions">
-            <Button variant="icon" className="rec-icon-btn is-confirm" onClick={save} title={`Save ${formatWeekRecurringMinutes(minutes)}`} aria-label={`Save ${formatWeekRecurringMinutes(minutes)}`}>
+            <Button variant="icon" tone="amber" className="rec-icon-btn" onClick={save} title={`Save ${formatWeekRecurringMinutes(minutes)}`} aria-label={`Save ${formatWeekRecurringMinutes(minutes)}`}>
               <Check size={14} strokeWidth={2.4} />
             </Button>
             <Tooltip text="Cancel"><Button variant="icon" className="rec-icon-btn" onClick={cancel} aria-label="Cancel editing">

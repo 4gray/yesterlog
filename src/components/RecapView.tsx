@@ -91,8 +91,8 @@ const StructuredBlock = ({ theme, format, detail, readOnly, onSources, onUpdate 
       {editing ? <input className="recap-edit-name" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
         : <h2>{theme.name}</h2>}
       <span className="recap-theme-metric">{theme.pullRequestCount} PRs · {theme.ticketCount} tickets · {formatReconDuration(theme.hours * 60)}</span>
-      <Button variant="secondary" className="recap-source-btn" onClick={onSources}><Link2 size={12} /> Sources</Button>
-      {!readOnly && <Button variant="icon" className="recap-icon-btn" aria-label={editing ? "Cancel editing" : `Edit ${theme.name}`} onClick={() => { setDraft(theme); setEditing((value) => !value); }}>{editing ? <X size={14} /> : <Pencil size={14} />}</Button>}
+      <Button variant="secondary" size="sm" tone="accent" onClick={onSources}><Link2 size={12} /> Sources</Button>
+      {!readOnly && <Button variant="icon" aria-label={editing ? "Cancel editing" : `Edit ${theme.name}`} onClick={() => { setDraft(theme); setEditing((value) => !value); }}>{editing ? <X size={14} /> : <Pencil size={14} />}</Button>}
     </header>
     <div className="recap-theme-body">
       {(copy.lead || copy.version) && (editing
@@ -144,8 +144,8 @@ const NarrativeReport = ({ draft, format, detail, readOnly, onSources, onUpdate 
   return <article className="recap-report">
     <header className="recap-report-tools">
       <div><strong>Continuous report</strong><span>{draft.themes.length} grounded {draft.themes.length === 1 ? "workstream" : "workstreams"} woven into one document</span></div>
-      <Button variant="secondary" className="recap-source-btn" onClick={onSources}><Link2 size={12} /> Review sources</Button>
-      {!readOnly && <Button variant="secondary" className="recap-source-btn" aria-label={editing ? "Cancel report editing" : "Edit report"} onClick={() => {
+      <Button variant="secondary" size="sm" tone="accent" onClick={onSources}><Link2 size={12} /> Review sources</Button>
+      {!readOnly && <Button variant="secondary" size="sm" tone="accent" aria-label={editing ? "Cancel report editing" : "Edit report"} onClick={() => {
         setWorkingCopy(source);
         setEditing((value) => !value);
       }}>{editing ? <X size={13} /> : <Pencil size={13} />} {editing ? "Cancel" : "Edit report"}</Button>}
@@ -180,9 +180,9 @@ const SourceDrawer = ({ draft, themeId, onClose, onOpenCalendar }: {
   }));
   const title = scopedTheme ? `${scopedTheme.name} evidence` : "Report evidence";
   return <Modal label={title} onClose={onClose} overlayClassName="is-drawer" panelClassName="recap-source-drawer">
-      <header><Link2 size={15} /><h2>{title}</h2><Button variant="icon" className="recap-icon-btn" onClick={onClose} aria-label="Close sources"><X size={16} /></Button>
+      <header><Link2 size={15} /><h2>{title}</h2><Button variant="icon" onClick={onClose} aria-label="Close sources"><X size={16} /></Button>
         <div className="recap-source-summary"><strong>{formatReconDuration(totalHours * 60)}</strong><span>time reconstructed</span><p>{scopedTheme ? "This workstream is grounded in the items below." : "The report is grounded in the items below. Nothing is invented."}</p></div>
-        <button type="button" className="recap-calendar-link" onClick={onOpenCalendar}>Open interval in the calendar →</button>
+        <Button variant="secondary" size="sm" tone="accent" className="recap-calendar-link" onClick={onOpenCalendar}>Open interval in the calendar →</Button>
       </header>
       <div className="recap-source-list">{groups.map(({ theme, sources }) => sources.length ? <section key={theme.id}><h3>{theme.name} <span>{sources.length}</span></h3>{sources.map((item) => {
         const url = item.issueUrl ?? item.pullRequestUrl;
@@ -216,12 +216,12 @@ export const RecapView = ({ workspace: ws, onOpenCalendar }: RecapViewProps) => 
       eyebrow={`RECAP · ${ws.interval.label.toUpperCase()}`}
       figure={draft?.themes.length ? formatReconDuration(Math.round(draft.themes.reduce((sum, theme) => sum + theme.hours, 0) * 60)) : "—"}
       caption={draft?.themes.length ? `across ${draft.themes.length} ${draft.themes.length === 1 ? "workstream" : "workstreams"}` : ws.isLoading ? "Reading local history…" : "Nothing logged in this period yet"}
-      controls={<><button type="button" className="recap-secondary recap-brag-toggle" onClick={() => setBragOpen(true)} aria-expanded={bragOpen}><Bookmark size={14} /> Brag doc</button><Menu label="Export recap" align="end" trigger={<button type="button" className="recap-secondary" disabled={!draft}><Download size={14} /> Export</button>} items={[
+      controls={<><Button variant="secondary" size="sm" className="recap-brag-toggle" onClick={() => setBragOpen(true)} aria-expanded={bragOpen}><Bookmark size={14} /> Brag doc</Button><Menu label="Export recap" align="end" trigger={<Button variant="secondary" size="sm" disabled={!draft}><Download size={14} /> Export</Button>} items={[
           { id: "copy", label: "Copy text", icon: <Copy size={14} />, onSelect: () => void copy() },
           { id: "markdown", label: "Download Markdown", icon: <FileDown size={14} />, onSelect: download },
           { id: "print", label: "Print / Save PDF", icon: <Printer size={14} />, onSelect: print }
         ]} />
-        {ws.selectedSaved ? <><button className="recap-secondary" onClick={ws.closeSaved}><ChevronLeft size={14} /> Back to draft</button><button className="recap-primary" onClick={ws.duplicateSaved} disabled={ws.isLoading || ws.record?.intervalKey !== ws.selectedSaved.version.interval.key}><Copy size={14} /> Duplicate as draft</button></> : <button className="recap-primary" onClick={ws.saveCurrent} disabled={!draft || ws.isGenerating}><Save size={14} /> Save to brag doc</button>}</>}
+        {ws.selectedSaved ? <><Button variant="secondary" size="sm" onClick={ws.closeSaved}><ChevronLeft size={14} /> Back to draft</Button><Button variant="primary" size="sm" onClick={ws.duplicateSaved} disabled={ws.isLoading || ws.record?.intervalKey !== ws.selectedSaved.version.interval.key}><Copy size={14} /> Duplicate as draft</Button></> : <Button variant="primary" size="sm" onClick={ws.saveCurrent} disabled={!draft || ws.isGenerating}><Save size={14} /> Save to brag doc</Button>}</>}
     />
     <div className="recap-layout">
       <aside className="recap-controls">
@@ -234,11 +234,11 @@ export const RecapView = ({ workspace: ws, onOpenCalendar }: RecapViewProps) => 
         <div className="recap-grounding"><img src={appIcon} alt="" /><p>{grounding}</p></div>
       </aside>
       <main className={`recap-document ${ws.isGenerating ? "is-generating" : ""}`}>
-        {ws.isLoading ? <div className="recap-empty"><Loader2 className="spin" /><h2>Reading local history…</h2></div> : !draft?.themes.length ? <EmptyState className="recap-empty" icon={<Sparkles size={30} />} title={`No reconstructed work in ${ws.interval.shortLabel}`} hint="Recap only reads weeks already cached in Yesterlog. Open the calendar and sync the weeks you want to include." action={<Button variant="secondary" className="recap-secondary" onClick={onOpenCalendar}>Open calendar</Button>} /> : <>
+        {ws.isLoading ? <div className="recap-empty"><Loader2 className="spin" /><h2>Reading local history…</h2></div> : !draft?.themes.length ? <EmptyState className="recap-empty" icon={<Sparkles size={30} />} title={`No reconstructed work in ${ws.interval.shortLabel}`} hint="Recap only reads weeks already cached in Yesterlog. Open the calendar and sync the weeks you want to include." action={<Button variant="secondary" size="sm" onClick={onOpenCalendar}>Open calendar</Button>} /> : <>
           {coverageNote && <div className={`recap-coverage-warning is-${draft.coverage.status ?? "partial"}`}><div><strong>Partial history</strong><p>{coverageNote}</p></div><button type="button" onClick={onOpenCalendar}>Review cached weeks</button></div>}
           <div className="recap-doc-eyebrow">{meta.eyebrow} · {draft.interval.label}</div><h1>{recapTitle(ws.format, draft.interval, draft.themes, draft.coverage)}</h1><p className="recap-doc-sub">{meta.sub}</p>
-          <div className="recap-generation-row" aria-busy={ws.isGenerating}>{!ws.selectedSaved && <><button className="recap-secondary" onClick={ws.refreshActivity} disabled={ws.isGenerating} title="Rebuild from cached Jira, Bitbucket and local activity">{ws.isRefreshing ? <Loader2 className="spin" size={13} /> : <RefreshCw size={13} />} {ws.isRefreshing ? "Refreshing activity" : `Refresh activity${ws.newEvidenceCount ? ` (${ws.newEvidenceCount})` : ""}`}</button>
-            {ws.canEnhanceWithAi && <button className="recap-secondary recap-ai-action" onClick={ws.rewriteWithAi} disabled={ws.isGenerating}><Sparkles className={ws.isRewriting ? "spin" : ""} size={13} /> {ws.isRewriting ? "Writing new version" : "Rewrite with AI"}</button>}</>}
+          <div className="recap-generation-row" aria-busy={ws.isGenerating}>{!ws.selectedSaved && <><Button variant="secondary" size="sm" onClick={ws.refreshActivity} disabled={ws.isGenerating} title="Rebuild from cached Jira, Bitbucket and local activity">{ws.isRefreshing ? <Loader2 className="spin" size={13} /> : <RefreshCw size={13} />} {ws.isRefreshing ? "Refreshing activity" : `Refresh activity${ws.newEvidenceCount ? ` (${ws.newEvidenceCount})` : ""}`}</Button>
+            {ws.canEnhanceWithAi && <Button variant="secondary" size="sm" tone="accent" onClick={ws.rewriteWithAi} disabled={ws.isGenerating}><Sparkles className={ws.isRewriting ? "spin" : ""} size={13} /> {ws.isRewriting ? "Writing new version" : "Rewrite with AI"}</Button>}</>}
             {!ws.selectedSaved && ws.record && <select aria-label="Draft version" value={ws.record.activeVersion} onChange={(event) => ws.setActiveVersion(Number(event.target.value))}>{ws.record.versions.map((version) => <option key={version.version} value={version.version}>Version {version.version}</option>)}</select>}
             <span>{ws.selectedSaved ? `Saved ${new Date(ws.selectedSaved.savedAt).toLocaleDateString(APP_LOCALE, { month: "short", day: "numeric", year: "numeric" })}` : ws.isRefreshing ? "Rebuilding from cached activity" : ws.isRewriting ? "Creating a separate AI version" : `${currentFormatEnhanced ? "AI-assisted" : "Local"} ${meta.label.toLowerCase()} · ${draft.editedAt ? "edited" : "not yet saved"}`}</span>
           </div>
@@ -254,7 +254,7 @@ export const RecapView = ({ workspace: ws, onOpenCalendar }: RecapViewProps) => 
         </>}
       </main>
       {bragOpen && <button type="button" className="recap-brag-scrim" aria-label="Close brag doc" onClick={() => setBragOpen(false)} />}
-      <aside className={`recap-brag ${bragOpen ? "is-open" : ""}`}><header><Bookmark size={16} /><h2>Brag doc</h2><span>{ws.saved.length} saved</span><Button variant="icon" className="recap-icon-btn recap-brag-close" onClick={() => setBragOpen(false)} aria-label="Close brag doc"><X size={14} /></Button><p>Saved recaps stay here, on this device.</p></header><div className="recap-brag-list">
+      <aside className={`recap-brag ${bragOpen ? "is-open" : ""}`}><header><Bookmark size={16} /><h2>Brag doc</h2><span>{ws.saved.length} saved</span><Button variant="icon" className="recap-brag-close" onClick={() => setBragOpen(false)} aria-label="Close brag doc"><X size={14} /></Button><p>Saved recaps stay here, on this device.</p></header><div className="recap-brag-list">
         {!historyOnly && draft && (ws.selectedSaved
           ? <button className="recap-draft-card" onClick={ws.closeSaved}><div><code>DRAFT</code><strong>Current draft</strong><span>RETURN</span></div><p>Resume the editable report</p></button>
           : <button className="recap-draft-card"><div><code>{draft.interval.shortLabel}</code><strong>{meta.label}</strong><span>DRAFT</span></div><p><i className="recap-saved-dots">{draft.themes.map((theme) => <b key={theme.id} className={`is-${theme.colorToken}`} />)}</i>{draft.themes.length} focus {draft.themes.length === 1 ? "area" : "areas"} · editing now</p></button>)}
