@@ -34,6 +34,7 @@ import { aiConnectionFromSettings, probeOllama, type OllamaStatus } from "../api
 import { Button } from "./Button";
 import { Segmented } from "./Segmented";
 import { Switch } from "./Switch";
+import { TargetHoursInput } from "./TargetHoursInput";
 import { EmptyState } from "./EmptyState";
 import type { ThemeMode } from "./Sidebar";
 import { APP_LOCALE } from "../utils/locale";
@@ -889,13 +890,9 @@ export const SettingsView = ({
 
         <label>
           <span>Target hours</span>
-          <input
-            type="number"
-            min="1"
-            max="80"
-            step="0.5"
+          <TargetHoursInput
             value={draft.weeklyTargetHours}
-            onChange={(event) => updateField("weeklyTargetHours", Number(event.target.value))}
+            onChange={(hours) => updateField("weeklyTargetHours", hours)}
           />
         </label>
 
