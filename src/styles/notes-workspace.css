@@ -1,6 +1,5 @@
 /* Ticket Notes runs on the app theme: the --nw-* tokens alias the app tokens,
-   so the workspace follows light/dark like every other view. Only deliberate
-   constants remain literal (on-accent chip text, the dark code surface). */
+   so the workspace follows every theme like the other views. */
 
 .notes-workspace {
   --nw-page: var(--bg-sunken);
@@ -809,7 +808,7 @@
   border: 1px solid rgba(237, 196, 136, 0.1);
   border-radius: var(--radius-xl);
   background:
-    linear-gradient(180deg, rgba(237, 196, 136, 0.025), transparent 24%),
+    linear-gradient(180deg, color-mix(in srgb, var(--amber) 2.5%, transparent), transparent 24%),
     var(--nw-card);
   box-shadow:
     0 18px 54px rgba(0, 0, 0, 0.16),
@@ -928,9 +927,9 @@
 
 .notes-rich-placeholder kbd {
   padding: 1px 4px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xs);
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--bg-hover);
   color: var(--nw-secondary);
   font: inherit;
 }
@@ -996,10 +995,10 @@
   margin: 8px 0 16px;
   padding: 13px 15px;
   overflow-x: auto;
-  border: 1px solid rgba(255, 255, 255, 0.055);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: rgba(5, 6, 8, 0.62);
-  color: #c8d5ed;
+  background: var(--bg-sunken);
+  color: var(--text-strong);
   font: 12px/1.65 ui-monospace, "SF Mono", Menlo, monospace;
   tab-size: 2;
 }
@@ -1057,7 +1056,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.035);
+  border-top: 1px solid var(--line-soft);
   color: var(--nw-faint);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 9px;
@@ -1324,7 +1323,7 @@
 
 .notes-panel > footer {
   padding: 8px 12px 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.035);
+  border-top: 1px solid var(--line-soft);
   color: var(--nw-faint);
   font-size: 10px;
   line-height: 1.45;

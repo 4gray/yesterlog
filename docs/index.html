@@ -26,6 +26,9 @@ a:focus-visible{outline:2px solid #8fb0ff;outline-offset:3px;border-radius:6px}
 #download a:hover{border-color:#4a5578 !important}
 .hatch-soft{background:repeating-linear-gradient(135deg,rgba(224,164,74,.55) 0 3px,transparent 3px 7px)}
 @media (max-width:480px){.nav-links{gap:14px!important}.nav-label{display:none}}
+.mobile-only{display:none!important}
+/* Phones can't install a desktop app: swap the download buttons for a plain note. */
+@media (max-width:640px){.desktop-only{display:none!important}.mobile-only{display:flex!important}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 </head>
@@ -43,7 +46,7 @@ a:focus-visible{outline:2px solid #8fb0ff;outline-offset:3px;border-radius:6px}
     </a>
     <nav aria-label="Primary" class="nav-links" style="margin-left: auto; display: flex; align-items: center; gap: 22px">
       <a aria-label="GitHub" href="https://github.com/4gray/yesterlog" style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #9d9b95; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="flex: none; color: #cfccc6"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg><span class="nav-label">GitHub</span></a>
-      <a href="#download" style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: #0e0d09; background: #f5f3f0; text-decoration: none; padding: 9px 16px; border-radius: 9px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"></path></svg>Download</a>
+      <a href="#download" class="desktop-only" style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: #0e0d09; background: #f5f3f0; text-decoration: none; padding: 9px 16px; border-radius: 9px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"></path></svg>Download</a>
     </nav>
   </header>
 
@@ -53,11 +56,15 @@ a:focus-visible{outline:2px solid #8fb0ff;outline-offset:3px;border-radius:6px}
       <h1 style="margin: 0; font-family: 'Schibsted Grotesk', -apple-system, system-ui, sans-serif; font-weight: 800; font-size: clamp(42px, 5.6vw, 68px); line-height: 1.02; letter-spacing: -0.035em; color: #f5f3f0; text-wrap: balance">It’s Friday. Tuesday is still empty.</h1>
       <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #cfccc6; max-width: 34em; text-wrap: pretty">Yesterlog fills your Jira worklog for the days you forgot, rebuilt from your Jira history, commits and pull‑request reviews. Everything stays on your laptop.</p>
       <div style="display: flex; align-items: center; gap: 22px; flex-wrap: wrap">
-        <a href="#download" style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 11px; background: #4f7cff; color: #0e0d09; font-weight: 650; font-size: 16px; text-decoration: none">
+        <a href="#download" class="desktop-only" style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 11px; background: #4f7cff; color: #0e0d09; font-weight: 650; font-size: 16px; text-decoration: none">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"></path></svg>
           Download free
         </a>
-        <span style="font-size: 14px; color: #9d9b95">macOS, Windows, Linux. Open source, no account.</span>
+        <span class="desktop-only" style="font-size: 14px; color: #9d9b95">macOS, Windows, Linux. Open source, no account.</span>
+        <p class="mobile-only" style="margin: 0; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid #2c2a26; border-radius: 12px; background: #191816; font-size: 15px; line-height: 1.5; color: #cfccc6">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8fb0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M2 20h20"></path></svg>
+          <span><strong style="color: #f5f3f0; font-weight: 650">Desktop app.</strong> Open this page on your Mac, Windows or Linux computer to download it. Free, open source, no account.</span>
+        </p>
       </div>
     </div>
 
@@ -189,7 +196,7 @@ a:focus-visible{outline:2px solid #8fb0ff;outline-offset:3px;border-radius:6px}
   <!-- THE WEEK: real product -->
   <section style="max-width: 1160px; margin: 0 auto; padding: 104px 32px 96px; display: flex; flex-direction: column; gap: 48px">
     <h2 style="margin: 0; max-width: 18em; font-family: 'Schibsted Grotesk', -apple-system, system-ui, sans-serif; font-weight: 800; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.06; letter-spacing: -0.03em; color: #f5f3f0; text-wrap: balance">Then keep every week honest.</h2>
-    <img src="screenshots/v3.3.0/dark-week.png" width="1440" height="1000" loading="lazy" alt="Yesterlog week view: five days with logged hours per ticket, a hatched bar on days with time left to log, and the active tickets underneath" style="display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid #2c2a26">
+    <img src="screenshots/v3.5.0/dark-week.png" width="1440" height="1000" loading="lazy" alt="Yesterlog week view: five days with logged hours per ticket, a hatched bar on days with time left to log, and the active tickets underneath" style="display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid #2c2a26">
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 40px">
       <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid #2c2a26">
         <h3 style="margin: 0; font-size: 18px; font-weight: 650; color: #f5f3f0">Log in two clicks</h3>
@@ -236,6 +243,7 @@ a:focus-visible{outline:2px solid #8fb0ff;outline-offset:3px;border-radius:6px}
     <div class="timesheet-up" aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; pointer-events: none"></div>
     <div style="max-width: 1160px; margin: 0 auto; padding: 112px 32px 72px; display: flex; flex-direction: column; gap: 32px">
       <h2 style="margin: 0; font-family: 'Schibsted Grotesk', -apple-system, system-ui, sans-serif; font-weight: 800; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.06; letter-spacing: -0.03em; color: #f5f3f0">Download Yesterlog</h2>
+      <p class="mobile-only" style="margin: -12px 0 0; font-size: 15px; line-height: 1.6; color: #a3a9b8">On a phone? Yesterlog runs on your computer. Open this page there to install it.</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px">
         <a href="https://github.com/4gray/yesterlog/releases/latest" style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 20px; border: 1px solid #2b3245; border-radius: 12px; text-decoration: none; background: #12151d">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="flex: none; color: #e9e7e3"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04c-2.04.027-3.91 1.183-4.961 3.014c-2.117 3.675-.546 9.103 1.519 12.09c1.013 1.454 2.208 3.09 3.792 3.039c1.52-.065 2.09-.987 3.935-.987c1.831 0 2.35.987 3.96.948c1.637-.026 2.676-1.48 3.676-2.948c1.156-1.688 1.636-3.325 1.662-3.415c-.039-.013-3.182-1.221-3.22-4.857c-.026-3.04 2.48-4.494 2.597-4.559c-1.429-2.09-3.623-2.324-4.39-2.376c-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83c-1.207.052-2.662.805-3.532 1.818c-.78.896-1.454 2.338-1.273 3.714c1.338.104 2.715-.688 3.559-1.701"></path></svg>
