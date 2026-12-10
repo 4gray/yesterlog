@@ -14,4 +14,4 @@ Replace `docs/index.html` with the leaner landing approved on the "Yesterlog —
 - Done: `docs/index.html` rebuilt from the artboard (265 lines, was 509). On phones the GitHub nav link collapses to its icon so the header stays on one line.
 - Verified in the browser at 1440 and 375: no horizontal overflow, no console errors, images load.
 - Impeccable detector: 0 anti-patterns (was 34). Two advisories kept on purpose: the amber hatch means "unlogged time", and the grid is the timesheet motif.
-- Follow-up: retake the week screenshot after the next release (current one predates #56).
+- Done: week screenshot retaken for v3.5.0 (docs/screenshots/v3.5.0/dark-week.png); phones get a "Desktop app" note instead of the Download buttons (≤640px).
