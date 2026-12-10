@@ -398,7 +398,7 @@ export const ReconstructView = ({
 
             {railSignals.length === 0 && isActive && isSyncing && (
               <EmptyState
-                className="recon-rail-empty"
+                framed
                 icon={<Loader2 size={18} strokeWidth={2} className="spin" />}
                 title="Syncing your activity…"
                 hint="Checking Jira and Bitbucket for this day."
@@ -407,7 +407,7 @@ export const ReconstructView = ({
 
             {day.signals.length === 0 && isActive && syncState === "stale" && (
               <EmptyState
-                className="recon-rail-empty"
+                framed
                 icon={<RefreshCw size={18} strokeWidth={2} />}
                 title="Not synced yet"
                 hint="Sync your Jira and Bitbucket activity to reconstruct this day."
@@ -422,7 +422,7 @@ export const ReconstructView = ({
 
             {railSignals.length === 0 && (isWeekend || (!isSyncing && syncState !== "stale")) && (
               <EmptyState
-                className="recon-rail-empty"
+                framed
                 icon={<PlusCircle size={18} strokeWidth={2} />}
                 title={isWeekend ? "No activity this day" : "All signals placed"}
                 hint={

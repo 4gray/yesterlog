@@ -245,7 +245,7 @@ interface DaySelectorProps {
 
 const DaySelector = ({ dateOptions, value, onChange }: DaySelectorProps) => {
   if (dateOptions.length === 0) {
-    return <div className="modal-day-empty">No active working days this week.</div>;
+    return <EmptyState compact framed title="No active working days this week." />;
   }
 
   return (
@@ -792,7 +792,6 @@ export const AddTimeModal = ({
                 <div className="move-worklog-panel">
                   {!isMoveTargetSelected ? (
                     <EmptyState
-                      className="move-worklog-empty"
                       icon={<ArrowRightLeft size={20} strokeWidth={1.7} />}
                       title="Choose the correct Jira issue"
                       hint="The original worklog stays unchanged until Jira accepts the move."

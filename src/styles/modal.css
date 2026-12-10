@@ -211,15 +211,6 @@
   background: color-mix(in srgb, var(--blue) 5%, var(--bg-sunken));
 }
 
-.move-worklog-empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 20px 12px;
-  color: var(--dim);
-  text-align: center;
-}
-
 .move-worklog-route {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -914,14 +905,6 @@
 
 .modal-day-option.active strong {
   color: var(--text-bright);
-}
-
-.modal-day-empty {
-  padding: 12px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-md);
-  color: var(--dim);
-  font-size: 12px;
 }
 
 .modal-foot {

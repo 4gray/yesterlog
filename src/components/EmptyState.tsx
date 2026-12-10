@@ -10,6 +10,8 @@ export interface EmptyStateProps {
   action?: ReactNode;
   /** One left-aligned line for lists and side panels instead of the centred block. */
   compact?: boolean;
+  /** Dashed outline: marks an empty slot inside a panel or dialog. */
+  framed?: boolean;
   /** "error" colours the title for a failed load shown in place of the content. */
   tone?: "error";
   className?: string;
@@ -19,8 +21,8 @@ export interface EmptyStateProps {
  * The one empty state: icon + title + hint + optional action. Centred block by
  * default; `compact` is the inline line used inside lists, rails and panels.
  */
-export const EmptyState = ({ icon, title, hint, action, compact, tone, className }: EmptyStateProps) => {
-  const classes = ["empty-state", compact ? "is-compact" : "", tone === "error" ? "is-error" : "", className ?? ""]
+export const EmptyState = ({ icon, title, hint, action, compact, framed, tone, className }: EmptyStateProps) => {
+  const classes = ["empty-state", compact ? "is-compact" : "", framed ? "is-framed" : "", tone === "error" ? "is-error" : "", className ?? ""]
     .filter(Boolean)
     .join(" ");
   return (

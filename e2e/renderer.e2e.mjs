@@ -334,6 +334,8 @@ test("Recap edits, versions, saves, reopens, exports, and deep-links", { timeout
     assert.deepEqual(await exportMenu.getByRole("menuitem").allTextContents(), ["Copy text", "Download Markdown", "Print / Save PDF"]);
     await page.keyboard.press("Escape");
     await exportMenu.waitFor({ state: "detached" });
+    // Radix restores focus after the menu unmounts, so wait for it rather than read it once.
+    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Export", null, { timeout: 2000 }).catch(() => undefined);
     assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "Export", "focus returns to Export");
 
     await page.getByRole("button", { name: "Save to brag doc" }).click();
@@ -657,7 +659,7 @@ test("PR analytics shows chart values and searches cached PRs without changing t
     assert.ok(await page.locator(".pa-detail").isVisible());
     await search.fill("no-such-synthetic-pull-request");
     assert.equal(await page.locator(".pa-pr-title").count(), 0);
-    assert.ok(await page.locator(".pa-table-empty").isVisible());
+    assert.ok(await page.getByText("No matching pull requests in the loaded history.").isVisible());
     assert.equal(await page.locator(".pa-kpis").innerText(), totals);
     await page.getByRole("button", { name: "Clear PR search" }).click();
     assert.equal(await page.locator(".pa-register h2 .pa-badge").innerText(), originalCount);
@@ -706,6 +708,7 @@ test("PR analytics supports custom dates, repository comparison and explicit inl
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.keyboard.press("Escape");
     await page.locator(".pa-date-popover").waitFor({ state: "detached", timeout: 2000 });
+    await page.waitForFunction(() => document.activeElement?.className === "pa-date-trigger", null, { timeout: 2000 }).catch(() => undefined);
     assert.equal(await page.evaluate(() => document.activeElement?.className), "pa-date-trigger", "focus returns to the trigger");
     await page.getByRole("combobox", { name: "Compare with", exact: true }).selectOption("");
     assert.equal(await comparison.count(), 0);
