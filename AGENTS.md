@@ -37,7 +37,7 @@ This project is Yesterlog, a local Electron + React desktop app for personal Jir
 - Keep Jira API access read-only unless the user explicitly asks for write behavior. The existing Add Time flow is the intentional write surface and only creates Jira work log items.
 - Use regular Atlassian API token auth for the MVP. OAuth and scoped-token gateway support are future architecture paths, not the default setup.
 - Preserve Monday-local week calculations and the `[weekStart, weekEndExclusive)` worklog filter.
-- Use existing design tokens and component patterns in `src/styles.css`.
+- Use existing design tokens and component patterns in `src/styles.css`. `DESIGN.md` describes the visual system (tokens, type, components, do's and don'ts); keep it current when a change alters the system.
 - For UI changes, verify the rendered app, not only TypeScript compilation.
 
 ## Jira API Contracts
