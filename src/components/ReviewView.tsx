@@ -437,7 +437,7 @@ const ReviewPreviewList = ({
   onApplySessionStartedISO
 }: ReviewPreviewListProps) => {
   if (items.length === 0) {
-    return <div className="review-dialog-empty">{emptyText}</div>;
+    return <EmptyState compact framed title={emptyText} />;
   }
 
   return (

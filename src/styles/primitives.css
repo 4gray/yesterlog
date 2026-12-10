@@ -328,6 +328,18 @@
   margin-top: 0;
 }
 
+/* framed: dashed slot inside a panel or dialog */
+.empty-state.is-framed {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.empty-state.is-compact.is-framed {
+  justify-content: center;
+  padding: 12px 14px;
+  text-align: center;
+}
+
 .empty-state.is-error .empty-state-title {
   color: var(--red-soft);
 }

@@ -533,15 +533,6 @@
   grid-area: duration;
 }
 
-.review-dialog-empty {
-  padding: 18px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-md);
-  color: var(--dim);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
 .review-estimate-steps {
   color: var(--text);
   font-size: 13px;

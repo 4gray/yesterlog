@@ -657,7 +657,7 @@ test("PR analytics shows chart values and searches cached PRs without changing t
     assert.ok(await page.locator(".pa-detail").isVisible());
     await search.fill("no-such-synthetic-pull-request");
     assert.equal(await page.locator(".pa-pr-title").count(), 0);
-    assert.ok(await page.locator(".pa-table-empty").isVisible());
+    assert.ok(await page.getByText("No matching pull requests in the loaded history.").isVisible());
     assert.equal(await page.locator(".pa-kpis").innerText(), totals);
     await page.getByRole("button", { name: "Clear PR search" }).click();
     assert.equal(await page.locator(".pa-register h2 .pa-badge").innerText(), originalCount);

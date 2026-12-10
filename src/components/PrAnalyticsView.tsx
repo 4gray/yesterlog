@@ -848,7 +848,7 @@ function AnalyticsOverview({ settings, currentDate, isDemo = false }: Props) {
                 </tbody>
               </table>
               {rows.length === 0 && (
-                <p className="pa-table-empty">No matching pull requests in the loaded history.</p>
+                <EmptyState title="No matching pull requests in the loaded history." />
               )}
             </div>
             <div className="pa-pagination">

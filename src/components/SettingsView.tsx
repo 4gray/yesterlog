@@ -1227,7 +1227,7 @@ export const SettingsView = ({
 
         {recurringEvents.length === 0 ? (
           <EmptyState
-            className="recurring-empty-list"
+            framed
             title="No recurring events yet"
             hint="Add one to have Yesterlog suggest it each working day."
           />

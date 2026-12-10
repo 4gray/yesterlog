@@ -7,6 +7,7 @@ import { formatReconDuration } from "../domain/reconstruct";
 import { SHORT_WEEKDAY_LABELS, formatDuration, fromLocalDateKey, isoWeekday } from "../utils/date";
 import { useRecapPolish } from "../app/useRecapPolish";
 import { DayRing } from "./DayRing";
+import { EmptyState } from "./EmptyState";
 
 interface RecapCardProps {
   /** The previous working day's resolved summary. Absent → the card is hidden. */
@@ -100,7 +101,7 @@ export const RecapCard = ({ daySummary, settings }: RecapCardProps) => {
       {open && (
         <div className="recap-body" id="recap-body" role="region" aria-label="Yesterday's recap">
           {model.isEmpty ? (
-            <div className="recap-empty">Nothing tracked {model.weekdayLabel}.</div>
+            <EmptyState compact title={`Nothing tracked ${model.weekdayLabel}.`} />
           ) : (
             <>
               {polished && (
