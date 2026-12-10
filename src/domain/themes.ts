@@ -197,7 +197,8 @@ export const THEME_TOKEN_NAMES = [
   "--line", "--line-soft", "--border", "--border-strong", "--leader",
   "--text", "--text-bright", "--text-strong", "--muted", "--dim", "--dim-2", "--faint", "--fainter",
   "--blue", "--blue-soft", "--green", "--amber", "--amber-soft", "--red", "--red-soft", "--red-strong",
-  "--purple", "--teal", "--coral", "--on-accent", "--on-purple", "--ai", "--ring-fire",
+  "--purple", "--teal", "--coral", "--on-accent", "--on-purple", "--on-amber", "--on-teal", "--on-green",
+  "--ai", "--ring-fire",
   "--ticket-1", "--ticket-1-text", "--ticket-2", "--ticket-2-text", "--ticket-3", "--ticket-3-text",
   "--ticket-4", "--ticket-4-text", "--ticket-5", "--ticket-5-text", "--ticket-6", "--ticket-6-text"
 ] as const;
@@ -249,7 +250,10 @@ export const deriveThemeTokens = (palette: ThemePalette, mode: ThemeModeName): T
     "--teal": dark ? p.teal : readable(p.teal),
     "--coral": coral,
     "--on-accent": bestOn(p.accent, [p.onAccent, p.bg, "#ffffff"]),
-    "--on-purple": bestOn(p.purple, [p.bg, "#ffffff"]),
+    "--on-purple": bestOn(dark ? p.purple : readable(p.purple), [p.bg, "#ffffff"]),
+    "--on-amber": bestOn(p.amber, [p.bg, p.text, "#ffffff"]),
+    "--on-teal": bestOn(dark ? p.teal : readable(p.teal), [p.bg, p.text, "#ffffff"]),
+    "--on-green": bestOn(p.green, [p.bg, p.text, "#ffffff"]),
     "--ai": p.purple,
     "--ring-fire": coral
   };

@@ -198,6 +198,7 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 - **Meeting Purple** (`meeting-purple`): meetings in the activity rings and the purple button tone. On a solid purple fill text uses `--on-purple` (dark in the dark theme, white in light).
 - **Fire Coral** (`fire-coral`): firefighting time in the activity rings.
 - **Danger Red** (`danger-red`, `danger-red-soft` text, `danger-red-strong` fill): destructive actions and errors only.
+- **On-fill text** (`--on-accent`, `--on-purple`, `--on-amber`, `--on-teal`, `--on-green`): text and icons placed on a solid accent fill (buttons, checked boxes, chips). Never hard-code a dark or white color on a fill; palette themes pick the readable one per fill.
 
 ### Tertiary
 - **AI Violet** (`ai-violet`): reserved for optional AI affordances (Day Reconstruction drafts, AI settings, the `ai` button tone). Nothing else uses it.

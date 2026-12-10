@@ -26,14 +26,14 @@
   --nw-faint-3: var(--border-strong);
   --nw-blue: var(--blue);
   --nw-blue-soft: var(--blue-soft);
-  --nw-blue-hover: #5f88ff;
+  --nw-blue-hover: color-mix(in srgb, var(--blue) 88%, var(--text-bright));
   --nw-amber: var(--amber-soft);
   --nw-teal: var(--teal);
   --nw-red: var(--red-soft);
   --nw-violet: var(--purple);
-  --nw-bitbucket: #6ba8ff;
+  --nw-bitbucket: var(--blue-soft);
   --nw-slate: var(--muted);
-  --nw-cyan: #7fc8e8;
+  --nw-cyan: var(--ticket-2-text);
   position: relative;
   flex: 1;
   min-width: 0;
@@ -761,14 +761,14 @@
   padding: 0 10px;
   border-radius: var(--radius-sm);
   background: var(--amber);
-  color: #241c0e;
+  color: var(--on-amber);
   font-size: 10.5px;
   font-weight: 800;
   cursor: pointer;
 }
 
 .notes-mark-all button:hover {
-  background: color-mix(in srgb, var(--amber) 78%, #fff);
+  background: color-mix(in srgb, var(--amber) 85%, var(--text-bright));
 }
 
 .notes-editor-scroll {
@@ -1246,7 +1246,7 @@
   border: 1px solid var(--nw-control-hover) !important;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: #12201d;
+  color: var(--on-teal);
   cursor: pointer;
 }
 
@@ -1260,9 +1260,9 @@
 }
 
 .notes-pr-task .notes-checkbox[aria-pressed="true"] {
-  border-color: var(--nw-bitbucket) !important;
-  background: var(--nw-bitbucket);
-  color: #13233b;
+  border-color: var(--blue) !important;
+  background: var(--blue);
+  color: var(--on-accent);
 }
 
 .notes-checkbox:disabled {

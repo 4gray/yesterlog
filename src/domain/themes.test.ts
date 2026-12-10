@@ -77,6 +77,16 @@ describe("theme preference", () => {
   });
 });
 
+describe("native on-fill tokens", () => {
+  it("keep text on solid fills readable in Yesterlog Dark and Light", () => {
+    // values mirror styles/base.css (:root and :root.theme-light)
+    expect(contrastRatio("#241c0e", "#e0a44a")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#12201d", "#6bd0c2")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#ffffff", "#1f8a7c")).toBeGreaterThanOrEqual(4);
+    expect(contrastRatio("#0f241b", "#3ecf8e")).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe("derived tokens", () => {
   const palettes = APP_THEMES.filter((item) => !item.native);
 
@@ -106,5 +116,13 @@ describe("derived tokens", () => {
     }
     expect(contrastRatio(tokens["--dim"], tokens["--bg"]), `${item.id} --dim`).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(tokens["--on-accent"], tokens["--blue"]), `${item.id} --on-accent`).toBeGreaterThanOrEqual(3);
+    for (const [on, fill] of [
+      ["--on-purple", "--purple"],
+      ["--on-amber", "--amber"],
+      ["--on-teal", "--teal"],
+      ["--on-green", "--green"]
+    ] as const) {
+      expect(contrastRatio(tokens[on], tokens[fill]), `${item.id} ${on}`).toBeGreaterThanOrEqual(3);
+    }
   });
 });
