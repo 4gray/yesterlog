@@ -4,37 +4,178 @@
   "title": "Design System: Yesterlog",
   "extensions": {
     "colorMeta": {
-      "signal-blue": { "role": "primary", "displayName": "Signal Blue", "canonical": "#4f7cff", "tonalRamp": ["#14204a", "#1d2f6b", "#2a44a0", "#3b5fd6", "#4f7cff", "#8fb0ff", "#bfd0ff", "#e6edff"] },
-      "logged-green": { "role": "secondary", "displayName": "Logged Green", "canonical": "#3ecf8e", "tonalRamp": ["#0d3523", "#145236", "#1d7a50", "#2aa26b", "#3ecf8e", "#7fe3b6", "#b6f0d4", "#e3faef"] },
-      "pending-amber": { "role": "secondary", "displayName": "Pending Amber", "canonical": "#e0a44a", "tonalRamp": ["#3a2a10", "#5a4018", "#7f5a1f", "#9a6a16", "#e0a44a", "#edc488", "#f5dcb6", "#fcf2e3"] },
-      "ai-violet": { "role": "tertiary", "displayName": "AI Violet", "canonical": "#9c8cff", "tonalRamp": ["#221c4d", "#33296f", "#4a3aa3", "#6d4fd6", "#9c8cff", "#bdb2ff", "#dad3ff", "#f1eeff"] },
-      "ink-sepia": { "role": "neutral", "displayName": "Ink Sepia", "canonical": "#191816", "tonalRamp": ["#131210", "#191816", "#201e1b", "#262320", "#2c2a26", "#3a3731", "#75726c", "#e9e7e3"] },
-      "paper-bg": { "role": "neutral", "displayName": "Warm Paper", "canonical": "#f2f0ed", "tonalRamp": ["#211f1b", "#625d55", "#aaa49b", "#c9c4bb", "#d7d3cc", "#e7e4df", "#f2f0ed", "#ffffff"] }
+      "signal-blue": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "#4f7cff",
+        "tonalRamp": [
+          "#14204a",
+          "#1d2f6b",
+          "#2a44a0",
+          "#3b5fd6",
+          "#4f7cff",
+          "#8fb0ff",
+          "#bfd0ff",
+          "#e6edff"
+        ]
+      },
+      "logged-green": {
+        "role": "secondary",
+        "displayName": "Logged Green",
+        "canonical": "#3ecf8e",
+        "tonalRamp": [
+          "#0d3523",
+          "#145236",
+          "#1d7a50",
+          "#2aa26b",
+          "#3ecf8e",
+          "#7fe3b6",
+          "#b6f0d4",
+          "#e3faef"
+        ]
+      },
+      "pending-amber": {
+        "role": "secondary",
+        "displayName": "Pending Amber",
+        "canonical": "#e0a44a",
+        "tonalRamp": [
+          "#3a2a10",
+          "#5a4018",
+          "#7f5a1f",
+          "#9a6a16",
+          "#e0a44a",
+          "#edc488",
+          "#f5dcb6",
+          "#fcf2e3"
+        ]
+      },
+      "ai-violet": {
+        "role": "tertiary",
+        "displayName": "AI Violet",
+        "canonical": "#9c8cff",
+        "tonalRamp": [
+          "#221c4d",
+          "#33296f",
+          "#4a3aa3",
+          "#6d4fd6",
+          "#9c8cff",
+          "#bdb2ff",
+          "#dad3ff",
+          "#f1eeff"
+        ]
+      },
+      "ink-sepia": {
+        "role": "neutral",
+        "displayName": "Ink Sepia",
+        "canonical": "#191816",
+        "tonalRamp": [
+          "#131210",
+          "#191816",
+          "#201e1b",
+          "#262320",
+          "#2c2a26",
+          "#3a3731",
+          "#75726c",
+          "#e9e7e3"
+        ]
+      },
+      "paper-bg": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#f2f0ed",
+        "tonalRamp": [
+          "#211f1b",
+          "#625d55",
+          "#aaa49b",
+          "#c9c4bb",
+          "#d7d3cc",
+          "#e7e4df",
+          "#f2f0ed",
+          "#ffffff"
+        ]
+      }
     },
     "typographyMeta": {
-      "hero-figure": { "displayName": "Hero figure", "purpose": "The one big hours figure at the top of Today, Week and Month." },
-      "page-figure": { "displayName": "Page figure", "purpose": "The single figure line in PageHeader on secondary views." },
-      "eyebrow": { "displayName": "Eyebrow", "purpose": "Mono uppercase section marker above every page header." },
-      "data-mono": { "displayName": "Data mono", "purpose": "Ticket keys, durations, deltas, tooltips, shortcut hints." }
+      "hero-figure": {
+        "displayName": "Hero figure",
+        "purpose": "The one big hours figure at the top of Today, Week and Month."
+      },
+      "page-figure": {
+        "displayName": "Page figure",
+        "purpose": "The single figure line in PageHeader on secondary views."
+      },
+      "eyebrow": {
+        "displayName": "Eyebrow",
+        "purpose": "Mono uppercase section marker above every page header."
+      },
+      "data-mono": {
+        "displayName": "Data mono",
+        "purpose": "Ticket keys, durations, deltas, tooltips, shortcut hints."
+      }
     },
     "shadows": [
-      { "name": "shadow-card", "value": "0 6px 16px rgba(0, 0, 0, 0.28)", "purpose": "Tooltips and small floating chips." },
-      { "name": "shadow-raised", "value": "0 12px 30px rgba(0, 0, 0, 0.32)", "purpose": "Popovers and dropdown panels." },
-      { "name": "shadow-modal", "value": "0 24px 64px rgba(0, 0, 0, 0.55)", "purpose": "Dialogs and menus." },
-      { "name": "focus-ring", "value": "0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent)", "purpose": "Text-field focus halo, paired with a blue border." }
+      {
+        "name": "shadow-card",
+        "value": "0 6px 16px rgba(0, 0, 0, 0.28)",
+        "purpose": "Tooltips and small floating chips."
+      },
+      {
+        "name": "shadow-raised",
+        "value": "0 12px 30px rgba(0, 0, 0, 0.32)",
+        "purpose": "Popovers and dropdown panels."
+      },
+      {
+        "name": "shadow-modal",
+        "value": "0 24px 64px rgba(0, 0, 0, 0.55)",
+        "purpose": "Dialogs and menus."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent)",
+        "purpose": "Text-field focus halo, paired with a blue border."
+      }
     ],
     "motion": [
-      { "name": "overlay-in", "value": "120ms cubic-bezier(0.4, 0, 0.2, 1), opacity 0 + translateY(4px) to rest", "purpose": "Menus, popovers and hover cards entering; removed under prefers-reduced-motion." },
-      { "name": "state-change", "value": "120–150ms ease", "purpose": "Color, border and background changes on hover and selection." }
+      {
+        "name": "overlay-in",
+        "value": "120ms cubic-bezier(0.4, 0, 0.2, 1), opacity 0 + translateY(4px) to rest",
+        "purpose": "Menus, popovers and hover cards entering; removed under prefers-reduced-motion."
+      },
+      {
+        "name": "state-change",
+        "value": "120–150ms ease",
+        "purpose": "Color, border and background changes on hover and selection."
+      }
     ],
     "breakpoints": [
-      { "name": "wide", "value": "1260px" },
-      { "name": "dense-header", "value": "1200px" },
-      { "name": "medium", "value": "1100px" },
-      { "name": "narrow", "value": "860px" },
-      { "name": "compact", "value": "720px" },
-      { "name": "small", "value": "620px" },
-      { "name": "mobile", "value": "430px" }
+      {
+        "name": "wide",
+        "value": "1260px"
+      },
+      {
+        "name": "dense-header",
+        "value": "1200px"
+      },
+      {
+        "name": "medium",
+        "value": "1100px"
+      },
+      {
+        "name": "narrow",
+        "value": "860px"
+      },
+      {
+        "name": "compact",
+        "value": "720px"
+      },
+      {
+        "name": "small",
+        "value": "620px"
+      },
+      {
+        "name": "mobile",
+        "value": "430px"
+      }
     ]
   },
   "components": [
@@ -106,20 +247,45 @@
       "Signal blue is the only general-purpose accent; other hues always mean something."
     ],
     "rules": [
-      { "name": "The One Signal Rule", "body": "Signal blue is the only accent that means \"act or focus here\". Every other hue is a data meaning; never use green, amber or purple as decoration.", "section": "colors" },
-      { "name": "The Violet Fence Rule", "body": "`--ai` appears only on optional AI features. If the AI layer is off, no violet is on screen.", "section": "colors" },
-      { "name": "The Warm Neutral Rule", "body": "Neutrals are warm sepia (dark) or warm paper (light). Don't introduce cool greys or pure black/white surfaces.", "section": "colors" },
-      { "name": "The One Figure Rule", "body": "Each page header has exactly one big number. Supporting stats go into the caption or details row, not into a second figure.", "section": "typography" },
-      { "name": "The Mono Is Data Rule", "body": "Mono is for machine-ish values (keys, times, deltas, eyebrows). Never set prose, buttons or field labels in mono.", "section": "typography" },
-      { "name": "The Flat-At-Rest Rule", "body": "Content in the page never has a shadow. If it needs separation, use a rule line or one tonal step.", "section": "elevation" }
+      {
+        "name": "The One Signal Rule",
+        "body": "Signal blue is the only accent that means \"act or focus here\". Every other hue is a data meaning; never use green, amber or purple as decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Violet Fence Rule",
+        "body": "`--ai` appears only on optional AI features. If the AI layer is off, no violet is on screen.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Neutral Rule",
+        "body": "The native themes' neutrals are warm sepia (dark) or warm paper (light). Don't introduce cool greys or pure black/white surfaces into them; palette themes bring their own neutrals through the token set.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Figure Rule",
+        "body": "Each page header has exactly one big number. Supporting stats go into the caption or details row, not into a second figure.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Is Data Rule",
+        "body": "Mono is for machine-ish values (keys, times, deltas, eyebrows). Never set prose, buttons or field labels in mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "Content in the page never has a shadow. If it needs separation, use a rule line or one tonal step.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do take colors, radii and spacing from the tokens in `src/styles/base.css`; add a token before adding a new literal.",
       "Do use the shared components (`Button`, `PageHeader`, `ViewTabs`, `EmptyState`, `Segmented`, `Switch`, `Menu`, `Popover`) instead of view-local copies.",
       "Do keep one primary button and one big figure per view.",
-      "Do define a light-theme counterpart in `:root.theme-light` for every new readable color.",
+      "Do define a light-theme counterpart in `:root.theme-light` for every new readable color, and add the token to `THEME_TOKEN_NAMES` with a derivation in `deriveThemeTokens` so palette themes set it too.",
       "Do check every new view from 430px to 1440px for horizontal overflow.",
-      "Do use the amber hatch only for \"logged locally, not yet in Jira\"."
+      "Do use the amber hatch only for \"logged locally, not yet in Jira\".",
+      "Do style components with tokens only; a literal color will not follow the 16 palette themes."
     ],
     "donts": [
       "Don't add shadows to in-page content or wrap every block in a card; use rules and tonal steps.",

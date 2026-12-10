@@ -80,7 +80,7 @@ export interface AppMainViewProps {
   ticketsError: AppTicketsRouteProps["ticketsError"];
   isTesting: AppSettingsRouteProps["isTesting"];
   isTestingBitbucket: AppSettingsRouteProps["isTestingBitbucket"];
-  effectiveTheme: AppSettingsRouteProps["effectiveTheme"];
+  themeControls: AppSettingsRouteProps["themeControls"];
   updateInfo: AppSettingsRouteProps["updateInfo"];
   isCheckingUpdates: AppSettingsRouteProps["isCheckingUpdates"];
   recurringEvents: AppSettingsRouteProps["recurringEvents"];
@@ -112,7 +112,6 @@ export interface AppMainViewProps {
   hiddenReportTabs?: AppReportsRouteProps["hiddenReportTabs"];
   handleTestConnection: AppSettingsRouteProps["handleTestConnection"];
   handleTestBitbucketConnection: AppSettingsRouteProps["handleTestBitbucketConnection"];
-  selectTheme: AppSettingsRouteProps["selectTheme"];
   checkForUpdatesFromSettings: AppSettingsRouteProps["checkForUpdatesFromSettings"];
   openCurrentReleaseNotes: AppSettingsRouteProps["openCurrentReleaseNotes"];
   downloadCurrentUpdate: AppSettingsRouteProps["downloadCurrentUpdate"];
@@ -206,7 +205,7 @@ export const AppMainView = ({
   ticketsError,
   isTesting,
   isTestingBitbucket,
-  effectiveTheme,
+  themeControls,
   updateInfo,
   isCheckingUpdates,
   recurringEvents,
@@ -238,7 +237,6 @@ export const AppMainView = ({
   hiddenReportTabs,
   handleTestConnection,
   handleTestBitbucketConnection,
-  selectTheme,
   checkForUpdatesFromSettings,
   openCurrentReleaseNotes,
   downloadCurrentUpdate,
@@ -489,8 +487,7 @@ export const AppMainView = ({
         handleTestBitbucketConnection={handleTestBitbucketConnection}
         isTesting={isTesting}
         isTestingBitbucket={isTestingBitbucket}
-        effectiveTheme={effectiveTheme}
-        selectTheme={selectTheme}
+        themeControls={themeControls}
         updateInfo={updateInfo}
         isCheckingUpdates={isCheckingUpdates}
         checkForUpdatesFromSettings={checkForUpdatesFromSettings}

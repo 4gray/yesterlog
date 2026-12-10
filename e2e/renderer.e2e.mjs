@@ -551,13 +551,17 @@ test("today calendar confirms a pending recurring ritual into a committed block"
 test("settings handles theme changes and update release notes", { timeout: 60_000 }, async () => {
   await withDemoPage({ view: "settings", update: "available" }, async (page) => {
     await page.getByRole("button", { name: /Appearance/i }).click();
-    await page.getByRole("radio", { name: "Light" }).click();
+    await page.getByRole("button", { name: /Catppuccin Latte/ }).click();
     await page.waitForSelector('.app-shell[data-theme="light"]');
-    await page.waitForFunction(() => document.documentElement.classList.contains("theme-light"));
+    await page.waitForFunction(
+      () => document.documentElement.classList.contains("theme-light") && document.documentElement.dataset.palette === "catppuccin-latte"
+    );
 
-    await page.getByRole("radio", { name: "Dark" }).click();
+    await page.getByRole("button", { name: /Yesterlog Dark/ }).click();
     await page.waitForSelector('.app-shell[data-theme="dark"]');
-    await page.waitForFunction(() => document.documentElement.classList.contains("theme-dark"));
+    await page.waitForFunction(
+      () => document.documentElement.classList.contains("theme-dark") && !document.documentElement.dataset.palette
+    );
 
     await page.getByRole("button", { name: /About/i }).click();
     assert.ok(await page.getByText("v1.3.0 is available.").isVisible());

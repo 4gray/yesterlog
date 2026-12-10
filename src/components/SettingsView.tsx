@@ -8,12 +8,10 @@ import {
   FileText,
   Loader2,
   Minus,
-  Moon,
   Pencil,
   Plus,
   RefreshCw,
   ShieldCheck,
-  SunMedium,
   TestTube2,
   Trash2,
   Upload
@@ -34,9 +32,9 @@ import { aiConnectionFromSettings, probeOllama, type OllamaStatus } from "../api
 import { Button } from "./Button";
 import { Segmented } from "./Segmented";
 import { Switch } from "./Switch";
+import { ThemePicker, type ThemeControls } from "./ThemePicker";
 import { TargetHoursInput } from "./TargetHoursInput";
 import { EmptyState } from "./EmptyState";
-import type { ThemeMode } from "./Sidebar";
 import { APP_LOCALE } from "../utils/locale";
 
 export interface RecurringEventDraft {
@@ -57,8 +55,7 @@ interface SettingsViewProps {
   onTestBitbucketConnection: () => void;
   isTesting: boolean;
   isTestingBitbucket: boolean;
-  effectiveTheme: ThemeMode;
-  onSelectTheme: (theme: ThemeMode) => void;
+  themeControls: ThemeControls;
   updateInfo?: AppUpdateInfo;
   isCheckingUpdates: boolean;
   onCheckForUpdates: () => void;
@@ -315,8 +312,7 @@ export const SettingsView = ({
   onTestBitbucketConnection,
   isTesting,
   isTestingBitbucket,
-  effectiveTheme,
-  onSelectTheme,
+  themeControls,
   updateInfo,
   isCheckingUpdates,
   onCheckForUpdates,
@@ -969,27 +965,7 @@ export const SettingsView = ({
     </>
   );
 
-  const renderAppearance = () => (
-    <div className="settings-panel">
-      <div className="appearance-row">
-        <div>
-          <strong>Theme</strong>
-          <small>Follows your system setting until you pick one.</small>
-        </div>
-      </div>
-
-      <Segmented
-        label="Theme"
-        size="lg"
-        value={effectiveTheme}
-        onChange={onSelectTheme}
-        options={[
-          { value: "light", label: <><SunMedium size={14} /> Light</> },
-          { value: "dark", label: <><Moon size={14} /> Dark</> }
-        ]}
-      />
-    </div>
-  );
+  const renderAppearance = () => <ThemePicker controls={themeControls} />;
 
   const renderData = () => (
     <div className="settings-panel">

@@ -12,8 +12,7 @@ export interface AppSettingsRouteProps {
   handleTestBitbucketConnection: SettingsViewProps["onTestBitbucketConnection"];
   isTesting: SettingsViewProps["isTesting"];
   isTestingBitbucket: SettingsViewProps["isTestingBitbucket"];
-  effectiveTheme: SettingsViewProps["effectiveTheme"];
-  selectTheme: SettingsViewProps["onSelectTheme"];
+  themeControls: SettingsViewProps["themeControls"];
   updateInfo: SettingsViewProps["updateInfo"];
   isCheckingUpdates: SettingsViewProps["isCheckingUpdates"];
   checkForUpdatesFromSettings: SettingsViewProps["onCheckForUpdates"];
@@ -44,8 +43,7 @@ export const AppSettingsRoute = ({
   handleTestBitbucketConnection,
   isTesting,
   isTestingBitbucket,
-  effectiveTheme,
-  selectTheme,
+  themeControls,
   updateInfo,
   isCheckingUpdates,
   checkForUpdatesFromSettings,
@@ -75,8 +73,7 @@ export const AppSettingsRoute = ({
     onTestBitbucketConnection={handleTestBitbucketConnection}
     isTesting={isTesting}
     isTestingBitbucket={isTestingBitbucket}
-    effectiveTheme={effectiveTheme}
-    onSelectTheme={selectTheme}
+    themeControls={themeControls}
     updateInfo={updateInfo}
     isCheckingUpdates={isCheckingUpdates}
     onCheckForUpdates={checkForUpdatesFromSettings}

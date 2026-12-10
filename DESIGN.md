@@ -173,7 +173,9 @@ Yesterlog is a timesheet you keep at the end of the day, not a dashboard you wat
 
 Density is that of a native macOS tool: 13px interface text, 38px controls, a 218px sidebar, system fonts throughout. Color is functional and scarce. Neutrals carry the page; a single signal blue marks the primary action, focus and selection; a small set of meaning-bearing accents (green logged, amber pending, teal Jira, purple meetings, coral firefighting) and six ticket colors identify work. A dedicated violet belongs only to the optional AI layer.
 
-Both themes share one token set in `src/styles/base.css`. The light theme is a perceptual counterpart, not an inversion: it overrides surfaces, text and the readable "-text/-soft" accent variants, while solid fills (blue, green, amber, the danger fill) hold across themes.
+The two native themes, Yesterlog Dark and Yesterlog Light, share one token set in `src/styles/base.css`. The light theme is a perceptual counterpart, not an inversion: it overrides surfaces, text and the readable "-text/-soft" accent variants, while solid fills (blue, green, amber, the danger fill) hold across themes. The documented values below are the native themes.
+
+Sixteen more palette themes (Catppuccin, Dracula, Nord, Gruvbox, Tokyo Night, Solarized, Rosé Pine, One Dark, GitHub, Kanagawa, Everforest; from Ghostty's bundled collection) live in `src/domain/themes.ts`. Each declares only 13 base colors; `deriveThemeTokens` expands them into the same token set, so components never know which theme is on. Readable variants are pushed toward the text color until they reach 4.5:1 on the canvas, and a test checks that for every palette.
 
 **Key Characteristics:**
 - Warm sepia neutrals (never cool grey) in both themes.
@@ -212,7 +214,7 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 
 **The Violet Fence Rule.** `--ai` appears only on optional AI features. If the AI layer is off, no violet is on screen.
 
-**The Warm Neutral Rule.** Neutrals are warm sepia (dark) or warm paper (light). Don't introduce cool greys or pure black/white surfaces.
+**The Warm Neutral Rule.** The native themes' neutrals are warm sepia (dark) or warm paper (light). Don't introduce cool greys or pure black/white surfaces into them; palette themes bring their own neutrals through the token set.
 
 ## Typography
 
@@ -300,6 +302,9 @@ One `EmptyState` component: centered icon (`text-faint`), 13px/600 title, 12px `
 - **Modal:** `raised-sepia`, `xl` radius, modal shadow, 680px default width.
 - Overlays enter with a 120ms fade and 4px rise (`cubic-bezier(0.4, 0, 0.2, 1)`); `prefers-reduced-motion` removes it.
 
+### Theme picker
+Settings › Appearance lists all 18 themes as tiles (a mini preview drawn in the theme's own colors, its name, a mono LIGHT/DARK tag and six swatches), filtered by All / Dark / Light. Selected tiles get a signal-blue border and check. With "Follow system appearance" on, a tile fills the slot of its own mode, so one light and one dark tile are selected at once.
+
 ### Focus
 One keyboard focus ring for every interactive control: a 2px signal-blue outline at 2px offset on `:focus-visible`, set at zero specificity so components can pull it inward (segments use -2px). Text fields use the border + halo instead.
 
@@ -309,7 +314,8 @@ One keyboard focus ring for every interactive control: a 2px signal-blue outline
 - **Do** take colors, radii and spacing from the tokens in `src/styles/base.css`; add a token before adding a new literal.
 - **Do** use the shared components (`Button`, `PageHeader`, `ViewTabs`, `EmptyState`, `Segmented`, `Switch`, `Menu`, `Popover`) instead of view-local copies.
 - **Do** keep one primary button and one big figure per view.
-- **Do** define a light-theme counterpart in `:root.theme-light` for every new readable color.
+- **Do** define a light-theme counterpart in `:root.theme-light` for every new readable color, and add the token to `THEME_TOKEN_NAMES` with a derivation in `deriveThemeTokens` so palette themes set it too.
+- **Do** style components with tokens only; a literal color will not follow the 16 palette themes.
 - **Do** check every new view from 430px to 1440px for horizontal overflow.
 - **Do** use the amber hatch only for "logged locally, not yet in Jira".
 

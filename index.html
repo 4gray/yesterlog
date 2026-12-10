@@ -12,21 +12,31 @@
     <link rel="manifest" href="/src/assets/site.webmanifest" />
     <title>Yesterlog</title>
     <script>
-      // Resolve the theme class before first paint (stored choice, else system).
-      // useThemeMode keeps it in sync afterwards; styles key off .theme-light /
-      // .theme-dark only, so no @media duplication is needed in the CSS.
+      // Resolve the theme before first paint. useThemeMode writes the resolved
+      // tokens to "yesterlog-theme-cache"; without a cache (first launch, legacy
+      // "light"/"dark" value) only the mode class is set and base.css applies.
+      // styles key off .theme-light / .theme-dark, so no @media duplication.
       (function () {
+        var root = document.documentElement;
+        var light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        var entry = null;
+        try {
+          var cache = JSON.parse(localStorage.getItem("yesterlog-theme-cache") || "null");
+          if (cache) entry = cache.follow ? (light ? cache.light : cache.dark) : cache.fixed;
+        } catch (e) {}
+        if (entry && entry.mode) {
+          root.classList.add(entry.mode === "light" ? "theme-light" : "theme-dark");
+          var tokens = entry.tokens || {};
+          for (var name in tokens) root.style.setProperty(name, tokens[name]);
+          if (entry.tokens && Object.keys(entry.tokens).length) root.setAttribute("data-palette", entry.id);
+          return;
+        }
         var stored = null;
         try {
           stored = localStorage.getItem("yesterlog-theme");
         } catch (e) {}
-        var theme =
-          stored === "light" || stored === "dark"
-            ? stored
-            : window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
-              ? "light"
-              : "dark";
-        document.documentElement.classList.add(theme === "light" ? "theme-light" : "theme-dark");
+        var theme = stored === "light" || stored === "dark" ? stored : light ? "light" : "dark";
+        root.classList.add(theme === "light" ? "theme-light" : "theme-dark");
       })();
     </script>
   </head>
