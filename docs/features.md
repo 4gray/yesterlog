@@ -25,7 +25,7 @@ missing, and which touched tickets have no worklog yet. Personal notes stay
 local and never touch Jira.
 
 <p align="center">
-  <img src="./screenshots/v3.0.0/dark-today.png" alt="Yesterlog Today view with a daily target bar, worklog composer, recorded entries, and detected unlogged activity." width="900" />
+  <img src="./screenshots/v3.5.0/dark-today.png" alt="Yesterlog Today view with a daily target bar, worklog composer, recorded entries, and detected unlogged activity." width="900" />
 </p>
 
 ### Week — see the whole record
@@ -35,7 +35,7 @@ notes, vacation handling, and the Active Work dock. Use the compact summary or
 the aligned timeline, then drag active tickets directly onto a day.
 
 <p align="center">
-  <img src="./screenshots/v3.0.0/dark-week.png" alt="Yesterlog Week view with daily targets, worklogs, vacation handling, and an Active Work dock." width="900" />
+  <img src="./screenshots/v3.5.0/dark-week.png" alt="Yesterlog Week view with daily targets, worklogs, vacation handling, and an Active Work dock." width="900" />
 </p>
 
 ### Month — find every gap
@@ -44,7 +44,7 @@ The month calendar is color-coded by target completion. Jump directly to the
 next missing day instead of scanning Jira one week at a time.
 
 <p align="center">
-  <img src="./screenshots/v3.0.0/dark-month.png" alt="Yesterlog Month view with daily totals, target status, weekly totals, and a jump-to-next-gap action." width="900" />
+  <img src="./screenshots/v3.5.0/dark-month.png" alt="Yesterlog Month view with daily totals, target status, weekly totals, and a jump-to-next-gap action." width="900" />
 </p>
 
 ### Reconstruct — rebuild a forgotten day
@@ -60,7 +60,7 @@ drafts. Choose local [Ollama](https://ollama.com), Anthropic through the Claude
 CLI, or OpenAI through the Codex CLI. AI is off by default.
 
 <p align="center">
-  <img src="./screenshots/v3.0.0/dark-recon.png" alt="Yesterlog Reconstruct view with work signals arranged on a day timeline, visible gaps, and optional AI drafts." width="900" />
+  <img src="./screenshots/v3.5.0/dark-recon.png" alt="Yesterlog Reconstruct view with work signals arranged on a day timeline, visible gaps, and optional AI drafts." width="900" />
 </p>
 
 ### Recap — turn history into something useful
@@ -79,7 +79,7 @@ a separate AI-assisted rewrite. Export as text or Markdown, print to PDF, or
 save an immutable snapshot to the local brag doc.
 
 <p align="center">
-  <img src="./screenshots/v3.0.0/dark-recap.png" alt="Yesterlog Recap workspace with format and period controls, grounded workstreams, source links, versions, exports, and a local brag doc." width="900" />
+  <img src="./screenshots/v3.5.0/dark-recap.png" alt="Yesterlog Recap workspace with format and period controls, grounded workstreams, source links, versions, exports, and a local brag doc." width="900" />
 </p>
 
 ### Review — get credit for code review
@@ -90,7 +90,7 @@ durations, and send them to the reviewed Jira ticket or a dedicated code-review
 bucket.
 
 <p align="center">
-  <img src="./screenshots/v3.0.0/dark-review.png" alt="Yesterlog Review view with Bitbucket pull-request sessions, confidence, duration controls, and Jira logging actions." width="900" />
+  <img src="./screenshots/v3.5.0/dark-review.png" alt="Yesterlog Review view with Bitbucket pull-request sessions, confidence, duration controls, and Jira logging actions." width="900" />
 </p>
 
 ### Tickets — keep active work close
@@ -100,7 +100,7 @@ status, issue type, project context, and weekly logged hours. Open ticket
 details or jump into Add Time with the ticket preselected.
 
 <p align="center">
-  <img src="./screenshots/v3.0.0/dark-tickets.png" alt="Yesterlog Tickets view with favorites, active tickets, Jira status, project context, and quick logging." width="900" />
+  <img src="./screenshots/v3.5.0/dark-tickets.png" alt="Yesterlog Tickets view with favorites, active tickets, Jira status, project context, and quick logging." width="900" />
 </p>
 
 ### Notes — keep the context Jira cannot
@@ -114,7 +114,7 @@ strikethrough, and code. Scratchpad changes save automatically on the device
 and are never included in Jira writes or AI briefing prompts.
 
 <p align="center">
-  <img src="./screenshots/v3.1.0/dark-notes.png" alt="Yesterlog Notes workspace with local notebooks, Jira-linked notes, and structured to-dos." width="900" />
+  <img src="./screenshots/v3.5.0/dark-notes.png" alt="Yesterlog Notes workspace with local notebooks, Jira-linked notes, and structured to-dos." width="900" />
 </p>
 
 ### Reports — understand the recorded shape
@@ -124,7 +124,7 @@ target, ticket totals, billable percentage, work composition, approximate focus
 blocks, and week-over-week change. Full saved-data backups are available in Settings.
 
 <p align="center">
-  <img src="./screenshots/v3.0.0/dark-reports.png" alt="Yesterlog Reports view with weekly metrics, charts, and per-ticket breakdowns." width="900" />
+  <img src="./screenshots/v3.5.0/dark-reports.png" alt="Yesterlog Reports view with weekly metrics, charts, and per-ticket breakdowns." width="900" />
 </p>
 
 ### Settings — make it yours
@@ -135,7 +135,7 @@ export or restore all saved data, import older CSV personal notes, and use light
 dark, or system appearance.
 
 <p align="center">
-  <img src="./screenshots/v3.0.0/dark-settings.png" alt="Yesterlog Settings view with connection, tracking, recurring, appearance, data, and about sections." width="900" />
+  <img src="./screenshots/v3.5.0/dark-settings.png" alt="Yesterlog Settings view with connection, tracking, recurring, appearance, data, and about sections." width="900" />
 </p>
 
 ## Detailed capabilities
