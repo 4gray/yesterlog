@@ -67,13 +67,13 @@ by Atlassian.
 - GitHub social preview: `docs/media/yesterlog-github-social-preview.png`
   - 1280×640 (2:1), 253 KB; GitHub limit: below 1 MB.
 - Release screenshots:
-  - `docs/screenshots/v3.0.0/dark-today.png`
-  - `docs/screenshots/v3.0.0/dark-week.png`
-  - `docs/screenshots/v3.0.0/dark-month.png`
-  - `docs/screenshots/v3.0.0/dark-reports.png`
-  - `docs/screenshots/v3.0.0/dark-settings.png`
+  - `docs/screenshots/v3.5.0/dark-today.png`
+  - `docs/screenshots/v3.5.0/dark-week.png`
+  - `docs/screenshots/v3.5.0/dark-month.png`
+  - `docs/screenshots/v3.5.0/dark-reports.png`
+  - `docs/screenshots/v3.5.0/dark-settings.png`
 
-The icon is 512×512 and below the Store's 256 KB limit. Version 3.0.0 is the
+The icon is 512×512 and below the Store's 256 KB limit. Version 3.5.0 is the
 latest repository media set containing all five requested views. The listed
 screenshots fit the Store's size and aspect-ratio limits. Re-capture or confirm
 them from the final Snap on Ubuntu before promoting the snap to stable.
