@@ -28,7 +28,7 @@ interface ReportsViewProps {
 /**
  * Reports is a parent section for time reports: Summary is the landing page,
  * and Composition / Focus / Trends are insight sub-pages selected from the
- * in-view tab strip. Bitbucket pages (review effort, PR analytics) live under
+ * in-view tab strip. Bitbucket pages (sessions, review effort) live under
  * Review. Every page shares the same scroll container so switching tabs keeps
  * the layout.
  */

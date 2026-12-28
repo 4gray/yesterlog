@@ -1,5 +1,7 @@
 # Move Code review and PR analytics from Reports into Review
 
+> The PR analytics tab was later removed, see `remove-pr-analytics.md`.
+
 ## Goal
 Reports is about time (Summary, Composition, Focus, Trends). The two Bitbucket pages
 (weekly Code review report, PR analytics) move under the Review view, which is already

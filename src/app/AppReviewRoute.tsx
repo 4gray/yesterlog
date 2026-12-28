@@ -7,8 +7,6 @@ export interface AppReviewRouteProps {
   reviewTab: ReviewViewProps["reviewTab"];
   onReviewTabChange: ReviewViewProps["onReviewTabChange"];
   weekState: ReviewViewProps["weekState"];
-  currentDate: Date;
-  isDemo?: boolean;
   onOpenRecap?: ReviewViewProps["onOpenRecap"];
   weekKey: ReviewViewProps["weekKey"];
   weekStartISO: ReviewViewProps["weekStartISO"];
@@ -32,8 +30,6 @@ export const AppReviewRoute = ({
   reviewTab,
   onReviewTabChange,
   weekState,
-  currentDate,
-  isDemo,
   onOpenRecap,
   weekKey,
   weekStartISO,
@@ -56,8 +52,6 @@ export const AppReviewRoute = ({
     reviewTab={reviewTab}
     onReviewTabChange={onReviewTabChange}
     weekState={weekState}
-    currentDate={currentDate}
-    isDemo={isDemo}
     onOpenRecap={onOpenRecap}
     weekKey={weekKey}
     weekStartISO={weekStartISO}

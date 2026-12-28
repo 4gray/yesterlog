@@ -17,10 +17,6 @@ vi.mock("../components/ReportsReviews", () => ({
   )
 }));
 
-vi.mock("../components/PrAnalyticsView", () => ({
-  PrAnalyticsView: () => <section data-testid="pr-analytics" />
-}));
-
 vi.mock("../components/ReviewView", () => ({
   ReviewView: (props: Record<string, unknown>) => {
     reviewViewProps.push(props);
@@ -94,7 +90,6 @@ const baseProps = (): AppReviewRouteProps => ({
   reviewTab: "sessions",
   onReviewTabChange: noop,
   weekState,
-  currentDate: new Date("2026-06-17T12:00:00"),
   weekKey: "2026-06-15",
   weekStartISO: "2026-06-15T00:00:00.000Z",
   settings,
@@ -178,22 +173,19 @@ describe("AppReviewRoute", () => {
     );
   });
 
-  it("hosts the Bitbucket pages as tabs: Sessions, Effort and PR analytics", () => {
+  it("hosts the Bitbucket pages as tabs: Sessions and Effort", () => {
     const onReviewTabChange = vi.fn();
     renderRoute({ reviewTab: "effort", onReviewTabChange });
 
     const tabs = [...container.querySelectorAll("[role='tab']")].map((tab) => tab.textContent);
-    expect(tabs).toEqual(["Sessions", "Effort", "PR analytics"]);
+    expect(tabs).toEqual(["Sessions", "Effort"]);
     expect(container.querySelector("[aria-selected='true']")?.textContent).toBe("Effort");
     expect(container.querySelector("[data-testid='review-effort']")?.getAttribute("data-has-result")).toBe("true");
     expect(container.querySelector("[data-testid='review-view']")).toBeNull();
 
     act(() => {
-      (container.querySelectorAll("[role='tab']")[2] as HTMLButtonElement).click();
+      (container.querySelectorAll("[role='tab']")[0] as HTMLButtonElement).click();
     });
-    expect(onReviewTabChange).toHaveBeenCalledWith("pr-analytics");
-
-    renderRoute({ reviewTab: "pr-analytics" });
-    expect(container.querySelector("[data-testid='pr-analytics']")).not.toBeNull();
+    expect(onReviewTabChange).toHaveBeenCalledWith("sessions");
   });
 });
