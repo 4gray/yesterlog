@@ -1,6 +1,7 @@
 import { memo, type PointerEvent as ReactPointerEvent } from "react";
 import { formatClock } from "../utils/date";
 import { minuteToLabel, type CalendarItem } from "../domain/dayCalendar";
+import { CONFIDENCE_LABEL } from "./ghostPrefill";
 import type { DragKind } from "./useDayCalendarInteraction";
 
 interface CalendarBlockProps {
@@ -64,8 +65,8 @@ const detailFor = (item: CalendarItem) => {
 
 /**
  * A single positioned block on the day grid. Worklogs and confirmed recurring events
- * are draggable (move) with top/bottom resize handles; notes and ghosts fall back to
- * click-to-edit / promote.
+ * are draggable (move) with top/bottom resize handles; ghosts can be dragged or clicked to
+ * accept them; notes are click-to-edit.
  * Memoized: non-dragged blocks skip re-render while another block is being dragged.
  */
 const CalendarBlockImpl = ({
@@ -98,23 +99,26 @@ const CalendarBlockImpl = ({
   const canResizeEnd = Boolean(resizeEnd && onBlockDrag);
   const canResize = canResizeStart || canResizeEnd;
   const allocation = item.worklog?.allocation;
+  const signal = item.signal;
 
   return (
     <div
       role="button"
       tabIndex={preview ? -1 : 0}
       aria-hidden={preview || undefined}
-      className={`cal-block cal-block--${item.colorRole} cal-block--${item.kind}${compact ? " is-compact" : ""}${minimal ? " is-minimal" : ""}${canMove ? " is-draggable" : ""}${canResize ? " is-resizable" : ""}${dragging ? " is-dragging" : ""}${relocating ? " is-relocating" : ""}${preview ? " is-cross-day-preview" : ""}${duplicatePreview ? " is-duplicate-preview" : ""}`}
+      className={`cal-block cal-block--${item.colorRole} cal-block--${item.kind}${compact ? " is-compact" : ""}${minimal ? " is-minimal" : ""}${canMove ? " is-draggable" : ""}${canResize ? " is-resizable" : ""}${dragging ? " is-dragging" : ""}${relocating ? " is-relocating" : ""}${preview ? " is-cross-day-preview" : ""}${duplicatePreview ? " is-duplicate-preview" : ""}${signal ? ` is-confidence-${signal.confidence}` : ""}`}
       style={{ top: `${top}px`, height: `${Math.max(height, 1)}px`, left, width }}
       data-worklog-id={item.worklog && !allocation && !preview ? item.worklog.id : undefined}
       title={
         allocation
           ? `${title} · ${detail ?? "Jira worklog"} · ${allocation.isApproximate ? "estimated" : "chosen"} bulk allocation ${allocation.partIndex}/${allocation.partCount}`
-          : detail
-            ? `${title} · ${detail}`
-            : title
+          : signal
+            ? `Suggested: ${title} · ${signal.title} · ${signal.sub} · ${CONFIDENCE_LABEL[signal.confidence]}`
+            : detail
+              ? `${title} · ${detail}`
+              : title
       }
-      // Draggable blocks start a move on pointerdown; static blocks (notes/ghosts) still
+      // Draggable blocks start a move on pointerdown; static blocks (notes) still
       // stop propagation so the pointerdown doesn't reach the track and start a create.
       onPointerDown={canMove ? (event) => onBlockDrag!(event, item, "move") : (event) => event.stopPropagation()}
       onClick={canMove ? undefined : () => onSelect(item)}
@@ -143,7 +147,8 @@ const CalendarBlockImpl = ({
         {detail && !compact && <span className="cal-block-detail">{detail}</span>}
       </span>
       <span className="cal-block-meta">
-        {minuteToLabel(labelStartMin)}–{minuteToLabel(labelEndMin)} · {formatClock(durationSeconds)}
+        {!(signal && compact) && `${minuteToLabel(labelStartMin)}–${minuteToLabel(labelEndMin)} · `}
+        {signal ? `~${formatClock(durationSeconds)} · ${signal.confidence}` : formatClock(durationSeconds)}
       </span>
       {canResizeEnd && (
         <span

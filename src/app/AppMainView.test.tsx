@@ -100,8 +100,9 @@ const weekState = {
   weekEndExclusiveISO: "2026-06-22T00:00:00.000Z",
   weekRangeLabel: "Jun 15-21",
   trackedWeekHours: 12,
-  dailyTargetHours: 8
-} as AppMainViewProps["weekState"];
+  dailyTargetHours: 8,
+  days: []
+} as unknown as AppMainViewProps["weekState"];
 
 const monthState = { monthLabel: "June 2026" } as AppMainViewProps["monthState"];
 

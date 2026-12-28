@@ -3,6 +3,7 @@ import type { JiraWorklog, PendingRecurringOccurrence, PersonalNote, RecurringEn
 import type { ReconstructSignal } from "./reconstruct";
 import {
   buildCommittedItems,
+  buildDaySuggestions,
   buildGhostItems,
   buildPendingRecurringItems,
   ceilingForStart,
@@ -351,6 +352,45 @@ describe("buildGhostItems", () => {
 
   it("keeps keyless signals (nothing to dedup against)", () => {
     expect(buildGhostItems([signal({ key: "" })], new Set(["X-1"]))).toHaveLength(1);
+  });
+});
+
+describe("buildDaySuggestions", () => {
+  const signal = (over: Partial<ReconstructSignal>): ReconstructSignal => ({
+    id: "s",
+    kind: "commit",
+    key: "X-1",
+    title: "Coding",
+    sub: "",
+    durationMinutes: 60,
+    isMarker: false,
+    confidence: "med",
+    startHour: 9,
+    naiveDescription: "Coding — 2 commits.",
+    ...over
+  });
+  const log = (issueKey: string, comment?: string) =>
+    ({ id: issueKey, issueKey, comment, started: "2026-06-18T06:00:00.000Z", timeSpentSeconds: 600 }) as JiraWorklog;
+
+  it("places suggestions in free time without overlapping logged time or each other", () => {
+    const occupied = [committed("a", 540, 600)]; // 9–10
+    const placed = buildDaySuggestions([signal({ id: "a" }), signal({ id: "b", key: "X-2" })], [], occupied);
+    expect(placed).toHaveLength(2);
+    expect(placed.every((item) => !overlapsCommitted(item.startMin, item.endMin, occupied))).toBe(true);
+    expect(rangesOverlap(placed[0].startMin, placed[0].endMin, placed[1].startMin, placed[1].endMin)).toBe(false);
+  });
+
+  it("drops only the accepted suggestion when a ticket has several", () => {
+    const signals = [signal({ id: "a" }), signal({ id: "b", kind: "pr", naiveDescription: "Reviewed PR." })];
+    expect(buildDaySuggestions(signals, [log("X-1", "Reviewed PR.")], []).map((item) => item.id)).toEqual(["ghost:a"]);
+  });
+
+  it("drops every suggestion for a ticket logged by hand", () => {
+    expect(buildDaySuggestions([signal({})], [log("X-1", "My own words")], [])).toEqual([]);
+  });
+
+  it("drops an accepted suggestion that had no ticket", () => {
+    expect(buildDaySuggestions([signal({ key: "" })], [log("X-9", "Coding — 2 commits.")], [])).toEqual([]);
   });
 });
 

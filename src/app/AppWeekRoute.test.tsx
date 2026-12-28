@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { WeekView } from "../components/WeekView";
 import { AppWeekRoute, type AppWeekRouteProps } from "./AppWeekRoute";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -115,6 +116,7 @@ const noop = () => undefined;
 const asyncTrue = async () => true;
 
 const baseProps = (): AppWeekRouteProps => ({
+  ticketOptions: [],
   weekState,
   syncResult,
   currentDate,
@@ -185,6 +187,57 @@ describe("AppWeekRoute", () => {
 
     expect(container.querySelector("[data-testid='week-view']")?.getAttribute("data-syncing")).toBe("true");
     expect(weekViewProps[0]?.isSyncing).toBe(true);
+  });
+
+  it("suggests detected activity on past working days and accepts it through Add Time", () => {
+    const openAddTime = vi.fn();
+    const day = (dateKey: string, isSkipped = false) => ({
+      dateKey,
+      isSkipped,
+      isConfiguredWorkingDay: true,
+      personalNotes: [],
+      recurringEntries: [],
+      pendingRecurring: []
+    });
+    const commit = (dateKey: string) => ({
+      id: `commit-${dateKey}`,
+      dateKey,
+      jiraIssueKey: "YLOG-7",
+      repositoryName: "web",
+      primaryMessage: "Fix sync",
+      commitCount: 2,
+      firstCommitISO: `${dateKey}T10:00:00`,
+      lastCommitISO: `${dateKey}T11:00:00`,
+      estimatedSeconds: 3600,
+      confidence: "high"
+    });
+    const dates = ["2026-06-15", "2026-06-16", "2026-06-18"];
+    renderRoute({
+      openAddTime,
+      syncResult: undefined,
+      weekState: {
+        ...weekState,
+        days: [day(dates[0]), day(dates[1], true), day(dates[2])]
+      } as unknown as AppWeekRouteProps["weekState"],
+      reviewResult: { sessions: [], commitGroups: dates.map(commit) } as unknown as AppWeekRouteProps["reviewResult"]
+    });
+
+    const props = weekViewProps[0] as unknown as ComponentProps<typeof WeekView>;
+    // The second day is skipped and the third is in the future.
+    expect(Object.keys(props.suggestions!)).toEqual([dates[0]]);
+    const [item] = props.suggestions![dates[0]];
+    expect(item).toMatchObject({ startMin: 600, endMin: 660 });
+
+    const date = new Date(2026, 5, 15);
+    props.onAcceptSuggestion!(date, item.signal!, "2026-06-15T10:00:00.000Z");
+    expect(openAddTime).toHaveBeenCalledWith(
+      date,
+      expect.objectContaining({
+        startedISO: "2026-06-15T10:00:00.000Z",
+        timeSpentSeconds: 3600,
+        ticket: expect.objectContaining({ key: "YLOG-7" })
+      })
+    );
   });
 
   it("passes WeekView actions through unchanged", () => {

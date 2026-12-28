@@ -455,6 +455,35 @@ export const buildGhostItems = (signals: ReconstructSignal[], loggedKeys: Set<st
     })
     .sort((a, b) => a.startMin - b.startMin);
 
+/**
+ * One Week day's suggestions: ghosts moved to the nearest free time, so accepting one never
+ * lands on logged time or on another suggestion.
+ */
+export const buildDaySuggestions = (
+  signals: ReconstructSignal[],
+  worklogs: JiraWorklog[],
+  occupied: CalendarItem[]
+): CalendarItem[] => {
+  // Accepting logs the signal's description, so such a worklog accounts for that one signal.
+  // Any other worklog accounts for its whole ticket.
+  const descriptions = new Set(signals.map((signal) => signal.naiveDescription.trim()));
+  const commentOf = (worklog: JiraWorklog) => worklog.comment?.trim() ?? "";
+  const accepted = new Set(worklogs.map(commentOf));
+  const blockers = occupied.map((item) => ({ ...item, layer: "committed" as const }));
+  return buildGhostItems(
+    signals.filter((signal) => !accepted.has(signal.naiveDescription.trim())),
+    new Set(worklogs.filter((worklog) => !descriptions.has(commentOf(worklog))).map((worklog) => worklog.issueKey))
+  )
+    .map((ghost) => {
+      const duration = ghost.endMin - ghost.startMin;
+      const startMin = nearestFreeStart(ghost.startMin, duration, blockers) ?? ghost.startMin;
+      const placed = { ...ghost, startMin, endMin: startMin + duration };
+      blockers.push({ ...placed, layer: "committed" });
+      return placed;
+    })
+    .sort((a, b) => a.startMin - b.startMin);
+};
+
 export interface PositionedItem {
   item: CalendarItem;
   /** 0-based column within its overlap cluster. */

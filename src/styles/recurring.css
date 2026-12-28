@@ -31,6 +31,19 @@
   padding: 8px 10px;
 }
 
+.week-suggestion {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
+}
+
+.week-suggestion.is-confidence-high {
+  border-color: var(--blue);
+}
+
+.week-suggestion.is-confidence-low {
+  border-style: dotted;
+}
+
 .week-grid.is-compact .rec-pending {
   padding: 8px;
 }

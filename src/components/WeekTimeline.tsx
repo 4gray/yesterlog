@@ -17,8 +17,10 @@ import {
   initialTimelineScrollTop,
   layoutHeight,
   minutesFromMidnight,
-  minuteToY
+  minuteToY,
+  type CalendarItem
 } from "../domain/dayCalendar";
+import type { ReconstructSignal } from "../domain/reconstruct";
 import { formatHours, fromLocalDateKey } from "../utils/date";
 import type { AddTimePrefill } from "./AddTimeModal";
 import { DayCalendar } from "./DayCalendar";
@@ -26,9 +28,18 @@ import type { CalendarMovePreview, CalendarMoveTarget } from "./useDayCalendarIn
 import type { RecurringConfirmPayload } from "./WeekRecurringRows";
 import type { RecurringMovePatch } from "../app/useRecurringActions";
 
+export type WeekSuggestions = Record<string, CalendarItem[]>;
+/** Opens Add Time prefilled from a suggestion; nothing is logged until the user confirms. */
+export type AcceptSuggestion = (date: Date, signal: ReconstructSignal, startedISO: string) => void;
+
+const NO_SUGGESTIONS: CalendarItem[] = [];
+
 interface WeekTimelineProps {
   weekState: WeekState;
   syncResult?: SyncResult;
+  /** Detected-but-unlogged activity per day, already placed in free time. */
+  suggestions?: WeekSuggestions;
+  onAcceptSuggestion?: AcceptSuggestion;
   currentDate: Date;
   todayKey: string;
   timelineFocusTime?: string;
@@ -49,7 +60,6 @@ interface WeekTimelineProps {
   onSkipRecurring?: (eventId: string, dateKey: string) => Promise<boolean> | void;
 }
 
-const noGhostPromotion = () => undefined;
 const noRecurringConfirm = () => undefined;
 const noRecurringSkip = () => undefined;
 
@@ -118,6 +128,8 @@ const TimelineDayHeader = ({
 export const WeekTimeline = ({
   weekState,
   syncResult,
+  suggestions,
+  onAcceptSuggestion,
   currentDate,
   todayKey,
   timelineFocusTime,
@@ -264,7 +276,7 @@ export const WeekTimeline = ({
                       notes={day.personalNotes}
                       recurring={day.recurringEntries}
                       pending={pending}
-                      ghosts={[]}
+                      ghosts={readOnly ? NO_SUGGESTIONS : suggestions?.[day.dateKey] ?? NO_SUGGESTIONS}
                       layoutOverride={layout}
                       embedded
                       readOnly={readOnly}
@@ -289,7 +301,7 @@ export const WeekTimeline = ({
                       onBookWorklog={onBookWorklog}
                       onMoveRecurring={onMoveRecurring}
                       onResizePersonalNote={onResizePersonalNote}
-                      onPromoteGhost={noGhostPromotion}
+                      onPromoteGhost={(signal, startedISO) => onAcceptSuggestion?.(date, signal, startedISO)}
                       onConfirmRecurring={onConfirmRecurring ?? noRecurringConfirm}
                       onSkipRecurring={onSkipRecurring ?? noRecurringSkip}
                       onEditWorklog={onEditWorklog}

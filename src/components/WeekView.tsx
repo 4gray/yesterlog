@@ -47,7 +47,8 @@ import { TicketKeyLink } from "./TicketKeyLink";
 import { useActiveWorkDrag, type DropTarget } from "./useActiveWorkDrag";
 import { useActiveWorkDock } from "./useActiveWorkDock";
 import { WeekHeader } from "./WeekHeader";
-import { WeekTimeline } from "./WeekTimeline";
+import { WeekSuggestionCard } from "./WeekSuggestionCard";
+import { WeekTimeline, type AcceptSuggestion, type WeekSuggestions } from "./WeekTimeline";
 import { WeekViewStrip } from "./WeekViewStrip";
 import type { WeekViewMode } from "./useWeekViewMode";
 import type { RecurringMovePatch } from "../app/useRecurringActions";
@@ -85,6 +86,8 @@ export interface WeekBookRequest {
 interface WeekViewProps {
   weekState: WeekState;
   syncResult?: SyncResult;
+  suggestions?: WeekSuggestions;
+  onAcceptSuggestion?: AcceptSuggestion;
   currentDate?: Date;
   timelineFocusTime?: string;
   timelineCenterOnNow?: boolean;
@@ -213,6 +216,8 @@ const DayColumn = ({
   todayKey,
   colorOf,
   worklogsByKey,
+  suggestions = [],
+  onAcceptSuggestion,
   onAddTime,
   onEditWorklog,
   onCopyWorklogs,
@@ -226,6 +231,8 @@ const DayColumn = ({
   todayKey: string;
   colorOf: (key: string) => (typeof PALETTE)[number];
   worklogsByKey: Map<string, JiraWorklog[]>;
+  suggestions?: CalendarItem[];
+  onAcceptSuggestion?: AcceptSuggestion;
   onAddTime: (date?: Date) => void;
   onEditWorklog: (worklog: JiraWorklog) => void;
   /** Opens the copy-to-day picker for a row's worklogs; absent when the week cannot write. */
@@ -388,6 +395,18 @@ const DayColumn = ({
             </div>
           )}
 
+          {suggestions.length > 0 && onAcceptSuggestion && (
+            <div className="rec-pending-list">
+              {suggestions.map((item) => (
+                <WeekSuggestionCard
+                  key={item.id}
+                  item={item}
+                  onAccept={(signal) => onAcceptSuggestion(date, signal, startedISOForMinute(date, item.startMin))}
+                />
+              ))}
+            </div>
+          )}
+
           {hasRows ? (
             <div className="day-logs">
               {logEntries.map(({ issue, color, logs, comments, hasPop }) => (
@@ -478,7 +497,7 @@ const DayColumn = ({
               ))}
               <div className="day-spacer" />
             </div>
-          ) : pendingRecurring.length > 0 ? (
+          ) : pendingRecurring.length > 0 || suggestions.length > 0 ? (
             <div className="day-spacer" />
           ) : day.isToday && day.isConfiguredWorkingDay ? (
             <>
@@ -614,6 +633,8 @@ const DayColumn = ({
 export const WeekView = ({
   weekState,
   syncResult,
+  suggestions,
+  onAcceptSuggestion,
   currentDate,
   timelineFocusTime,
   timelineCenterOnNow,
@@ -1115,6 +1136,8 @@ export const WeekView = ({
                 todayKey={todayKey}
                 colorOf={colorOf}
                 worklogsByKey={worklogsByKey}
+                suggestions={suggestions?.[day.dateKey]}
+                onAcceptSuggestion={onAcceptSuggestion}
                 onAddTime={onAddTime}
                 onEditWorklog={onEditWorklog}
                 onCopyWorklogs={onDockLog ? openCopyPicker : undefined}
@@ -1131,6 +1154,8 @@ export const WeekView = ({
         <WeekTimeline
           weekState={weekState}
           syncResult={syncResult}
+          suggestions={suggestions}
+          onAcceptSuggestion={onAcceptSuggestion}
           currentDate={now}
           todayKey={todayKey}
           timelineFocusTime={timelineFocusTime}

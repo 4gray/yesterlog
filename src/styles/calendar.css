@@ -235,6 +235,19 @@
   cursor: pointer;
 }
 
+/* Week suggestions sit alone in free time, so they can be see-through. */
+.cal--embedded .cal-block--ghost {
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
+}
+
+.cal-block--ghost.is-confidence-high {
+  border-color: var(--blue);
+}
+
+.cal-block--ghost.is-confidence-low {
+  border-style: dotted;
+}
+
 .cal-block--ghost .cal-block-title {
   color: var(--muted);
   font-weight: 500;
