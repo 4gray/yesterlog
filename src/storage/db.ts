@@ -19,13 +19,6 @@ import type {
 } from "../../shared/types";
 import { normalizeWorkingDays } from "../../shared/weekdays";
 import { DEFAULT_SETTINGS } from "../domain/week";
-import {
-  isGlobalWorkspaceNoteContainerId,
-  type NoteNotebook,
-  type NoteTicketActivity,
-  type WorkspaceNoteBucket,
-  type WorkspaceNoteJiraScope
-} from "../domain/ticketNotes";
 import { addDays, fromLocalDateKey, toLocalDateKey } from "../utils/date";
 
 const DB_NAME = "jira-week-tracker";
@@ -34,7 +27,6 @@ const SETTINGS_KEY = "default";
 const JIRA_CONTEXT_KEY = "jira-context";
 const FAVORITES_KEY = "default";
 const RECURRING_EVENTS_KEY = "default";
-const NOTEBOOKS_KEY = "default";
 
 type StoreName =
   | "settings"
@@ -73,14 +65,28 @@ interface ActiveJiraContext {
   syncedAt: string;
 }
 
-interface StoredWorkspaceNoteBucket
-  extends Omit<WorkspaceNoteBucket, "containerId"> {
+interface WorkspaceNoteJiraScope {
+  jiraSite: string;
+  authorAccountId: string;
+}
+
+/**
+ * Records of the removed Notes section. Nothing reads or edits them in the app
+ * any more; they stay on disk and in full backups so nobody loses their notes.
+ */
+interface StoredWorkspaceNoteBucket {
   /** IndexedDB key. Jira buckets encode site + account + logical Jira key. */
   containerId: string;
   logicalContainerId?: string;
   jiraSite?: string;
   authorAccountId?: string;
+  jira?: { url?: string };
+  document?: unknown;
+  notes: Array<{ id: string }>;
 }
+
+const isGlobalWorkspaceNoteContainerId = (containerId: string) =>
+  containerId === "GENERAL" || containerId.startsWith("notebook:");
 
 const workspaceNoteJiraOrigin = (value?: string) => {
   if (!value) {
@@ -114,10 +120,6 @@ const workspaceNoteStorageKey = (
     logicalContainerId.trim().toUpperCase()
   ]);
 
-const logicalWorkspaceNoteContainerId = (
-  bucket: StoredWorkspaceNoteBucket
-) => bucket.logicalContainerId ?? bucket.containerId;
-
 const isLegacyJiraWorkspaceNoteBucket = (
   bucket: StoredWorkspaceNoteBucket
 ) =>
@@ -127,8 +129,8 @@ const isLegacyJiraWorkspaceNoteBucket = (
 const mergeWorkspaceNoteBuckets = (
   logicalContainerId: string,
   buckets: StoredWorkspaceNoteBucket[]
-): WorkspaceNoteBucket => {
-  const notesById = new Map<string, WorkspaceNoteBucket["notes"][number]>();
+): StoredWorkspaceNoteBucket => {
+  const notesById = new Map<string, StoredWorkspaceNoteBucket["notes"][number]>();
   for (const bucket of buckets) {
     for (const note of bucket.notes) {
       notesById.set(note.id, note);
@@ -517,27 +519,6 @@ const getConfiguredJiraContext = async () => {
   return { jiraSite, jiraEmail, activeContext, hasStoredContext: Boolean(storedContext) };
 };
 
-export const getWorkspaceNoteJiraScope = async (): Promise<
-  WorkspaceNoteJiraScope | undefined
-> => {
-  const { activeContext } = await getConfiguredJiraContext();
-  return normalizeWorkspaceNoteScope(
-    activeContext
-      ? {
-          jiraSite: activeContext.jiraSite,
-          authorAccountId: activeContext.authorAccountId
-        }
-      : undefined
-  );
-};
-
-const resolveWorkspaceNoteJiraScope = (
-  scope?: WorkspaceNoteJiraScope | null
-) =>
-  scope === undefined
-    ? getWorkspaceNoteJiraScope()
-    : Promise.resolve(scope ? normalizeWorkspaceNoteScope(scope) : undefined);
-
 const saveActiveJiraContext = async (result: SyncResult) => {
   const jiraSite = jiraSiteForResult(result);
   if (!jiraSite || !result.accountId) {
@@ -865,211 +846,6 @@ export const getPersonalNotes = async (weekKey: string): Promise<PersonalNote[]>
 
 export const savePersonalNotes = (weekKey: string, notes: PersonalNote[]) => {
   return writeStore("personalNotes", { weekKey, notes });
-};
-
-const encodeWorkspaceNoteBucket = (
-  bucket: WorkspaceNoteBucket,
-  scope?: WorkspaceNoteJiraScope
-): StoredWorkspaceNoteBucket => {
-  if (isGlobalWorkspaceNoteContainerId(bucket.containerId)) {
-    return { ...bucket };
-  }
-  if (!scope) {
-    throw new Error(
-      "Sync Jira once before saving ticket notes for this account."
-    );
-  }
-  const logicalContainerId = bucket.containerId.trim().toUpperCase();
-  return {
-    ...bucket,
-    containerId: workspaceNoteStorageKey(scope, logicalContainerId),
-    logicalContainerId,
-    jiraSite: scope.jiraSite,
-    authorAccountId: scope.authorAccountId
-  };
-};
-
-const decodeWorkspaceNoteBucket = (
-  bucket: StoredWorkspaceNoteBucket
-): WorkspaceNoteBucket => ({
-  containerId: logicalWorkspaceNoteContainerId(bucket),
-  jira: bucket.jira,
-  document: bucket.document,
-  notes: bucket.notes
-});
-
-export const getWorkspaceNoteBuckets = async (
-  scope?: WorkspaceNoteJiraScope | null
-): Promise<WorkspaceNoteBucket[]> => {
-  const [storedBuckets, resolvedScope] = await Promise.all([
-    readAllStore<StoredWorkspaceNoteBucket>("workspaceNotes"),
-    resolveWorkspaceNoteJiraScope(scope)
-  ]);
-  const globalBuckets = storedBuckets
-    .filter(
-      (bucket) =>
-        !bucket.logicalContainerId &&
-        isGlobalWorkspaceNoteContainerId(bucket.containerId)
-    )
-    .map(decodeWorkspaceNoteBucket);
-
-  if (!resolvedScope) {
-    return globalBuckets;
-  }
-
-  const scopedBuckets = storedBuckets
-    .filter(
-      (bucket) =>
-        Boolean(bucket.logicalContainerId) &&
-        bucket.jiraSite === resolvedScope.jiraSite &&
-        bucket.authorAccountId === resolvedScope.authorAccountId
-    )
-    .map(decodeWorkspaceNoteBucket);
-
-  return [...globalBuckets, ...scopedBuckets];
-};
-
-export const saveWorkspaceNoteBucket = async (
-  bucket: WorkspaceNoteBucket,
-  scope?: WorkspaceNoteJiraScope | null
-) => trackDataOperation(async () => {
-  const resolvedScope = isGlobalWorkspaceNoteContainerId(bucket.containerId)
-    ? undefined
-    : await resolveWorkspaceNoteJiraScope(scope);
-  return writeStore(
-    "workspaceNotes",
-    encodeWorkspaceNoteBucket(bucket, resolvedScope)
-  );
-});
-
-export const saveWorkspaceNoteBuckets = async (
-  buckets: WorkspaceNoteBucket[],
-  scope?: WorkspaceNoteJiraScope | null
-) => trackDataOperation(async () => {
-  const needsJiraScope = buckets.some(
-    (bucket) => !isGlobalWorkspaceNoteContainerId(bucket.containerId)
-  );
-  const resolvedScope = needsJiraScope
-    ? await resolveWorkspaceNoteJiraScope(scope)
-    : undefined;
-  const encodedBuckets = buckets.map((bucket) =>
-    encodeWorkspaceNoteBucket(bucket, resolvedScope)
-  );
-  const db = await openDatabase();
-  return new Promise<void>((resolve, reject) => {
-    const transaction = db.transaction("workspaceNotes", "readwrite");
-    const store = transaction.objectStore("workspaceNotes");
-    for (const bucket of encodedBuckets) {
-      store.put(bucket);
-    }
-    transaction.onerror = () =>
-      reject(transaction.error ?? new Error("Could not save local notes."));
-    transaction.oncomplete = () => resolve();
-  });
-});
-
-export const deleteWorkspaceNoteBucket = async (
-  containerId: string,
-  scope?: WorkspaceNoteJiraScope | null
-) => trackDataOperation(async () => {
-  if (isGlobalWorkspaceNoteContainerId(containerId)) {
-    return deleteStore("workspaceNotes", containerId);
-  }
-  const resolvedScope = await resolveWorkspaceNoteJiraScope(scope);
-  if (!resolvedScope) {
-    throw new Error(
-      "Sync Jira once before deleting ticket notes for this account."
-    );
-  }
-  return deleteStore(
-    "workspaceNotes",
-    workspaceNoteStorageKey(resolvedScope, containerId)
-  );
-});
-
-export const getNoteNotebooks = async (): Promise<NoteNotebook[]> => {
-  const stored = await readStore<{ id: string; notebooks: NoteNotebook[] }>(
-    "noteNotebooks",
-    NOTEBOOKS_KEY
-  );
-  return stored?.notebooks ?? [];
-};
-
-export const saveNoteNotebooks = (notebooks: NoteNotebook[]) =>
-  writeStore("noteNotebooks", { id: NOTEBOOKS_KEY, notebooks });
-
-/**
- * Builds the Notes workspace's all-time ticket activity index from the
- * site/account-scoped local Jira ledger. Only issue metadata and worklog totals
- * leave this storage layer; settings and credentials never do.
- */
-export const getNoteTicketActivity = async (
-  scope?: WorkspaceNoteJiraScope | null
-): Promise<NoteTicketActivity[]> => {
-  const resolvedScope = await resolveWorkspaceNoteJiraScope(scope);
-  if (!resolvedScope) {
-    return [];
-  }
-
-  const cachedEntries = await readJiraWorklogCache();
-  const activity = new Map<
-    string,
-    NoteTicketActivity & { lastWorkedTime: number }
-  >();
-
-  for (const entry of cachedEntries) {
-    if (
-      entry.jiraSite !== resolvedScope.jiraSite ||
-      entry.authorAccountId !== resolvedScope.authorAccountId
-    ) {
-      continue;
-    }
-
-    const worklog = entry.worklog;
-    const key = worklog.issueKey.trim().toUpperCase();
-    const lastWorkedTime = Date.parse(worklog.started);
-    if (!key || !Number.isFinite(lastWorkedTime)) {
-      continue;
-    }
-
-    const existing = activity.get(key);
-    const loggedSeconds = Number.isFinite(worklog.timeSpentSeconds)
-      ? Math.max(0, worklog.timeSpentSeconds)
-      : 0;
-    const useThisSnapshot = !existing || lastWorkedTime >= existing.lastWorkedTime;
-
-    if (!existing) {
-      activity.set(key, {
-        key,
-        summary: worklog.issueSummary.trim() || key,
-        url: worklog.issueUrl,
-        issueType: worklog.issueType,
-        epic: worklog.epic,
-        lastWorkedAt: worklog.started,
-        lastWorkedTime,
-        loggedSeconds
-      });
-      continue;
-    }
-
-    existing.loggedSeconds += loggedSeconds;
-    if (useThisSnapshot) {
-      existing.summary = worklog.issueSummary.trim() || existing.summary;
-      existing.url = worklog.issueUrl ?? existing.url;
-      existing.issueType = worklog.issueType ?? existing.issueType;
-      existing.epic = worklog.epic ?? existing.epic;
-      existing.lastWorkedAt = worklog.started;
-      existing.lastWorkedTime = lastWorkedTime;
-    }
-  }
-
-  return [...activity.values()]
-    .sort(
-      (left, right) =>
-        right.lastWorkedTime - left.lastWorkedTime ||
-        left.key.localeCompare(right.key, undefined, { numeric: true })
-    )
-    .map(({ lastWorkedTime: _lastWorkedTime, ...item }) => item);
 };
 
 export const getRecurringEvents = async (): Promise<RecurringEvent[] | undefined> => {

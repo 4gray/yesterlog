@@ -25,11 +25,6 @@ export const LABS_FEATURES: LabsFeatureMeta[] = [
     needsBitbucket: true
   },
   {
-    id: "notes",
-    label: "Notes",
-    description: "Local notes and to-dos per ticket. Never synced to Jira."
-  },
-  {
     id: "recap",
     label: "Recap",
     description: "Turn logged weeks into a performance review, manager update, CV bullets or changelog."
@@ -45,7 +40,6 @@ export const LABS_FEATURES: LabsFeatureMeta[] = [
 export const ALL_LABS_ON: LabsSettings = {
   reconstruct: true,
   codeReview: true,
-  notes: true,
   recap: true,
   insightReports: true
 };
@@ -54,7 +48,6 @@ export const ALL_LABS_ON: LabsSettings = {
 export const DEFAULT_LABS: LabsSettings = {
   reconstruct: true,
   codeReview: true,
-  notes: false,
   recap: false,
   insightReports: false
 };
@@ -62,7 +55,7 @@ export const DEFAULT_LABS: LabsSettings = {
 export const resolveLabs = (settings: Pick<AppSettings, "labs">): LabsSettings =>
   settings.labs ? { ...ALL_LABS_ON, ...settings.labs } : ALL_LABS_ON;
 
-type GatedView = "recon" | "review" | "notes" | "recap";
+type GatedView = "recon" | "review" | "recap";
 type GatedReportTab = "composition" | "focus";
 
 /** Whether a sidebar view is available with these Labs flags and connections. */
@@ -72,8 +65,6 @@ export const isViewEnabled = (view: string, labs: LabsSettings, isBitbucketReady
       return labs.reconstruct;
     case "review":
       return labs.codeReview && isBitbucketReady;
-    case "notes":
-      return labs.notes;
     case "recap":
       return labs.recap;
     default:
