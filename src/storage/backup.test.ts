@@ -7,7 +7,7 @@ import { createDemoScenario } from "../demo/fixtures";
 import { buildDefaultRecurringEvents } from "../domain/recurring";
 import { buildDeterministicRecap, recapIntervalForDate } from "../domain/recapWorkspace";
 import { DEFAULT_SETTINGS } from "../domain/week";
-import { applyRestoredPreferences, createBackupSnapshot, getSettings, getWorkspaceNoteBuckets,
+import { applyRestoredPreferences, createBackupSnapshot, getSettings,
   restoreBackupSnapshot, savePersonalNotes, saveSettings, saveSyncResult } from "./db";
 import { beginDataTransfer, endDataTransfer, registerDataFlusher, trackDataOperation } from "./dataTransfer";
 
@@ -138,9 +138,6 @@ describe("portable full backup", () => {
     expect(preferences.getItem("yesterlog-active-dock")).toBeNull();
     expect(await getSettings()).toMatchObject({ jiraApiToken: "", bitbucketApiToken: "", aiEnabled: false,
       claudeCliPath: "claude", codexCliPath: "codex" });
-    const visible = await getWorkspaceNoteBuckets();
-    expect(visible.some((bucket) => bucket.notes.some((note) => note.id === "todo"))).toBe(true);
-    expect(visible.some((bucket) => bucket.notes.some((note) => note.id === "private"))).toBe(false);
     await restoreBackupSnapshot(backup);
     await applyRestoredPreferences(preferences);
     expect((await createBackupSnapshot("3.4.0", preferences)).stores).toEqual(backup.stores);

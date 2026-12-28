@@ -77,7 +77,7 @@ Bitbucket and local AI are optional. The core workflow works without either.
 ## Moving to another computer
 
 In **Settings → Data**, choose **Export all data** to download one JSON backup of
-all locally saved weeks, notes and notebooks, activity history, recurring events,
+all locally saved weeks, notes, activity history, recurring events,
 drafts, saved recaps and preferences. Transfer the file to your new computer and
 choose **Restore from backup** on the welcome screen, or in **Settings → Data**.
 Use a compatible Yesterlog version on both computers.

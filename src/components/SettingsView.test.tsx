@@ -293,15 +293,14 @@ describe("SettingsView", () => {
   it("lists every Labs feature with its current state", () => {
     const markup = renderSettings({
       initialSection: "labs",
-      labs: { reconstruct: true, codeReview: true, notes: false, recap: true, insightReports: false }
+      labs: { reconstruct: true, codeReview: true, recap: true, insightReports: false }
     });
 
     expect(markup).toContain("Day reconstruction");
     expect(markup).toContain("Code review time");
-    expect(markup).toContain("Notes");
     expect(markup).toContain("Recap");
     expect(markup).toContain("Focus &amp; composition reports");
-    expect(markup).toContain('role="switch" aria-checked="false" aria-label="Notes"');
+    expect(markup).toContain('role="switch" aria-checked="false" aria-label="Focus &amp; composition reports"');
     expect(markup).toContain('role="switch" aria-checked="true" aria-label="Recap"');
     // code review is on but Bitbucket is not connected yet
     expect(markup).toContain("Shows up once Bitbucket is connected.");

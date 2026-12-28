@@ -2,31 +2,18 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import type { JiraWorklog, RecapDraftRecord, SavedRecap, SyncResult, WorklogAllocationPreference } from "../../shared/types";
-import type {
-  NoteNotebook,
-  WorkspaceNoteBucket,
-  WorkspaceNoteJiraScope
-} from "../domain/ticketNotes";
 import { DEFAULT_SETTINGS } from "../domain/week";
 import {
-  deleteWorkspaceNoteBucket,
   deleteWorklogAllocationPreference,
-  getNoteNotebooks,
-  getNoteTicketActivity,
   getSyncResult,
-  getWorkspaceNoteJiraScope,
-  getWorkspaceNoteBuckets,
   getWorklogAllocationPreferences,
   getRecapDraft,
   getSavedRecaps,
   getSettings,
-  saveNoteNotebooks,
   saveRecapDraft,
   saveSavedRecap,
   saveSettings,
   saveSyncResult,
-  saveWorkspaceNoteBucket,
-  saveWorkspaceNoteBuckets,
   saveWorklogAllocationPreference
 } from "./db";
 import { mergeUpdatedWorklogIntoSyncResult } from "../domain/syncResult";
@@ -140,20 +127,7 @@ describe("notes workspace schema migration", () => {
       };
     });
 
-    const scope = await getWorkspaceNoteJiraScope();
-    expect(scope).toEqual({ jiraSite, authorAccountId });
-    const migrated = await getWorkspaceNoteBuckets(scope);
-    expect(migrated.map((bucket) => bucket.containerId)).toEqual([
-      "GENERAL",
-      logicalContainerId
-    ]);
-    expect(
-      migrated.find((bucket) => bucket.containerId === logicalContainerId)?.notes
-    ).toEqual([
-      expect.objectContaining({ id: "legacy-note" }),
-      expect.objectContaining({ id: "scoped-note" })
-    ]);
-    expect(await getNoteNotebooks()).toEqual([]);
+    await getSettings();
 
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("jira-week-tracker");
@@ -166,7 +140,7 @@ describe("notes workspace schema migration", () => {
     expect([...db.objectStoreNames]).toContain("workspaceNotes");
     expect([...db.objectStoreNames]).toContain("noteNotebooks");
     expect([...db.objectStoreNames]).toContain("personalNotes");
-    const rawBuckets = await new Promise<Array<{ containerId: string }>>(
+    const rawBuckets = await new Promise<Array<{ containerId: string; notes: Array<{ id: string }> }>>(
       (resolve, reject) => {
         const transaction = db.transaction("workspaceNotes", "readonly");
         const request = transaction.objectStore("workspaceNotes").getAll();
@@ -174,7 +148,11 @@ describe("notes workspace schema migration", () => {
         request.onsuccess = () => resolve(request.result);
       }
     );
-    expect(rawBuckets.map((bucket) => bucket.containerId)).toContain(storageKey);
+    expect(rawBuckets.map((bucket) => bucket.containerId)).toContain("GENERAL");
+    expect(rawBuckets.find((bucket) => bucket.containerId === storageKey)?.notes).toEqual([
+      expect.objectContaining({ id: "legacy-note" }),
+      expect.objectContaining({ id: "scoped-note" })
+    ]);
     expect(rawBuckets.map((bucket) => bucket.containerId)).not.toContain(
       logicalContainerId
     );
@@ -233,217 +211,6 @@ describe("Recap persistence", () => {
     const stored = (await getSavedRecaps()).filter((item) => item.id.startsWith("saved-recap-"));
     expect(stored.map((item) => item.id)).toEqual([newer.id, older.id]);
     expect(stored.find((item) => item.id === older.id)?.format).toBe("perf");
-  });
-});
-
-describe("Notes workspace persistence", () => {
-  const notesScope: WorkspaceNoteJiraScope = {
-    jiraSite: "https://notes-storage.atlassian.net",
-    authorAccountId: "notes-account"
-  };
-
-  const bucket: WorkspaceNoteBucket = {
-    containerId: "NOTES-900",
-    jira: {
-      key: "NOTES-900",
-      summary: "Persist local ticket notes",
-      url: "https://notes-storage.atlassian.net/browse/NOTES-900",
-      statusName: "In Progress",
-      statusCategory: "indeterminate",
-      issueType: { name: "Task", hierarchyLevel: 0 }
-    },
-    notes: [
-      {
-        id: "workspace-note-1",
-        type: "todo",
-        done: false,
-        text: "Keep this on device",
-        createdAt: "2026-07-24T09:00:00.000Z",
-        updatedAt: "2026-07-24T09:00:00.000Z"
-      }
-    ]
-  };
-
-  const notebooks: NoteNotebook[] = [
-    {
-      id: "notebook:one-on-one",
-      title: "1:1 with Lena",
-      createdAt: "2026-07-24T09:00:00.000Z",
-      updatedAt: "2026-07-24T09:00:00.000Z"
-    }
-  ];
-
-  it("stores note buckets independently by flat container id", async () => {
-    await saveWorkspaceNoteBucket(bucket, notesScope);
-    await saveWorkspaceNoteBucket({
-      containerId: "GENERAL",
-      document: {
-        text: "Loose thoughts\n\nA second paragraph",
-        editorState: '{"root":{"type":"root","children":[]}}',
-        updatedAt: "2026-07-24T10:00:00.000Z"
-      },
-      notes: [{ ...bucket.notes[0], id: "workspace-note-general" }]
-    });
-
-    const stored = await getWorkspaceNoteBuckets(notesScope);
-    expect(stored.find((item) => item.containerId === bucket.containerId)).toEqual(
-      bucket
-    );
-    expect(stored.find((item) => item.containerId === "GENERAL")?.notes[0].id).toBe(
-      "workspace-note-general"
-    );
-    expect(stored.find((item) => item.containerId === "GENERAL")?.document).toEqual({
-      text: "Loose thoughts\n\nA second paragraph",
-      editorState: '{"root":{"type":"root","children":[]}}',
-      updatedAt: "2026-07-24T10:00:00.000Z"
-    });
-
-    await deleteWorkspaceNoteBucket(bucket.containerId, notesScope);
-    expect(
-      (await getWorkspaceNoteBuckets(notesScope)).find(
-        (item) => item.containerId === bucket.containerId
-      )
-    ).toBeUndefined();
-  });
-
-  it("stores both sides of a note move in one batch", async () => {
-    const source: WorkspaceNoteBucket = {
-      ...bucket,
-      containerId: "NOTES-MOVE-SOURCE",
-      notes: []
-    };
-    const target: WorkspaceNoteBucket = {
-      containerId: "GENERAL",
-      notes: [{ ...bucket.notes[0], id: "workspace-note-moved" }]
-    };
-
-    await saveWorkspaceNoteBuckets([source, target], notesScope);
-
-    const stored = await getWorkspaceNoteBuckets(notesScope);
-    expect(
-      stored.find((item) => item.containerId === source.containerId)?.notes
-    ).toEqual([]);
-    expect(
-      stored.find((item) => item.containerId === target.containerId)?.notes[0].id
-    ).toBe("workspace-note-moved");
-  });
-
-  it("persists the flat notebook list separately", async () => {
-    await saveNoteNotebooks(notebooks);
-    expect(await getNoteNotebooks()).toEqual(notebooks);
-
-    const renamed = [{ ...notebooks[0], title: "Weekly 1:1" }];
-    await saveNoteNotebooks(renamed);
-    expect(await getNoteNotebooks()).toEqual(renamed);
-  });
-
-  it("isolates equal Jira keys by site and account while sharing General", async () => {
-    const scopes: WorkspaceNoteJiraScope[] = [
-      {
-        jiraSite: "https://notes-isolation-a.atlassian.net",
-        authorAccountId: "account-a"
-      },
-      {
-        jiraSite: "https://notes-isolation-b.atlassian.net",
-        authorAccountId: "account-a"
-      },
-      {
-        jiraSite: "https://notes-isolation-a.atlassian.net",
-        authorAccountId: "account-b"
-      }
-    ];
-    const containerId = "NOTES-ISOLATED";
-    for (const [index, scope] of scopes.entries()) {
-      await saveWorkspaceNoteBucket(
-        {
-          containerId,
-          jira: {
-            key: containerId,
-            summary: `Scoped ticket ${index}`,
-            url: `${scope.jiraSite}/browse/${containerId}`
-          },
-          notes: [
-            {
-              ...bucket.notes[0],
-              id: `isolated-note-${index}`,
-              text: `Scope ${index}`
-            }
-          ]
-        },
-        scope
-      );
-    }
-    await saveWorkspaceNoteBucket({
-      containerId: "GENERAL",
-      notes: [
-        {
-          ...bucket.notes[0],
-          id: "shared-general-note",
-          text: "Shared General"
-        }
-      ]
-    });
-
-    for (const [index, scope] of scopes.entries()) {
-      const stored = await getWorkspaceNoteBuckets(scope);
-      expect(
-        stored.find((item) => item.containerId === containerId)?.notes
-      ).toEqual([expect.objectContaining({ id: `isolated-note-${index}` })]);
-      expect(
-        stored.find((item) => item.containerId === "GENERAL")?.notes
-      ).toEqual([expect.objectContaining({ id: "shared-general-note" })]);
-    }
-
-    await deleteWorkspaceNoteBucket(containerId, scopes[0]);
-    expect(
-      (await getWorkspaceNoteBuckets(scopes[0])).find(
-        (item) => item.containerId === containerId
-      )
-    ).toBeUndefined();
-    expect(
-      (await getWorkspaceNoteBuckets(scopes[1])).find(
-        (item) => item.containerId === containerId
-      )?.notes[0].id
-    ).toBe("isolated-note-1");
-  });
-
-  it("keeps Jira writes atomic when no explicit account scope is available", async () => {
-    const originalGeneral: WorkspaceNoteBucket = {
-      containerId: "GENERAL",
-      notes: [
-        {
-          ...bucket.notes[0],
-          id: "atomic-general-original",
-          text: "Original General"
-        }
-      ]
-    };
-    await saveWorkspaceNoteBucket(originalGeneral);
-
-    await expect(saveWorkspaceNoteBucket(bucket, null)).rejects.toThrow(
-      "Sync Jira once"
-    );
-    await expect(
-      saveWorkspaceNoteBuckets(
-        [
-          bucket,
-          {
-            ...originalGeneral,
-            notes: [
-              {
-                ...bucket.notes[0],
-                id: "atomic-general-overwrite",
-                text: "Must not be stored"
-              }
-            ]
-          }
-        ],
-        null
-      )
-    ).rejects.toThrow("Sync Jira once");
-
-    const globalsOnly = await getWorkspaceNoteBuckets(null);
-    expect(globalsOnly).toEqual([originalGeneral]);
   });
 });
 
@@ -663,87 +430,6 @@ describe("Jira worklog ledger", () => {
   });
 });
 
-describe("Notes ticket activity index", () => {
-  it("aggregates the active Jira context by key using the latest started worklog snapshot", async () => {
-    const site = "https://notes-activity.atlassian.net";
-    const older = {
-      ...source("notes-older", site, "2026-07-21T09:00:00.000Z"),
-      issueKey: "NOTES-42",
-      issueSummary: "Older ticket title",
-      issueType: { name: "Task", hierarchyLevel: 0 },
-      timeSpentSeconds: 1800
-    };
-    const newer = {
-      ...source("notes-newer", site, "2026-07-24T11:00:00.000Z"),
-      issueKey: "NOTES-42",
-      issueSummary: "Current ticket title",
-      issueType: { name: "Story", hierarchyLevel: 0 },
-      epic: {
-        id: "epic-1",
-        key: "NOTES-1",
-        summary: "Notes workspace",
-        url: `${site}/browse/NOTES-1`
-      },
-      timeSpentSeconds: 5400
-    };
-    const other = {
-      ...source("notes-other", site, "2026-07-23T10:00:00.000Z"),
-      issueKey: "NOTES-7",
-      issueSummary: "Another ticket",
-      timeSpentSeconds: 900
-    };
-
-    await saveSettings({
-      ...DEFAULT_SETTINGS,
-      jiraBaseUrl: site,
-      jiraEmail: "notes@example.com"
-    });
-    await saveSyncResult(
-      syncResult(
-        "2026-07-20",
-        site,
-        "2026-07-24T12:00:00.000Z",
-        [older, newer, other]
-      )
-    );
-
-    const activity = (await getNoteTicketActivity()).filter((item) =>
-      item.key.startsWith("NOTES-")
-    );
-
-    expect(activity.map((item) => item.key)).toEqual(["NOTES-42", "NOTES-7"]);
-    expect(activity[0]).toEqual({
-      key: "NOTES-42",
-      summary: "Current ticket title",
-      url: newer.issueUrl,
-      issueType: { name: "Story", hierarchyLevel: 0 },
-      epic: {
-        id: "epic-1",
-        key: "NOTES-1",
-        summary: "Notes workspace",
-        url: `${site}/browse/NOTES-1`
-      },
-      lastWorkedAt: "2026-07-24T11:00:00.000Z",
-      loggedSeconds: 7200
-    });
-    expect(activity[1]).toMatchObject({
-      key: "NOTES-7",
-      lastWorkedAt: "2026-07-23T10:00:00.000Z",
-      loggedSeconds: 900
-    });
-  });
-
-  it("returns no ledger activity when configured Jira identity no longer matches", async () => {
-    await saveSettings({
-      ...DEFAULT_SETTINGS,
-      jiraBaseUrl: "https://notes-activity.atlassian.net",
-      jiraEmail: "someone-else@example.com"
-    });
-
-    expect(await getNoteTicketActivity()).toEqual([]);
-  });
-});
-
 describe("Labs settings migration", () => {
   it("keeps every feature on for settings saved before Labs existed", async () => {
     const { labs: _labs, ...legacy } = DEFAULT_SETTINGS;
@@ -753,7 +439,7 @@ describe("Labs settings migration", () => {
   });
 
   it("round-trips the Labs flags once the user changes them", async () => {
-    const labs = { reconstruct: false, codeReview: true, notes: true, recap: false, insightReports: false };
+    const labs = { reconstruct: false, codeReview: true, recap: false, insightReports: false };
     await saveSettings({ ...DEFAULT_SETTINGS, labs });
 
     expect((await getSettings()).labs).toEqual(labs);

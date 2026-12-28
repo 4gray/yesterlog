@@ -19,7 +19,6 @@ const DEFAULT_VIEWS = [
   "recon",
   "review",
   "tickets",
-  "notes",
   "reports",
   "recap",
   "settings"

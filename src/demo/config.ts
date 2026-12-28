@@ -23,7 +23,6 @@ const VIEWS: AppView[] = [
   "recon",
   "review",
   "tickets",
-  "notes",
   "reports",
   "recap",
   "settings"

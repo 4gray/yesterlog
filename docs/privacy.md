@@ -125,21 +125,18 @@ No cloud request occurs merely because a view was opened. Cloud AI is called
 only after an explicit action such as drafting Reconstruct copy or rewriting a
 Recap version.
 
-## Personal notes, workspace notes, and saved drafts
+## Personal notes and saved drafts
 
-Personal notes, ticket-note items, local notebooks, and the General notes
-Scratchpad never sync to Jira or Bitbucket. The Scratchpad is not counted as
-time and is not included in reports. Its Markdown fallback and rich formatting
-state are stored only in the local notes database. Notes AI briefings use Jira
-and optional pull-request context; local notes and Scratchpad text are
-deliberately excluded from their prompts.
+Personal notes never sync to Jira or Bitbucket. The Notes section (scratchpad,
+notebooks, and ticket notes) was removed from the app. Anything saved there is
+not deleted: it stays in the local database and is included in full backups.
 
 Reconstruct placements, durations, and AI drafts are cached per day. Recap
 drafts, version histories, trusted CV outcomes, and brag-doc snapshots remain
 local.
 
 Import and export actions occur only when you choose them. Full JSON backups
-include all locally saved history, notes, notebooks, drafts and preferences, but
+include all locally saved history, notes, drafts and preferences, but
 exclude Jira/Bitbucket API tokens and CLI authentication. These files are not
 encrypted; store them privately. Restoring replaces local data after confirmation,
 clears API tokens and CLI paths, and disables AI. It makes no Jira writes.

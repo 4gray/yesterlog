@@ -246,50 +246,6 @@ test("demo shell navigates every primary view", { timeout: 60_000 }, async () =>
     await clickNav(page, "Tickets", "tickets");
     assert.ok(await page.getByText("IN PROGRESS · 2").isVisible());
 
-    await clickNav(page, "Notes", "notes");
-    await page.locator(".notes-workspace").waitFor();
-    const localOnlyNotice = page.getByText("Local only · never synced to Jira");
-    await localOnlyNotice.waitFor({ state: "visible" });
-    assert.ok(await localOnlyNotice.isVisible());
-    await page.getByRole("button", { name: /^General notes\b/ }).click();
-    const scratchpad = page.getByRole("textbox", { name: "General notes scratchpad" });
-    await scratchpad.waitFor();
-    await scratchpad.fill("");
-    await scratchpad.pressSequentially("## ");
-    await scratchpad.pressSequentially("Release notes");
-    assert.equal(await scratchpad.locator("h2").textContent(), "Release notes");
-    await scratchpad.press("End");
-    await scratchpad.press("Enter");
-    await scratchpad.pressSequentially("* ");
-    await scratchpad.pressSequentially("First item");
-    assert.equal(await scratchpad.locator("li").textContent(), "First item");
-
-    await scratchpad.evaluate((element) => {
-      const heading = element.querySelector("h2");
-      if (!heading) throw new Error("Expected Scratchpad heading");
-      const range = document.createRange();
-      range.selectNodeContents(heading);
-      const selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-      document.dispatchEvent(new Event("selectionchange", { bubbles: true }));
-    });
-    await page.getByRole("button", { name: "Underline" }).click();
-    assert.equal(
-      await scratchpad.locator(".notes-rich-underline").textContent(),
-      "Release notes"
-    );
-
-    await page.getByRole("tab", { name: /Notes & to-dos/ }).click();
-    assert.ok(await page.getByRole("textbox", { name: /Add a note to General/ }).isVisible());
-    await page.getByRole("tab", { name: "Scratchpad" }).click();
-    assert.equal(await scratchpad.locator("h2").textContent(), "Release notes");
-    assert.equal(await scratchpad.locator("li").textContent(), "First item");
-    assert.equal(
-      await scratchpad.locator(".notes-rich-underline").textContent(),
-      "Release notes"
-    );
-
     await clickNav(page, "Reports", "reports");
     assert.ok(await page.getByText("BY TICKET").isVisible());
 
@@ -581,11 +537,6 @@ test("mobile demo view renders without document overflow", { timeout: 60_000 }, 
     await clickNav(page, "Tickets", "tickets");
     await page.locator(".tickets-header .eyebrow").waitFor();
 
-    await clickNav(page, "Notes", "notes");
-    await page.getByRole("button", { name: "Expand notes sidebar" }).click();
-    await page.getByRole("button", { name: /^General notes\b/ }).click();
-    await page.getByRole("textbox", { name: "General notes scratchpad" }).waitFor();
-
     const overflow = await page.evaluate(() => ({
       innerWidth: window.innerWidth,
       documentScrollWidth: document.documentElement.scrollWidth,
@@ -623,10 +574,20 @@ test("full backup moves all saved data between isolated profiles and keeps old C
       await db.savePersonalNotes("2026-01-05", [{ id: "old-note", weekKey: "2026-01-05", dateKey: "2026-01-06",
         title: "Old note", text: "Данные со старой машины", timeSpentSeconds: 3600,
         startedISO: "2026-01-06T09:00:00+01:00", createdAt: "2026-01-06T09:00:00Z", updatedAt: "2026-01-06T09:00:00Z" }]);
-      await db.saveWorkspaceNoteBucket({ containerId: "GENERAL", notes: [], document: { text: "**Portable rich text**",
-        editorState: '{"root":{"children":[],"direction":null,"format":"","indent":0,"type":"root","version":1}}',
-        updatedAt: "2026-06-18T12:00:00Z" } });
-      await db.saveNoteNotebooks([{ id: "portable", title: "Portable notebook", createdAt: "2026-06-18", updatedAt: "2026-06-18" }]);
+      // Notes left over from the removed Notes section must still travel with a backup.
+      await new Promise((resolve, reject) => {
+        const request = indexedDB.open("jira-week-tracker");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const transaction = request.result.transaction(["workspaceNotes", "noteNotebooks"], "readwrite");
+          transaction.objectStore("workspaceNotes").put({ containerId: "GENERAL", notes: [], document: {
+            text: "**Portable rich text**", updatedAt: "2026-06-18T12:00:00Z" } });
+          transaction.objectStore("noteNotebooks").put({ id: "default", notebooks: [
+            { id: "portable", title: "Portable notebook", createdAt: "2026-06-18", updatedAt: "2026-06-18" }] });
+          transaction.onerror = () => reject(transaction.error);
+          transaction.oncomplete = () => { request.result.close(); resolve(); };
+        };
+      });
       const recap = buildDeterministicRecap({ interval: recapIntervalForDate("week", scenario.today),
         syncResults: [scenario.syncResult], personalNotes: scenario.personalNotes, reviewResults: [],
         activityResults: [], recurringEntries: [], reconstructDrafts: {} }, 1);

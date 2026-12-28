@@ -1,5 +1,7 @@
 # General Notes Scratchpad
 
+> Superseded: the Notes section was removed, see `remove-notes.md`.
+
 ## Goal
 
 Add a low-friction, multiline writing surface to `General notes` without

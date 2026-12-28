@@ -8,7 +8,6 @@ import {
   GitPullRequest,
   History,
   LineChart,
-  NotebookPen,
   Settings,
   Sparkles,
   Sun,
@@ -29,7 +28,6 @@ export type AppView =
   | "recon"
   | "review"
   | "tickets"
-  | "notes"
   | "reports"
   | "recap"
   | "settings";
@@ -46,7 +44,6 @@ const NAV: Array<{ id: Exclude<AppView, "settings">; label: string; Icon: typeof
   { id: "recon", label: "Reconstruct", Icon: History },
   { id: "review", label: "Review", Icon: GitPullRequest },
   { id: "tickets", label: "Tickets", Icon: Tag },
-  { id: "notes", label: "Notes", Icon: NotebookPen },
   { id: "reports", label: "Reports", Icon: LineChart },
   { id: "recap", label: "Recap", Icon: Sparkles }
 ];
