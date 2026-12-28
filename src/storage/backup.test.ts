@@ -4,13 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BACKUP_DB_VERSION, BACKUP_STORE_KEYS, RESTORE_PREFERENCES_KEY,
   parseBackup, validateBackup, type AppBackup, type BackupStores } from "../domain/backup";
 import { createDemoScenario } from "../demo/fixtures";
-import { demoPrAnalytics } from "../demo/prAnalytics";
 import { buildDefaultRecurringEvents } from "../domain/recurring";
 import { buildDeterministicRecap, recapIntervalForDate } from "../domain/recapWorkspace";
 import { DEFAULT_SETTINGS } from "../domain/week";
 import { applyRestoredPreferences, createBackupSnapshot, getSettings,
-  restoreBackupSnapshot, reuseVerifiedAnalyticsCache, savePersonalNotes, saveSettings, saveSyncResult } from "./db";
-import { analyticsConnectionKey } from "../../shared/prAnalytics";
+  restoreBackupSnapshot, savePersonalNotes, saveSettings, saveSyncResult } from "./db";
 import { beginDataTransfer, endDataTransfer, registerDataFlusher, trackDataOperation } from "./dataTransfer";
 
 class MemoryStorage implements Storage {
@@ -24,6 +22,7 @@ class MemoryStorage implements Storage {
 }
 
 const now = "2026-06-18T12:00:00.000Z";
+const analyticsConnection = JSON.stringify(["me@example.com", "demo"]);
 const fixture = (): AppBackup => {
   const demo = (today: string) => createDemoScenario({ enabled: true, view: "week", reportTab: "summary", reviewTab: "sessions",
     theme: "dark", seed: "backup", today: new Date(today), updateAvailable: false });
@@ -31,7 +30,13 @@ const fixture = (): AppBackup => {
   const site = first.settings.jiraBaseUrl;
   const account = first.syncResult.accountId;
   const logs = Object.values(first.syncResult.daySummaries).flatMap((bucket) => bucket.worklogs);
-  const analytics = demoPrAnalytics(first.settings, { start: new Date("2026-06-01"), end: new Date("2026-07-01") });
+  // Saved by versions that still had PR analytics; backups must keep accepting it.
+  const analyticsUser = { accountId: "demo-me", displayName: "Me" };
+  const analytics = [{ workspace: "demo", repository: "auth", user: analyticsUser, rangeStart: "2026-06-01T00:00:00.000Z",
+    rangeEnd: "2026-07-01T00:00:00.000Z", syncedAt: now, listComplete: true, complete: true, warnings: [],
+    pullRequests: [{ key: "auth#1", id: 1, repository: "auth", title: "A PR", url: "https://bitbucket.org/demo/auth/pull-requests/1",
+      state: "MERGED", draft: false, author: analyticsUser, createdAt: now, mergedAt: now,
+      comments: [{ id: 1, createdAt: now, author: analyticsUser }], activityComplete: true, commentsComplete: true, mergeTimeMissing: false }] }];
   const recap = buildDeterministicRecap({ interval: recapIntervalForDate("week", first.today),
     syncResults: [first.syncResult], personalNotes: first.personalNotes, reviewResults: [first.bitbucketReviewResult],
     activityResults: [], recurringEntries: [], reconstructDrafts: {} }, 1, new Date(now));
@@ -50,7 +55,7 @@ const fixture = (): AppBackup => {
     }) }], favorites: [{ id: "default", keys: first.favoriteKeys }],
     personalNotes: [first, second].map((d) => ({ weekKey: d.syncResult.weekKey, notes: d.personalNotes })),
     bitbucketReviewResults: [{ ...first.bitbucketReviewResult }, { ...second.bitbucketReviewResult }],
-    prAnalytics: [{ cacheKey: JSON.stringify([analyticsConnectionKey(first.settings), "old-token-hash"]), accountKey: "demo-me", repositories: analytics }],
+    prAnalytics: [{ cacheKey: JSON.stringify([analyticsConnection, "old-token-hash"]), accountKey: "demo-me", repositories: analytics }],
     recurringEvents: [{ id: "default", events: buildDefaultRecurringEvents(now) }],
     recurringOccurrences: [first, second].map((d) => ({ weekKey: d.syncResult.weekKey, occurrences: d.recurringOccurrences })),
     reconstructDrafts: [{ dateKey: "2026-06-18", placements: { signal: 600 }, durations: { signal: 45 } }],
@@ -72,7 +77,7 @@ const fixture = (): AppBackup => {
   };
   return { format: "yesterlog-backup", version: 1, appVersion: "3.4.0", dbVersion: BACKUP_DB_VERSION,
     exportedAt: now, stores, preferences: { "yesterlog-theme": "dark", "yesterlog-week-view-mode": "timeline",
-      [`yesterlog:pr-analytics:${analyticsConnectionKey(first.settings)}`]: '{"author":"me"}' } };
+      [`yesterlog:pr-analytics:${analyticsConnection}`]: '{"author":"me"}' } };
 };
 
 const database = () => new Promise<IDBDatabase>((resolve, reject) => {
@@ -206,22 +211,6 @@ describe("portable full backup", () => {
     });
     db.close();
     expect(pending).toBeUndefined();
-  });
-
-  it("rebinds analytics only within the verified account/connection and selects the latest repository", async () => {
-    const original = fixture();
-    const connection = analyticsConnectionKey(original.stores.settings[0] as unknown as typeof DEFAULT_SETTINGS);
-    const older = original.stores.prAnalytics[0];
-    const latest = structuredClone(older);
-    latest.cacheKey = JSON.stringify([connection, "another-token-hash"]);
-    for (const repository of latest.repositories as { syncedAt: string }[]) repository.syncedAt = "2026-08-01T00:00:00.000Z";
-    original.stores.prAnalytics.push(latest);
-    await seed(original.stores);
-    expect(await reuseVerifiedAnalyticsCache(connection, "new-key", "different-account")).toBeUndefined();
-    expect(await reuseVerifiedAnalyticsCache("different-connection", "new-key", "demo-me")).toBeUndefined();
-    const restored = await reuseVerifiedAnalyticsCache(connection, "new-key", "demo-me");
-    expect(restored?.repositories.length).toBe((latest.repositories as unknown[]).length);
-    expect(restored?.repositories.every((r) => r.syncedAt === "2026-08-01T00:00:00.000Z")).toBe(true);
   });
 });
 

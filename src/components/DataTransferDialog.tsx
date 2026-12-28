@@ -6,7 +6,7 @@ import { APP_LOCALE } from "../utils/locale";
 const labels: Record<string, string> = {
   settings: "Settings and account context", weekOverrides: "Calendar overrides", syncResults: "Jira weekly history",
   jiraActivityResults: "Jira activity", favorites: "Favorites", personalNotes: "Personal notes",
-  bitbucketReviewResults: "Bitbucket activity weeks", prAnalytics: "Saved PR analytics", recurringEvents: "Recurring events",
+  bitbucketReviewResults: "Bitbucket activity weeks", prAnalytics: "Saved PR analytics (feature removed)", recurringEvents: "Recurring events",
   recurringOccurrences: "Recurring dates", reconstructDrafts: "Reconstruction drafts",
   reconstructAiDrafts: "AI drafts", recapDrafts: "Recap drafts", savedRecaps: "Saved recaps",
   worklogAllocationPreferences: "Worklog allocations", jiraWorklogs: "Jira worklogs",

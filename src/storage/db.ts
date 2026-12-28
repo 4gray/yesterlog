@@ -1,8 +1,6 @@
 import { BACKUP_DB_VERSION, BACKUP_STORE_KEYS, RESTORE_PREFERENCES_KEY, isBackupPreference,
   readBackupPreferences, sanitizeBackupStores, validateBackup, type AppBackup, type BackupStores } from "../domain/backup";
 import { trackDataOperation } from "./dataTransfer";
-import type { PrAnalyticsCache, PrAnalyticsRepository } from "../../shared/prAnalytics";
-import { analyticsUserKey } from "../../shared/prAnalytics";
 import type {
   AppSettings,
   BitbucketReviewSyncResult,
@@ -182,6 +180,7 @@ const openDatabase = () => {
         db.createObjectStore("personalNotes", { keyPath: "weekKey" });
       }
 
+      // PR analytics was removed. The store stays so v16 backups still restore.
       if (!db.objectStoreNames.contains("prAnalytics")) {
         db.createObjectStore("prAnalytics", { keyPath: "cacheKey" });
       }
@@ -920,30 +919,6 @@ export const getSavedRecaps = async (): Promise<SavedRecap[]> =>
 
 export const saveSavedRecap = (recap: SavedRecap) => addStore("savedRecaps", recap);
 
-export const getPrAnalyticsCache = (cacheKey: string) => readStore<PrAnalyticsCache>("prAnalytics", cacheKey);
-
-/** Replace one repository atomically; a new verified account discards the old account's data. */
-export const savePrAnalyticsRepository = async (cacheKey: string, result: PrAnalyticsRepository) => trackDataOperation(async () => {
-  const db = await openDatabase();
-  return new Promise<PrAnalyticsCache>((resolve, reject) => {
-    const transaction = db.transaction("prAnalytics", "readwrite");
-    const store = transaction.objectStore("prAnalytics");
-    const request = store.get(cacheKey);
-    let saved: PrAnalyticsCache;
-    request.onsuccess = () => {
-      const prior = request.result as PrAnalyticsCache | undefined;
-      const accountKey = analyticsUserKey(result.user);
-      const repositories = prior?.accountKey === accountKey ? prior.repositories : [];
-      saved = { cacheKey, accountKey, repositories: [...repositories.filter((r) => r.repository !== result.repository), result] };
-      store.put(saved);
-    };
-    transaction.oncomplete = () => resolve(saved);
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error ?? new Error("Analytics cache write was interrupted."));
-  });
-});
-
-
 /** Raw records preserve all weeks and account scopes, including quarantined legacy notes. */
 export const createBackupSnapshot = async (appVersion: string, storage: Storage): Promise<AppBackup> => {
   const db = await openDatabase();
@@ -1000,28 +975,3 @@ export const applyRestoredPreferences = async (storage: Storage) => {
   for (const [key, value] of Object.entries(pending.preferences)) storage.setItem(key, value);
   await deleteStore("settings", RESTORE_PREFERENCES_KEY);
 };
-
-export const hasAnalyticsCacheForConnection = async (connection: string) =>
-  (await readAllStore<PrAnalyticsCache>("prAnalytics")).some((cache) => {
-    try { return JSON.parse(cache.cacheKey)[0] === connection; } catch { return false; }
-  });
-
-/** Rebind only after the native Bitbucket identity has been verified. */
-export const reuseVerifiedAnalyticsCache = async (connection: string, cacheKey: string, accountId: string) => trackDataOperation(async () => {
-  const caches = await readAllStore<PrAnalyticsCache>("prAnalytics");
-  const repositories = new Map<string, PrAnalyticsRepository>();
-  for (const cache of caches) {
-    let cacheConnection: unknown;
-    try { [cacheConnection] = JSON.parse(cache.cacheKey); } catch { continue; }
-    if (cacheConnection !== connection || cache.accountKey !== accountId) continue;
-    for (const repository of cache.repositories) {
-      if (analyticsUserKey(repository.user) !== accountId) continue;
-      const existing = repositories.get(repository.repository);
-      if (!existing || repository.syncedAt > existing.syncedAt) repositories.set(repository.repository, repository);
-    }
-  }
-  if (!repositories.size) return undefined;
-  const rebound: PrAnalyticsCache = { cacheKey, accountKey: accountId, repositories: [...repositories.values()] };
-  await writeStore("prAnalytics", rebound);
-  return rebound;
-});
