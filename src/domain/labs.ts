@@ -21,7 +21,7 @@ export const LABS_FEATURES: LabsFeatureMeta[] = [
   {
     id: "codeReview",
     label: "Code review time",
-    description: "Log PR review sessions and see review effort and PR analytics under Review.",
+    description: "Log PR review sessions and see weekly review effort under Review.",
     needsBitbucket: true
   },
   {

@@ -34,7 +34,7 @@ export type AppView =
   | "recap"
   | "settings";
 export type ReportTab = "summary" | "composition" | "focus" | "trends";
-export type ReviewTab = "sessions" | "effort" | "pr-analytics";
+export type ReviewTab = "sessions" | "effort";
 export type ThemeMode = "light" | "dark";
 
 export const NO_HIDDEN_VIEWS: ReadonlySet<AppView> = new Set();
@@ -69,8 +69,7 @@ export const REPORT_TABS: Array<{ id: ReportTab; label: string }> = [
 /** Review sub-pages: everything built on Bitbucket activity. */
 export const REVIEW_TABS: Array<{ id: ReviewTab; label: string }> = [
   { id: "sessions", label: "Sessions" },
-  { id: "effort", label: "Effort" },
-  { id: "pr-analytics", label: "PR analytics" }
+  { id: "effort", label: "Effort" }
 ];
 
 interface SidebarProps {

@@ -126,7 +126,7 @@ Options:
   --today <date>        Demo date, YYYY-MM-DD or ISO. Default: 2026-06-17
   --viewport <size>     Browser viewport, WIDTHxHEIGHT. Default: ${DEFAULT_VIEWPORT}
   --report-tab <name>   Reports sub-page (for example trends)
-  --review-tab <name>   Review sub-page (for example pr-analytics)
+  --review-tab <name>   Review sub-page (for example effort)
   --views <list>        Comma-separated views: ${DEFAULT_VIEWS.join(", ")}
   --themes <list>       Comma-separated themes: ${DEFAULT_THEMES.join(", ")}
   --out <dir>           Output directory. Default: screenshots/v${packageJson.version}
