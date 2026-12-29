@@ -188,32 +188,6 @@ describe("useSyncControls", () => {
     expect(getApi().syncState).toBe("synced");
   });
 
-  it("does not stack background stages when refreshed again before they finish", async () => {
-    let finishReviews!: () => void;
-    runReviewSync.mockReturnValueOnce(new Promise<void>((resolve) => { finishReviews = resolve; }));
-    renderHarness();
-
-    await act(async () => {
-      await getApi().handleSync();
-      await getApi().handleSync();
-    });
-
-    expect(runSync).toHaveBeenCalledTimes(2);
-    expect(refreshTickets).toHaveBeenCalledTimes(1);
-    expect(runJiraActivitySync).toHaveBeenCalledTimes(1);
-    expect(runReviewSync).toHaveBeenCalledTimes(1);
-
-    await act(async () => {
-      finishReviews();
-      await Promise.resolve();
-    });
-    await act(async () => {
-      await getApi().handleSync();
-    });
-
-    expect(runReviewSync).toHaveBeenCalledTimes(2);
-  });
-
   it("offers an explicit full rescan", async () => {
     renderHarness();
 

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import type { AppSettings, SyncResult } from "../../shared/types";
 import { isBitbucketConfigured } from "../domain/bitbucketReview";
 import { formatSyncTime } from "./appHelpers";
@@ -46,7 +46,6 @@ export const useSyncControls = ({
   runReviewSync
 }: UseSyncControlsOptions) => {
   const [isManualSyncing, setIsManualSyncing] = useState(false);
-  const backgroundRefreshRef = useRef<Promise<unknown> | undefined>(undefined);
   // Tickets, Jira activity and Bitbucket reviews refresh in the background and
   // surface their own results; the sync affordance only tracks the worklogs.
   const isAnySyncing = isManualSyncing || isSyncing;
@@ -57,27 +56,18 @@ export const useSyncControls = ({
     syncState === "syncing" ? SYNCING_LABEL : syncState === "offline" ? OFFLINE_LABEL : formatSyncTime(syncResult);
 
   const startBackgroundRefresh = useCallback(() => {
-    // A second click while the slower stages are still running must not stack
-    // another round of Jira and Bitbucket requests on top of them.
-    if (backgroundRefreshRef.current) {
-      return;
-    }
+    // Each stage coalesces repeated requests for the same week and settings
+    // itself, so an impatient second click does not stack more API requests.
     const stages: Array<() => Promise<unknown> | undefined> = [
       () => refreshTickets?.(settings),
       () => runJiraActivitySync(settings),
       () => (isBitbucketConfigured(settings) ? runReviewSync(settings) : undefined)
     ];
-    const pending = Promise.allSettled(stages.map(async (stage) => stage())).then((outcomes) => {
+    void Promise.allSettled(stages.map(async (stage) => stage())).then((outcomes) => {
       for (const outcome of outcomes) {
         if (outcome.status === "rejected") {
           console.error("Unable to finish a background refresh stage.", outcome.reason);
         }
-      }
-    });
-    backgroundRefreshRef.current = pending;
-    void pending.finally(() => {
-      if (backgroundRefreshRef.current === pending) {
-        backgroundRefreshRef.current = undefined;
       }
     });
   }, [refreshTickets, runJiraActivitySync, runReviewSync, settings]);

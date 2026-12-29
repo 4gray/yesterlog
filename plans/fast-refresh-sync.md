@@ -14,7 +14,7 @@ Make the global "Sync now" action feel immediate (target: 5–10× faster) witho
 ## Decisions
 
 - "Sync now" uses `auto` mode: delta when a baseline with a cursor exists, full scan otherwise. The explicit rescan stays available as the "Full resync" command.
-- Worklogs, tickets, Jira activity and Bitbucket reviews start together. Only the worklog sync holds the visible syncing state; the rest finish in the background and report through their own snackbars. A repeated click does not stack a second background round.
+- Worklogs, tickets, Jira activity and Bitbucket reviews start together. Only the worklog sync holds the visible syncing state; the rest finish in the background and report through their own snackbars. Activity and review sync coalesce overlapping requests for the same week and settings, so startup and repeated clicks do not double the API requests while another week still refreshes.
 - Startup sync starts its stages together as well.
 - A full scan fetches per-issue worklogs four at a time.
 - Bitbucket: one filtered listing per repository (`q=updated_on >= weekStart`, all three states, `fields=+values.participants`) with a fallback to the unfiltered listing on HTTP 400; activity is only fetched for pull requests I authored or acted on; details of pull requests whose `updated_on` did not move are reused from an in-memory, per-session cache; short 429 pauses are retried and an exhausted hourly limit is reported.

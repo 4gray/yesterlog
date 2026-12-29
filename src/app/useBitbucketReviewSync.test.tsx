@@ -253,4 +253,37 @@ describe("useBitbucketReviewSync", () => {
     expect(getApi().bitbucketReviewResult).toBeUndefined();
     expect(getApi().isSyncingReviews).toBe(false);
   });
+
+  it("shares one in-flight sync between overlapping requests for the same week", async () => {
+    let finish!: (result: BitbucketReviewSyncResult) => void;
+    syncBitbucketReviews.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    renderHarness();
+
+    let first!: Promise<BitbucketReviewSyncResult | undefined>;
+    let second!: Promise<BitbucketReviewSyncResult | undefined>;
+    await act(async () => {
+      first = getApi().runReviewSync();
+      second = getApi().runReviewSync();
+    });
+
+    expect(syncBitbucketReviews).toHaveBeenCalledTimes(1);
+    expect(getApi().isSyncingReviews).toBe(true);
+
+    const fresh = buildResult([]);
+    await act(async () => {
+      finish(fresh);
+      await Promise.all([first, second]);
+    });
+    await flushAsync();
+
+    expect(await second).toEqual(await first);
+    expect(getApi().isSyncingReviews).toBe(false);
+
+    // A finished sync does not block the next one.
+    syncBitbucketReviews.mockResolvedValueOnce(fresh);
+    await act(async () => {
+      await getApi().runReviewSync();
+    });
+    expect(syncBitbucketReviews).toHaveBeenCalledTimes(2);
+  });
 });
