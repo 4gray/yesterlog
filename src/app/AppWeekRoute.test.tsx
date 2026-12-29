@@ -214,7 +214,7 @@ describe("AppWeekRoute", () => {
     const dates = ["2026-06-15", "2026-06-16", "2026-06-18"];
     renderRoute({
       openAddTime,
-      syncResult: undefined,
+      syncResult: { daySummaries: {} } as unknown as AppWeekRouteProps["syncResult"],
       weekState: {
         ...weekState,
         days: [day(dates[0]), day(dates[1], true), day(dates[2])]
@@ -238,6 +238,11 @@ describe("AppWeekRoute", () => {
         ticket: expect.objectContaining({ key: "YLOG-7" })
       })
     );
+  });
+
+  it("offers no suggestions until the week's worklogs are loaded", () => {
+    renderRoute({ syncResult: undefined });
+    expect(weekViewProps[0]?.suggestions).toBeUndefined();
   });
 
   it("logs accepted suggestions as one batch with their own tickets, times, and descriptions", () => {

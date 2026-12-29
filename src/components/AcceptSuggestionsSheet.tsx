@@ -25,6 +25,9 @@ interface AcceptSuggestionsSheetProps {
 }
 
 const entryId = ({ dateKey, item }: SuggestionEntry) => `${dateKey}:${item.id}`;
+/** Why a suggestion can't be written unseen: Jira needs a ticket, and the entry needs free time. */
+const blockedReason = (item: CalendarItem) =>
+  !item.signal?.key ? "No ticket" : item.hasNoFreeSlot ? "No free time" : undefined;
 const secondsOf = (item: CalendarItem) => Math.round((item.endMin - item.startMin) * 60);
 
 /** One review screen for a batch of suggestions: exactly the checked rows are written to Jira. */
@@ -32,8 +35,7 @@ export const AcceptSuggestionsSheet = ({ days, isLogging, onCancel, onConfirm }:
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
   const selected = days
     .flatMap(({ dateKey, items }) => items.map((item) => ({ dateKey, item })))
-    // Jira needs a ticket, so a suggestion without one can only be accepted on its own.
-    .filter((entry) => entry.item.signal?.key && !excluded.has(entryId(entry)));
+    .filter((entry) => !blockedReason(entry.item) && !excluded.has(entryId(entry)));
   const totalSeconds = selected.reduce((sum, { item }) => sum + secondsOf(item), 0);
   const canConfirm = !isLogging && selected.length > 0;
 
@@ -79,16 +81,17 @@ export const AcceptSuggestionsSheet = ({ days, isLogging, onCancel, onConfirm }:
             {items.map((item) => {
               const signal = item.signal!;
               const id = entryId({ dateKey, item });
+              const blocked = blockedReason(item);
               return (
-                <label className={`accept-row${signal.key ? "" : " is-blocked"}`} key={id}>
+                <label className={`accept-row${blocked ? " is-blocked" : ""}`} key={id}>
                   <input
                     type="checkbox"
-                    checked={Boolean(signal.key) && !excluded.has(id)}
-                    disabled={!signal.key || isLogging}
+                    checked={!blocked && !excluded.has(id)}
+                    disabled={Boolean(blocked) || isLogging}
                     onChange={() => toggle(id)}
                   />
                   <span className="accept-main">
-                    <span className="quicklog-ticket-key">{signal.key || "No ticket: accept it separately"}</span>
+                    <span className="quicklog-ticket-key">{[signal.key, blocked && `${blocked}: accept it separately`].filter(Boolean).join(" · ")}</span>
                     <span className="accept-description">{signal.naiveDescription}</span>
                   </span>
                   <span className="accept-meta">

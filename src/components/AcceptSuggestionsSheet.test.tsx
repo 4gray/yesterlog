@@ -25,9 +25,9 @@ afterEach(() => {
 });
 
 describe("AcceptSuggestionsSheet", () => {
-  it("confirms only checked suggestions that have a ticket", () => {
+  it("confirms only checked suggestions that have a ticket and a free slot", () => {
     const onConfirm = vi.fn();
-    const items = [item("a", "YLOG-1"), item("b", "YLOG-2"), item("c", "")];
+    const items = [item("a", "YLOG-1"), item("b", "YLOG-2"), item("c", ""), { ...item("d", "YLOG-4"), hasNoFreeSlot: true }];
     act(() => {
       root.render(
         <AcceptSuggestionsSheet
@@ -40,6 +40,7 @@ describe("AcceptSuggestionsSheet", () => {
     });
     const boxes = container.querySelectorAll<HTMLInputElement>("input[type=checkbox]");
     expect(boxes[2].disabled).toBe(true);
+    expect(boxes[3].disabled).toBe(true);
     const submit = () => container.querySelector<HTMLButtonElement>(".primary-button")!;
     expect(submit().textContent).toBe("Log 2 entries · 2h 00m");
 

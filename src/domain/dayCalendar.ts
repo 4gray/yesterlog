@@ -36,6 +36,8 @@ export interface CalendarItem {
   recurring?: RecurringEntry;
   pending?: PendingRecurringOccurrence;
   signal?: ReconstructSignal;
+  /** A suggestion the day has no free slot for: it still overlaps, so it needs a time chosen by hand. */
+  hasNoFreeSlot?: boolean;
 }
 
 export interface DayLayout {
@@ -476,7 +478,10 @@ export const buildDaySuggestions = (
   )
     .map((ghost) => {
       const duration = ghost.endMin - ghost.startMin;
-      const startMin = nearestFreeStart(ghost.startMin, duration, blockers) ?? ghost.startMin;
+      const startMin = nearestFreeStart(ghost.startMin, duration, blockers);
+      if (startMin === undefined) {
+        return { ...ghost, hasNoFreeSlot: true };
+      }
       const placed = { ...ghost, startMin, endMin: startMin + duration };
       blockers.push({ ...placed, layer: "committed" });
       return placed;

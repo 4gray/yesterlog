@@ -380,6 +380,11 @@ describe("buildDaySuggestions", () => {
     expect(rangesOverlap(placed[0].startMin, placed[0].endMin, placed[1].startMin, placed[1].endMin)).toBe(false);
   });
 
+  it("flags a suggestion the day has no free slot for", () => {
+    const [item] = buildDaySuggestions([signal({})], [], [committed("a", 0, MINUTES_PER_DAY)]);
+    expect(item.hasNoFreeSlot).toBe(true);
+  });
+
   it("drops only the accepted suggestion when a ticket has several", () => {
     const signals = [signal({ id: "a" }), signal({ id: "b", kind: "pr", naiveDescription: "Reviewed PR." })];
     expect(buildDaySuggestions(signals, [log("X-1", "Reviewed PR.")], []).map((item) => item.id)).toEqual(["ghost:a"]);

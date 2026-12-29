@@ -18,7 +18,8 @@ Show detected activity (commits, PR reviews, Jira touches) as translucent sugges
 - The user signed off on the batch Jira write on 2026-12-29.
 - One review sheet for a day or the whole week lists every entry with its ticket, description, time, and confidence. Only checked rows are written.
 - Reuses `handleAddWorklogs`: one POST per entry, in order, stopping at the first error. The sheet then stays open with only the entries Jira has not taken.
-- Suggestions without a ticket are listed but can only be accepted one at a time.
+- Suggestions without a ticket or a free slot are listed but can only be accepted one at a time.
+- Suggestions wait for the week's Jira worklogs, so nothing already logged is offered or retried.
 - Duration and time are not editable on the sheet; accept an entry on its own to change them.
 
 ## Verification

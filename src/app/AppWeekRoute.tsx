@@ -97,11 +97,13 @@ export const AppWeekRoute = ({
   const todayKey = toLocalDateKey(currentDate);
   const suggestions = useMemo(
     () =>
+      // Without the week's worklogs we can't tell what is already logged, or record what a batch wrote.
+      syncResult &&
       Object.fromEntries(
         weekState.days
           .filter((day) => day.isConfiguredWorkingDay && !day.isSkipped && day.dateKey <= todayKey)
           .map((day) => {
-            const worklogs = syncResult?.daySummaries[day.dateKey]?.worklogs ?? [];
+            const worklogs = syncResult.daySummaries[day.dateKey]?.worklogs ?? [];
             return [
               day.dateKey,
               buildDaySuggestions(buildDaySignals(day.dateKey, reviewResult, jiraActivityResult), worklogs, [
