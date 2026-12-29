@@ -62,8 +62,6 @@ interface HarnessProps {
   currentSettings?: AppSettings;
   currentSyncResult?: SyncResult;
   isSyncing?: boolean;
-  isSyncingJiraActivity?: boolean;
-  isSyncingReviews?: boolean;
   isOnline?: boolean;
 }
 
@@ -71,16 +69,12 @@ function Harness({
   currentSettings = settings,
   currentSyncResult,
   isSyncing = false,
-  isSyncingJiraActivity = false,
-  isSyncingReviews = false,
   isOnline = true
 }: HarnessProps) {
   api = useSyncControls({
     settings: currentSettings,
     syncResult: currentSyncResult,
     isSyncing,
-    isSyncingJiraActivity,
-    isSyncingReviews,
     isOnline,
     runSync,
     refreshTickets,
@@ -154,42 +148,54 @@ describe("useSyncControls", () => {
     expect(getApi().syncState).toBe("synced");
     expect(getApi().syncLabel).toMatch(/^SYNCED /);
 
-    renderHarness({ currentSyncResult: syncResult, isSyncingReviews: true });
-
-    expect(getApi().syncState).toBe("syncing");
-    expect(getApi().syncLabel).toBe("SYNCING…");
-
-    renderHarness({ isSyncingJiraActivity: true });
-
-    expect(getApi().syncState).toBe("syncing");
-    expect(getApi().syncLabel).toBe("SYNCING…");
-
     renderHarness({ isSyncing: true });
 
     expect(getApi().syncState).toBe("syncing");
     expect(getApi().syncLabel).toBe("SYNCING…");
   });
 
-  it("runs Jira syncs before Bitbucket review sync when Bitbucket is configured", async () => {
+  it("refreshes only Jira changes and starts every stage without waiting for another", async () => {
+    let finishWorklogs!: () => void;
+    runSync.mockReturnValueOnce(new Promise<void>((resolve) => { finishWorklogs = resolve; }));
     renderHarness();
+
+    let pending!: Promise<void>;
+    await act(async () => {
+      pending = getApi().handleSync();
+    });
+
+    // Worklogs are still in flight, yet the slower stages have already begun.
+    expect(runSync).toHaveBeenCalledWith(settings, { mode: "auto", queueAfterCurrent: true });
+    expect(refreshTickets).toHaveBeenCalledWith(settings);
+    expect(runJiraActivitySync).toHaveBeenCalledWith(settings);
+    expect(runReviewSync).toHaveBeenCalledWith(settings);
+    expect(getApi().syncState).toBe("syncing");
+
+    await act(async () => {
+      finishWorklogs();
+      await pending;
+    });
+  });
+
+  it("stops showing syncing once worklogs are done even if Bitbucket is still running", async () => {
+    runReviewSync.mockReturnValueOnce(new Promise<void>(() => undefined));
+    renderHarness({ currentSyncResult: syncResult });
 
     await act(async () => {
       await getApi().handleSync();
     });
 
-    expect(runSync).toHaveBeenCalledTimes(1);
+    expect(getApi().syncState).toBe("synced");
+  });
+
+  it("offers an explicit full rescan", async () => {
+    renderHarness();
+
+    await act(async () => {
+      await getApi().handleFullSync();
+    });
+
     expect(runSync).toHaveBeenCalledWith(settings, { mode: "full", queueAfterCurrent: true });
-    expect(refreshTickets).toHaveBeenCalledTimes(1);
-    expect(refreshTickets).toHaveBeenCalledWith(settings);
-    expect(runJiraActivitySync).toHaveBeenCalledTimes(1);
-    expect(runJiraActivitySync).toHaveBeenCalledWith(settings);
-    expect(runReviewSync).toHaveBeenCalledTimes(1);
-    expect(runReviewSync).toHaveBeenCalledWith(settings);
-    expect(runSync.mock.invocationCallOrder[0]).toBeLessThan(refreshTickets.mock.invocationCallOrder[0]);
-    expect(refreshTickets.mock.invocationCallOrder[0]).toBeLessThan(runJiraActivitySync.mock.invocationCallOrder[0]);
-    expect(runSync.mock.invocationCallOrder[0]).toBeLessThan(runJiraActivitySync.mock.invocationCallOrder[0]);
-    expect(runJiraActivitySync.mock.invocationCallOrder[0]).toBeLessThan(runReviewSync.mock.invocationCallOrder[0]);
-    expect(runSync.mock.invocationCallOrder[0]).toBeLessThan(runReviewSync.mock.invocationCallOrder[0]);
   });
 
   it("skips Bitbucket review sync when Bitbucket settings are incomplete", async () => {
@@ -199,33 +205,36 @@ describe("useSyncControls", () => {
       await getApi().handleSync();
     });
 
-    expect(runSync).toHaveBeenCalledTimes(1);
-    expect(runSync).toHaveBeenCalledWith(jiraOnlySettings, { mode: "full", queueAfterCurrent: true });
-    expect(refreshTickets).toHaveBeenCalledTimes(1);
+    expect(runSync).toHaveBeenCalledWith(jiraOnlySettings, { mode: "auto", queueAfterCurrent: true });
     expect(refreshTickets).toHaveBeenCalledWith(jiraOnlySettings);
     expect(runJiraActivitySync).toHaveBeenCalledTimes(1);
     expect(runReviewSync).not.toHaveBeenCalled();
   });
 
-  it("does not run later syncs when Jira worklog sync rejects", async () => {
-    runSync.mockRejectedValueOnce(new Error("Jira unavailable"));
-    renderHarness();
-
-    await expect(getApi().handleSync()).rejects.toThrow("Jira unavailable");
-
-    expect(refreshTickets).not.toHaveBeenCalled();
-    expect(runJiraActivitySync).not.toHaveBeenCalled();
-    expect(runReviewSync).not.toHaveBeenCalled();
-  });
-
-  it("does not run Bitbucket review sync when Jira activity sync rejects", async () => {
+  it("keeps the other stages running when one of them rejects", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     runJiraActivitySync.mockRejectedValueOnce(new Error("Jira activity unavailable"));
     renderHarness();
 
-    await expect(getApi().handleSync()).rejects.toThrow("Jira activity unavailable");
+    await act(async () => {
+      await getApi().handleSync();
+    });
 
     expect(runSync).toHaveBeenCalledTimes(1);
     expect(refreshTickets).toHaveBeenCalledTimes(1);
-    expect(runReviewSync).not.toHaveBeenCalled();
+    expect(runReviewSync).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("surfaces a rejected worklog sync and clears the syncing state", async () => {
+    runSync.mockRejectedValueOnce(new Error("Jira unavailable"));
+    renderHarness({ currentSyncResult: syncResult });
+
+    await act(async () => {
+      await expect(getApi().handleSync()).rejects.toThrow("Jira unavailable");
+    });
+
+    expect(getApi().syncState).toBe("synced");
   });
 });

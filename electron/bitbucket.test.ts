@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AppSettings } from "../shared/types";
 import {
   buildCommitGroupsForPullRequest,
+  resetBitbucketSyncCache,
   syncBitbucketReviewSessions,
   testBitbucketConnection
 } from "./bitbucket";
@@ -41,6 +42,7 @@ const bitbucketUser = {
 describe("Bitbucket review sync", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    resetBitbucketSyncCache();
   });
 
   it("tests credentials against the current user and first configured repository", async () => {
@@ -213,5 +215,149 @@ describe("buildCommitGroupsForPullRequest", () => {
       confidence: "high"
     });
     expect(groups[0].estimatedSeconds).toBeGreaterThan(0);
+  });
+});
+
+describe("Bitbucket review sync request budget", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    resetBitbucketSyncCache();
+  });
+
+  const request = {
+    settings,
+    weekKey: "2026-06-15",
+    weekStartISO: "2026-06-15T00:00:00.000Z",
+    weekEndExclusiveISO: "2026-06-22T00:00:00.000Z"
+  };
+  const otherUser = { uuid: "{author}", account_id: "author-account", display_name: "Feature Author" };
+  const pullRequest = (id: number, overrides: Record<string, unknown> = {}) => ({
+    id,
+    title: `YLOG-${id} change`,
+    state: "OPEN",
+    updated_on: "2026-06-15T12:00:00.000Z",
+    author: otherUser,
+    ...overrides
+  });
+  const myComment = {
+    comment: { id: 1, created_on: "2026-06-15T09:45:00.000Z", user: bitbucketUser, content: { raw: "Looks fine." } }
+  };
+
+  const stubBitbucket = (
+    listPullRequests: (url: string) => Response | Promise<Response>,
+    activity: () => Response = () => jsonResponse({ values: [myComment] })
+  ) => {
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.endsWith("/2.0/user")) return jsonResponse(bitbucketUser);
+      if (url.includes("/pullrequests?")) return listPullRequests(url);
+      if (url.includes("/activity")) return activity();
+      if (url.includes("/commits")) return jsonResponse({ values: [] });
+      if (url.includes("/2.0/repositories/team/explorer-web")) {
+        return jsonResponse({ slug: "explorer-web", name: "Explorer Web" });
+      }
+      return new Response("Not found", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const calls = (fragment: string) =>
+      fetchMock.mock.calls.filter(([input]) => String(input).includes(fragment)).length;
+    return { fetchMock, calls };
+  };
+
+  it("lists all states in one filtered request per repository", async () => {
+    const { fetchMock, calls } = stubBitbucket(() => jsonResponse({ values: [pullRequest(1)] }));
+
+    await syncBitbucketReviewSessions(request);
+
+    expect(calls("/pullrequests?")).toBe(1);
+    const listUrl = new URL(
+      String(fetchMock.mock.calls.find(([input]) => String(input).includes("/pullrequests?"))![0])
+    );
+    expect(listUrl.searchParams.getAll("state")).toEqual(["OPEN", "MERGED", "DECLINED"]);
+    expect(listUrl.searchParams.get("q")).toBe('updated_on >= "2026-06-15T00:00:00.000Z"');
+    expect(listUrl.searchParams.get("fields")).toBe("+values.participants");
+  });
+
+  it("skips the activity of pull requests the user never acted on", async () => {
+    const { calls } = stubBitbucket(() =>
+      jsonResponse({
+        values: [
+          pullRequest(1, { participants: [{ user: bitbucketUser, role: "REVIEWER", participated_on: "2026-06-15T09:45:00.000Z" }] }),
+          // Listed as reviewer but silent so far.
+          pullRequest(2, { participants: [{ user: bitbucketUser, role: "REVIEWER", approved: false, state: null, participated_on: null }] }),
+          // Someone else's review entirely.
+          pullRequest(3, { participants: [{ user: otherUser, role: "REVIEWER", approved: true }] }),
+          // My own pull request: always inspected, even with no participant entry.
+          pullRequest(4, { author: bitbucketUser, participants: [] })
+        ]
+      })
+    );
+
+    const result = await syncBitbucketReviewSessions(request);
+
+    expect(result.pullRequestCount).toBe(4);
+    expect(calls("/pullrequests/1/activity")).toBe(1);
+    expect(calls("/pullrequests/2/activity")).toBe(0);
+    expect(calls("/pullrequests/3/activity")).toBe(0);
+    expect(calls("/pullrequests/4/activity")).toBe(1);
+    expect(calls("/pullrequests/4/commits")).toBe(1);
+  });
+
+  it("reuses details for pull requests that have not changed since the last sync", async () => {
+    let updatedOn = "2026-06-15T12:00:00.000Z";
+    const { fetchMock, calls } = stubBitbucket(() => jsonResponse({ values: [pullRequest(1, { updated_on: updatedOn })] }));
+
+    const first = await syncBitbucketReviewSessions(request);
+    const requestsAfterFirst = fetchMock.mock.calls.length;
+    const second = await syncBitbucketReviewSessions(request);
+
+    expect(second.sessions).toEqual(first.sessions);
+    expect(calls("/activity")).toBe(1);
+    // Repeat refresh: the current user plus one listing, nothing per pull request.
+    expect(fetchMock.mock.calls.length - requestsAfterFirst).toBe(2);
+
+    updatedOn = "2026-06-16T08:00:00.000Z";
+    await syncBitbucketReviewSessions(request);
+
+    expect(calls("/activity")).toBe(2);
+  });
+
+  it("falls back to the unfiltered listing when Bitbucket rejects the filter", async () => {
+    const { calls } = stubBitbucket((url) =>
+      url.includes("fields=")
+        ? new Response(JSON.stringify({ error: { message: "Invalid query" } }), { status: 400 })
+        : jsonResponse({ values: [pullRequest(1), pullRequest(2, { updated_on: "2026-06-01T00:00:00.000Z" })] })
+    );
+
+    const result = await syncBitbucketReviewSessions(request);
+
+    expect(calls("/pullrequests?")).toBe(2);
+    // The stale pull request is still cut off client-side.
+    expect(result.pullRequestCount).toBe(1);
+    expect(result.sessionCount).toBe(1);
+  });
+
+  it("retries a short rate-limit pause and then completes", async () => {
+    let limited = true;
+    const { calls } = stubBitbucket(() => {
+      if (limited) {
+        limited = false;
+        return new Response("", { status: 429, headers: { "Retry-After": "0" } });
+      }
+      return jsonResponse({ values: [pullRequest(1)] });
+    });
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    const result = await syncBitbucketReviewSessions(request);
+
+    expect(calls("/pullrequests?")).toBe(2);
+    expect(result.sessionCount).toBe(1);
+  });
+
+  it("reports an exhausted hourly limit instead of waiting it out", async () => {
+    stubBitbucket(() => new Response("", { status: 429, headers: { "Retry-After": "1800" } }));
+
+    await expect(syncBitbucketReviewSessions(request)).rejects.toThrow(/hourly API request limit/);
   });
 });
