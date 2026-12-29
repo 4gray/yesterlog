@@ -21,6 +21,14 @@ interface BitbucketRepository {
   slug?: string;
 }
 
+interface BitbucketParticipant {
+  user?: BitbucketUser;
+  role?: string;
+  approved?: boolean;
+  state?: string | null;
+  participated_on?: string | null;
+}
+
 interface BitbucketPullRequest {
   id: number;
   title?: string;
@@ -29,6 +37,8 @@ interface BitbucketPullRequest {
   created_on?: string;
   updated_on?: string;
   author?: BitbucketUser;
+  /** Only present when the list request asks for it via `fields`. */
+  participants?: BitbucketParticipant[];
   source?: {
     branch?: {
       name?: string;
@@ -103,7 +113,10 @@ class BitbucketApiError extends Error {
 
 const API_BASE_URL = "https://api.bitbucket.org/2.0";
 const PULL_REQUEST_STATES = ["OPEN", "MERGED", "DECLINED"] as const;
-const MAX_PAGES_PER_REPOSITORY_STATE = 8;
+// Three states used to be listed separately at 8 pages each.
+const MAX_PULL_REQUEST_LIST_PAGES = 24;
+const PULL_REQUEST_DETAIL_CONCURRENCY = 3;
+const MAX_CACHED_PULL_REQUESTS = 2_000;
 const MAX_ACTIVITY_PAGES_PER_PULL_REQUEST = 8;
 const MAX_COMMIT_PAGES_PER_PULL_REQUEST = 6;
 const JIRA_ISSUE_KEY_RE = /\b([a-z][a-z0-9]+-\d+)\b/i;
@@ -153,15 +166,62 @@ const parseBitbucketError = async (response: Response) => {
   }
 };
 
+const BITBUCKET_RATE_LIMIT_ATTEMPTS = 3;
+const MAX_RATE_LIMIT_WAIT_MS = 15_000;
+
+const rateLimitDelayMs = (response: Response, attempt: number) => {
+  const raw = response.headers.get("Retry-After")?.trim();
+  if (raw) {
+    const seconds = Number(raw);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return seconds * 1_000;
+    }
+    const date = new Date(raw).getTime();
+    if (Number.isFinite(date)) {
+      return Math.max(0, date - Date.now());
+    }
+  }
+  return 1_000 * 2 ** attempt + Math.floor(Math.random() * 250);
+};
+
+const wait = (delayMs: number) => new Promise<void>((resolve) => {
+  setTimeout(resolve, delayMs);
+});
+
 const bitbucketRequest = async <T>(settings: AppSettings, pathOrUrl: string) => {
   ensureBitbucketSettings(settings);
   const url = pathOrUrl.startsWith("http") ? pathOrUrl : `${API_BASE_URL}${pathOrUrl}`;
-  const response = await withBitbucketSlot(() => fetch(url, {
-    headers: {
-      Accept: "application/json",
-      Authorization: authHeader(settings)
+  let response: Response | undefined;
+
+  for (let attempt = 0; attempt < BITBUCKET_RATE_LIMIT_ATTEMPTS; attempt += 1) {
+    response = await withBitbucketSlot(() => fetch(url, {
+      headers: {
+        Accept: "application/json",
+        Authorization: authHeader(settings)
+      }
+    }));
+
+    if (response.status !== 429) {
+      break;
     }
-  }));
+
+    // The hourly budget does not come back within a sync, so only short waits
+    // are worth retrying; anything longer is reported instead of hanging.
+    const delayMs = rateLimitDelayMs(response, attempt);
+    if (attempt === BITBUCKET_RATE_LIMIT_ATTEMPTS - 1 || delayMs > MAX_RATE_LIMIT_WAIT_MS) {
+      throw new BitbucketApiError(
+        "Bitbucket's hourly API request limit was reached. Wait a few minutes before syncing reviews again.",
+        429
+      );
+    }
+    console.warn(`Retrying Bitbucket request after 429 in ${delayMs}ms.`);
+    await response.body?.cancel().catch(() => undefined);
+    await wait(delayMs);
+  }
+
+  if (!response) {
+    throw new BitbucketApiError("Bitbucket request failed before receiving a response.");
+  }
 
   if (!response.ok) {
     const message = await parseBitbucketError(response);
@@ -336,44 +396,92 @@ const reviewConfidence = (events: BitbucketReviewEvent[]): BitbucketReviewSessio
   return "low";
 };
 
+/**
+ * One listing for all three states, narrowed server-side to pull requests
+ * touched since the week began. `participants` is not part of the default list
+ * payload; asking for it lets the sync skip pull requests the user never acted
+ * on without spending a request on each one's activity.
+ */
+const pullRequestListUrl = (workspace: string, repositorySlug: string, weekStart: Date, filtered: boolean) => {
+  const params = new URLSearchParams({ sort: "-updated_on", pagelen: "50" });
+  for (const state of PULL_REQUEST_STATES) {
+    params.append("state", state);
+  }
+  if (filtered) {
+    params.set("q", `updated_on >= "${weekStart.toISOString()}"`);
+    params.set("fields", "+values.participants");
+  }
+  return `${API_BASE_URL}${repositoryPath(workspace, repositorySlug)}/pullrequests?${params.toString()}`;
+};
+
+const fetchPullRequestPages = async (settings: AppSettings, firstUrl: string, weekStart: Date) => {
+  const pullRequests = new Map<number, BitbucketPullRequest>();
+  let next: string | undefined = firstUrl;
+  let guard = 0;
+
+  while (next && guard < MAX_PULL_REQUEST_LIST_PAGES) {
+    const page: BitbucketPage<BitbucketPullRequest> = await bitbucketRequest(settings, next);
+
+    for (const pullRequest of page.values ?? []) {
+      const updatedAt = pullRequest.updated_on ? new Date(pullRequest.updated_on) : undefined;
+
+      // Sorted newest first, so the first stale one ends the listing even if
+      // the server-side filter was not applied.
+      if (updatedAt && updatedAt < weekStart) {
+        next = undefined;
+        break;
+      }
+
+      pullRequests.set(pullRequest.id, pullRequest);
+    }
+
+    guard += 1;
+    next = next ? page.next : undefined;
+  }
+
+  return [...pullRequests.values()];
+};
+
 const fetchPullRequestsForRepository = async (
   settings: AppSettings,
   workspace: string,
   repositorySlug: string,
   weekStart: Date
 ) => {
-  const pullRequests = new Map<number, BitbucketPullRequest>();
-
-  for (const state of PULL_REQUEST_STATES) {
-    let next: string | undefined =
-      `${API_BASE_URL}${repositoryPath(workspace, repositorySlug)}/pullrequests?${new URLSearchParams({
-        state,
-        sort: "-updated_on",
-        pagelen: "50"
-      }).toString()}`;
-    let guard = 0;
-
-    while (next && guard < MAX_PAGES_PER_REPOSITORY_STATE) {
-      const page: BitbucketPage<BitbucketPullRequest> = await bitbucketRequest(settings, next);
-      const values = page.values ?? [];
-
-      for (const pullRequest of values) {
-        const updatedAt = pullRequest.updated_on ? new Date(pullRequest.updated_on) : undefined;
-
-        if (updatedAt && updatedAt < weekStart) {
-          next = undefined;
-          break;
-        }
-
-        pullRequests.set(pullRequest.id, pullRequest);
-      }
-
-      guard += 1;
-      next = next ? page.next : undefined;
+  try {
+    return await fetchPullRequestPages(
+      settings,
+      pullRequestListUrl(workspace, repositorySlug, weekStart, true),
+      weekStart
+    );
+  } catch (error) {
+    // A workspace that rejects the filter or the extra field still syncs, just
+    // with the unfiltered listing and one activity request per pull request.
+    if (!(error instanceof BitbucketApiError) || error.status !== 400) {
+      throw error;
     }
+    return fetchPullRequestPages(
+      settings,
+      pullRequestListUrl(workspace, repositorySlug, weekStart, false),
+      weekStart
+    );
   }
+};
 
-  return [...pullRequests.values()];
+/**
+ * Whether the user's own activity can exist on this pull request. Unknown
+ * (no participant data) always counts as "maybe" so nothing is dropped.
+ */
+const mayHaveActivityFromUser = (pullRequest: BitbucketPullRequest, user: BitbucketUser) => {
+  if (sameUser(pullRequest.author, user) || !Array.isArray(pullRequest.participants)) {
+    return true;
+  }
+  const mine = pullRequest.participants.find((participant) => sameUser(participant.user, user));
+  if (!mine) {
+    return false;
+  }
+  // A listed reviewer who has not commented, approved or requested changes yet.
+  return Boolean(mine.participated_on || mine.approved || mine.state);
 };
 
 const fetchPullRequestActivity = async (
@@ -614,6 +722,98 @@ export const buildCommitGroupsForPullRequest = ({
   return groups;
 };
 
+interface CachedPullRequestDetails {
+  updatedOn: string;
+  /** The user's own review events, across all dates. */
+  events: BitbucketReviewEvent[];
+  /** Raw commits when the user authored the pull request. */
+  commits?: BitbucketCommit[];
+}
+
+/**
+ * Per-pull-request details from earlier syncs in this app session. A pull
+ * request whose `updated_on` has not moved has no new comments, approvals or
+ * commits, so a repeat refresh costs one listing request per repository.
+ * Memory-only: nothing is persisted and a restart simply refetches.
+ */
+const pullRequestDetailsCache = new Map<string, CachedPullRequestDetails>();
+const repositoryCache = new Map<string, BitbucketRepository>();
+
+export const resetBitbucketSyncCache = () => {
+  pullRequestDetailsCache.clear();
+  repositoryCache.clear();
+};
+
+const userCacheKey = (user: BitbucketUser) => user.uuid ?? user.account_id ?? user.display_name ?? "unknown";
+
+const mapWithConcurrency = async <Input, Output>(
+  items: Input[],
+  concurrency: number,
+  fn: (item: Input) => Promise<Output>
+): Promise<Output[]> => {
+  const results: Output[] = [];
+  let nextIndex = 0;
+  const workers = Array.from({ length: Math.min(Math.max(1, concurrency), items.length) }, async () => {
+    while (nextIndex < items.length) {
+      const index = nextIndex;
+      nextIndex += 1;
+      results[index] = await fn(items[index]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+};
+
+const fetchCachedRepository = async (settings: AppSettings, workspace: string, repositorySlug: string) => {
+  const key = `${workspace}/${repositorySlug}`;
+  const cached = repositoryCache.get(key);
+  if (cached) {
+    return cached;
+  }
+  const repository = await fetchRepository(settings, workspace, repositorySlug);
+  repositoryCache.set(key, repository);
+  return repository;
+};
+
+const loadPullRequestDetails = async (
+  settings: AppSettings,
+  workspace: string,
+  repositorySlug: string,
+  pullRequest: BitbucketPullRequest,
+  user: BitbucketUser
+): Promise<CachedPullRequestDetails> => {
+  const key = `${userCacheKey(user)}:${workspace}/${repositorySlug}#${pullRequest.id}`;
+  const cached = pullRequestDetailsCache.get(key);
+  if (cached && pullRequest.updated_on && cached.updatedOn === pullRequest.updated_on) {
+    return cached;
+  }
+
+  const isAuthor = sameUser(pullRequest.author, user);
+  const [activity, commits] = await Promise.all([
+    mayHaveActivityFromUser(pullRequest, user)
+      ? fetchPullRequestActivity(settings, workspace, repositorySlug, pullRequest.id)
+      : [],
+    // Your own coding work: collect commits from PRs you authored.
+    isAuthor ? fetchPullRequestCommits(settings, workspace, repositorySlug, pullRequest.id) : undefined
+  ]);
+  const details: CachedPullRequestDetails = {
+    updatedOn: pullRequest.updated_on ?? "",
+    events: activity
+      .filter((item) => sameUser(getActivityUser(item), user))
+      .map(toReviewEvent)
+      .filter((event): event is BitbucketReviewEvent => Boolean(event)),
+    commits
+  };
+
+  if (pullRequest.updated_on) {
+    if (pullRequestDetailsCache.size >= MAX_CACHED_PULL_REQUESTS) {
+      pullRequestDetailsCache.clear();
+    }
+    pullRequestDetailsCache.set(key, details);
+  }
+  return details;
+};
+
 export const syncBitbucketReviewSessions = async (
   request: BitbucketReviewSyncRequest
 ): Promise<BitbucketReviewSyncResult> => {
@@ -624,53 +824,55 @@ export const syncBitbucketReviewSessions = async (
   const repositorySlugs = parseRepositorySlugs(settings.bitbucketRepositories);
   const user = await fetchCurrentUser(settings);
 
-  const sessions: BitbucketReviewSession[] = [];
-  const commitGroups: BitbucketCommitGroup[] = [];
-  let pullRequestCount = 0;
-  let repositoryCount = 0;
-
-  for (const repositorySlug of repositorySlugs) {
-    const repository = await fetchRepository(settings, workspace, repositorySlug);
-    const pullRequests = await fetchPullRequestsForRepository(settings, workspace, repositorySlug, weekStart);
-    repositoryCount += 1;
-    pullRequestCount += pullRequests.length;
-
-    for (const pullRequest of pullRequests) {
-      const activity = await fetchPullRequestActivity(settings, workspace, repositorySlug, pullRequest.id);
-      const events = activity
-        .filter((item) => sameUser(getActivityUser(item), user))
-        .map(toReviewEvent)
-        .filter((event): event is BitbucketReviewEvent => Boolean(event));
-
-      sessions.push(
-        ...buildSessionsForPullRequest({
-          workspace,
-          repository,
-          pullRequest,
-          events,
-          currentUser: user,
-          weekStart,
-          weekEndExclusive
-        })
+  const perRepository = await Promise.all(
+    repositorySlugs.map(async (repositorySlug) => {
+      const [repository, pullRequests] = await Promise.all([
+        fetchCachedRepository(settings, workspace, repositorySlug),
+        fetchPullRequestsForRepository(settings, workspace, repositorySlug, weekStart)
+      ]);
+      const details = await mapWithConcurrency(pullRequests, PULL_REQUEST_DETAIL_CONCURRENCY, (pullRequest) =>
+        loadPullRequestDetails(settings, workspace, repositorySlug, pullRequest, user)
       );
+      const repositorySessions: BitbucketReviewSession[] = [];
+      const repositoryCommitGroups: BitbucketCommitGroup[] = [];
 
-      // Your own coding work: collect commits from PRs you authored.
-      if (sameUser(pullRequest.author, user)) {
-        const commits = await fetchPullRequestCommits(settings, workspace, repositorySlug, pullRequest.id);
-        commitGroups.push(
-          ...buildCommitGroupsForPullRequest({
+      pullRequests.forEach((pullRequest, index) => {
+        const { events, commits } = details[index];
+        repositorySessions.push(
+          ...buildSessionsForPullRequest({
             workspace,
             repository,
             pullRequest,
-            commits,
+            events,
             currentUser: user,
             weekStart,
             weekEndExclusive
           })
         );
-      }
-    }
-  }
+
+        if (commits) {
+          repositoryCommitGroups.push(
+            ...buildCommitGroupsForPullRequest({
+              workspace,
+              repository,
+              pullRequest,
+              commits,
+              currentUser: user,
+              weekStart,
+              weekEndExclusive
+            })
+          );
+        }
+      });
+
+      return { pullRequestCount: pullRequests.length, repositorySessions, repositoryCommitGroups };
+    })
+  );
+
+  const sessions = perRepository.flatMap((entry) => entry.repositorySessions);
+  const commitGroups = perRepository.flatMap((entry) => entry.repositoryCommitGroups);
+  const pullRequestCount = perRepository.reduce((total, entry) => total + entry.pullRequestCount, 0);
+  const repositoryCount = perRepository.length;
 
   sessions.sort((a, b) => new Date(a.startedISO).getTime() - new Date(b.startedISO).getTime());
   commitGroups.sort((a, b) => new Date(a.firstCommitISO).getTime() - new Date(b.firstCommitISO).getTime());
