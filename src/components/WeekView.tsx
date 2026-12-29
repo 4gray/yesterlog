@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import { Ban, CalendarPlus, Check, CloudUpload, MessageSquare, Palmtree, Pencil, PenLine, Plus, Undo2 } from "lucide-react";
+import { Ban, CalendarPlus, Check, CloudUpload, ListChecks, MessageSquare, Palmtree, Pencil, PenLine, Plus, Undo2 } from "lucide-react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import type {
   DayTrackingSummary,
@@ -35,9 +35,11 @@ import {
   copyStartMinutes,
   type CopyTarget
 } from "../domain/worklogCopy";
+import { Button } from "./Button";
 import { CopyToDayPopover, type CopyPopoverAnchor } from "./CopyToDayPopover";
 import { HoverCard } from "./HoverCard";
 import { Menu, type MenuItem } from "./Menu";
+import { AcceptSuggestionsSheet, type SuggestionEntry } from "./AcceptSuggestionsSheet";
 import { ActiveWorkDock } from "./ActiveWorkDock";
 import type { AddTimePrefill } from "./AddTimeModal";
 import { buildDockColorMap, DOCK_PALETTE } from "./activeWork";
@@ -47,7 +49,8 @@ import { TicketKeyLink } from "./TicketKeyLink";
 import { useActiveWorkDrag, type DropTarget } from "./useActiveWorkDrag";
 import { useActiveWorkDock } from "./useActiveWorkDock";
 import { WeekHeader } from "./WeekHeader";
-import { WeekTimeline } from "./WeekTimeline";
+import { WeekSuggestionCard } from "./WeekSuggestionCard";
+import { WeekTimeline, type AcceptSuggestion, type WeekSuggestions } from "./WeekTimeline";
 import type { WeekViewMode } from "./useWeekViewMode";
 import type { RecurringMovePatch } from "../app/useRecurringActions";
 import { getWeekBounds } from "../domain/week";
@@ -83,6 +86,10 @@ export interface WeekBookRequest {
 interface WeekViewProps {
   weekState: WeekState;
   syncResult?: SyncResult;
+  suggestions?: WeekSuggestions;
+  onAcceptSuggestion?: AcceptSuggestion;
+  /** Writes the reviewed suggestions to Jira; absent hides every "Accept all". */
+  onAcceptSuggestions?: (entries: SuggestionEntry[]) => Promise<DockLogBatchResult>;
   currentDate?: Date;
   timelineFocusTime?: string;
   timelineCenterOnNow?: boolean;
@@ -207,6 +214,9 @@ const DayColumn = ({
   todayKey,
   colorOf,
   worklogsByKey,
+  suggestions = [],
+  onAcceptSuggestion,
+  onAcceptDay,
   onAddTime,
   onEditWorklog,
   onCopyWorklogs,
@@ -220,6 +230,9 @@ const DayColumn = ({
   todayKey: string;
   colorOf: (key: string) => (typeof PALETTE)[number];
   worklogsByKey: Map<string, JiraWorklog[]>;
+  suggestions?: CalendarItem[];
+  onAcceptSuggestion?: AcceptSuggestion;
+  onAcceptDay?: (dateKey: string) => void;
   onAddTime: (date?: Date) => void;
   onEditWorklog: (worklog: JiraWorklog) => void;
   /** Opens the copy-to-day picker for a row's worklogs; absent when the week cannot write. */
@@ -387,6 +400,24 @@ const DayColumn = ({
             </div>
           )}
 
+          {suggestions.length > 0 && onAcceptSuggestion && (
+            <div className="rec-pending-list">
+              {suggestions.length > 1 && onAcceptDay && (
+                <Button size="sm" onClick={() => onAcceptDay(day.dateKey)}>
+                  <ListChecks size={13} strokeWidth={2} />
+                  Accept all {suggestions.length}
+                </Button>
+              )}
+              {suggestions.map((item) => (
+                <WeekSuggestionCard
+                  key={item.id}
+                  item={item}
+                  onAccept={(signal) => onAcceptSuggestion(date, signal, startedISOForMinute(date, item.startMin))}
+                />
+              ))}
+            </div>
+          )}
+
           {hasRows ? (
             <div className="day-logs">
               {logEntries.map(({ issue, color, logs, comments, hasPop }) => (
@@ -477,7 +508,7 @@ const DayColumn = ({
               ))}
               <div className="day-spacer" />
             </div>
-          ) : pendingRecurring.length > 0 ? (
+          ) : pendingRecurring.length > 0 || suggestions.length > 0 ? (
             <div className="day-spacer" />
           ) : day.isToday && day.isConfiguredWorkingDay ? (
             <>
@@ -613,6 +644,9 @@ const DayColumn = ({
 export const WeekView = ({
   weekState,
   syncResult,
+  suggestions,
+  onAcceptSuggestion,
+  onAcceptSuggestions,
   currentDate,
   timelineFocusTime,
   timelineCenterOnNow,
@@ -673,6 +707,25 @@ export const WeekView = ({
     }
     return map;
   }, [todayKey, weekState.days]);
+
+  // Which suggestions the review sheet covers: one day or the whole week.
+  const [acceptScope, setAcceptScope] = useState<string | null>(null);
+  const acceptDay = onAcceptSuggestions ? setAcceptScope : undefined;
+  const suggestionDays = weekState.days
+    .map((day) => ({
+      dateKey: day.dateKey,
+      label: dropDayMeta.get(day.dateKey)?.label ?? day.dateKey,
+      items: suggestions?.[day.dateKey] ?? []
+    }))
+    .filter((day) => day.items.length > 0);
+  // Derived live: after a partial failure the entries Jira took are gone, so a retry can't repeat them.
+  const acceptDays = suggestionDays.filter((day) => acceptScope === "week" || day.dateKey === acceptScope);
+  const confirmSuggestions = async (entries: SuggestionEntry[]) => {
+    const result = await onAcceptSuggestions?.(entries);
+    if (result && !result.error) {
+      setAcceptScope(null);
+    }
+  };
 
   const committedByDay = useMemo(() => {
     const map = new Map<string, ReturnType<typeof buildCommittedItems>>();
@@ -1077,6 +1130,8 @@ export const WeekView = ({
         onOpenRecap={onOpenRecap}
         savedRecapCount={weekSavedRecaps.length}
         onOpenSavedRecap={() => weekSavedRecaps[0] && onOpenSavedRecap(weekSavedRecaps[0])}
+        suggestionCount={suggestionDays.reduce((sum, day) => sum + day.items.length, 0)}
+        onAcceptAll={onAcceptSuggestions ? () => setAcceptScope("week") : undefined}
       />
 
       {viewMode === "summary" ? (
@@ -1095,6 +1150,9 @@ export const WeekView = ({
                 todayKey={todayKey}
                 colorOf={colorOf}
                 worklogsByKey={worklogsByKey}
+                suggestions={suggestions?.[day.dateKey]}
+                onAcceptSuggestion={onAcceptSuggestion}
+                onAcceptDay={acceptDay}
                 onAddTime={onAddTime}
                 onEditWorklog={onEditWorklog}
                 onCopyWorklogs={onDockLog ? openCopyPicker : undefined}
@@ -1111,6 +1169,9 @@ export const WeekView = ({
         <WeekTimeline
           weekState={weekState}
           syncResult={syncResult}
+          suggestions={suggestions}
+          onAcceptSuggestion={onAcceptSuggestion}
+          onAcceptDay={acceptDay}
           currentDate={now}
           todayKey={todayKey}
           timelineFocusTime={timelineFocusTime}
@@ -1240,6 +1301,16 @@ export const WeekView = ({
           onPick={pickCopyTarget}
           onPickMany={onDockLogMany ? pickCopyTargets : undefined}
           onClose={closeCopyPicker}
+        />
+      )}
+
+      {acceptDays.length > 0 && (
+        <AcceptSuggestionsSheet
+          key={acceptScope}
+          days={acceptDays}
+          isLogging={isLogging}
+          onCancel={() => setAcceptScope(null)}
+          onConfirm={(entries) => void confirmSuggestions(entries)}
         />
       )}
 

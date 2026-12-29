@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RecurringEntry } from "../../shared/types";
+import type { ReconstructSignal } from "../domain/reconstruct";
 import { DayCalendar } from "./DayCalendar";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -29,6 +30,51 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   vi.restoreAllMocks();
+});
+
+describe("DayCalendar suggestions", () => {
+  it("accepts a suggestion at the time it was dragged to, or at its own time on click", () => {
+    const onPromoteGhost = vi.fn();
+    const signal = { id: "s", key: "YLOG-1", title: "Coding", sub: "", durationMinutes: 60, confidence: "high" } as ReconstructSignal;
+    act(() => {
+      root.render(
+        <DayCalendar
+          date={new Date(2026, 5, 18, 12)}
+          now={new Date(2026, 5, 18, 12)}
+          worklogs={[]}
+          notes={[]}
+          recurring={[]}
+          pending={[]}
+          ghosts={[{ id: "ghost:s", kind: "ghost", layer: "ghost", colorRole: "muted", startMin: 540, endMin: 600, signal }]}
+          layoutOverride={{ startMin: 0, endMin: 24 * 60, pxPerHour: 60 }}
+          embedded
+          onCreateAt={() => undefined}
+          onMoveWorklog={async () => true}
+          onMoveRecurring={async () => true}
+          onPromoteGhost={onPromoteGhost}
+          onConfirmRecurring={() => undefined}
+          onSkipRecurring={() => undefined}
+          onEditWorklog={() => undefined}
+          onEditPersonalNote={() => undefined}
+        />
+      );
+    });
+    const block = container.querySelector<HTMLElement>(".cal-block--ghost")!;
+    const gesture = (type: string, target: EventTarget, clientY: number) =>
+      act(() => {
+        target.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, clientY }));
+      });
+
+    gesture("pointerdown", block, 550);
+    gesture("pointerup", window, 550);
+    expect(onPromoteGhost).toHaveBeenLastCalledWith(signal, new Date(2026, 5, 18, 9).toISOString());
+
+    gesture("pointerdown", block, 550);
+    gesture("pointermove", window, 670);
+    gesture("pointerup", window, 670);
+    expect(onPromoteGhost).toHaveBeenLastCalledWith(signal, new Date(2026, 5, 18, 11).toISOString());
+    expect(onPromoteGhost).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("DayCalendar confirmed recurring interactions", () => {

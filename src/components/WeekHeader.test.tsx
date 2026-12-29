@@ -130,6 +130,18 @@ describe("WeekHeader", () => {
     expect(onOpenCommandPalette).toHaveBeenCalledTimes(1);
   });
 
+  it("offers accept-all only while the week has suggestions", () => {
+    const onAcceptAll = vi.fn();
+    renderHeader({ suggestionCount: 0, onAcceptAll });
+    expect(container.querySelector(".week-accept-all")).toBeNull();
+
+    renderHeader({ suggestionCount: 6, onAcceptAll });
+    const button = container.querySelector<HTMLButtonElement>(".week-accept-all");
+    expect(button?.textContent).toBe("Accept all 6");
+    act(() => button?.click());
+    expect(onAcceptAll).toHaveBeenCalledTimes(1);
+  });
+
   it("leaves sync to the sidebar", () => {
     renderHeader();
 

@@ -839,6 +839,22 @@ describe("useJiraWorklogs", () => {
     expect(getApi().isLogging).toBe(false);
   });
 
+  it("summarizes a mixed batch by entries and names the entry that failed", async () => {
+    addWorklog
+      .mockResolvedValueOnce({ ok: true, worklogId: "30001", issueKey: "TB-22", timeSpentSeconds: 1800 })
+      .mockRejectedValueOnce(new Error("Jira is unavailable"));
+    renderHarness({ currentSyncResult: syncResult() });
+
+    await act(async () => {
+      await getApi().handleAddWorklogs([
+        { ...payload, startedISO: new Date(2026, 5, 16, 11).toISOString() },
+        { ...payload, issueKey: "TB-23", startedISO: new Date(2026, 5, 17, 11).toISOString() }
+      ]);
+    });
+
+    expect(showError).toHaveBeenCalledWith("Logged 1 of 2 entries. TB-23 on Wednesday failed: Jira is unavailable");
+  });
+
   it("stops a multi-day booking at the first Jira error and reports the partial result", async () => {
     addWorklog
       .mockResolvedValueOnce({ ok: true, worklogId: "30001", issueKey: "TB-22", timeSpentSeconds: 1800 })

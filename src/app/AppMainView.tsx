@@ -306,6 +306,9 @@ export const AppMainView = ({
       <AppWeekRoute
         weekState={weekState}
         syncResult={syncResult}
+        reviewResult={visibleBitbucketReviewResult}
+        jiraActivityResult={jiraActivityResult}
+        ticketOptions={ticketOptions}
         currentDate={currentDate}
         timelineFocusTime={settings.timelineFocusTime}
         timelineCenterOnNow={settings.timelineCenterOnNow}

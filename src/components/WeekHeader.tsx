@@ -1,4 +1,4 @@
-import { Bookmark, FileText, Plus } from "lucide-react";
+import { Bookmark, FileText, Plus, Sparkles } from "lucide-react";
 import { Button } from "./Button";
 import { formatHours, formatWeekRangeShort, getIsoWeekNumber } from "../utils/date";
 import { formatShortcut } from "../utils/platform";
@@ -29,6 +29,9 @@ export interface WeekHeaderProps {
   onOpenRecap?: () => void;
   savedRecapCount?: number;
   onOpenSavedRecap?: () => void;
+  /** Suggestions across the week; with none, the accept-all button is hidden. */
+  suggestionCount?: number;
+  onAcceptAll?: () => void;
 }
 
 const VIEW_MODES: { mode: WeekViewMode; label: string; title: string }[] = [
@@ -59,7 +62,9 @@ export const WeekHeader = ({
   onOpenCommandPalette,
   onOpenRecap,
   savedRecapCount = 0,
-  onOpenSavedRecap = () => undefined
+  onOpenSavedRecap = () => undefined,
+  suggestionCount = 0,
+  onAcceptAll
 }: WeekHeaderProps) => {
   const weekNumber = getIsoWeekNumber(weekStart);
   const isCurrentWeek = weekStart.getTime() === currentWeekStart.getTime();
@@ -129,6 +134,12 @@ export const WeekHeader = ({
             <Bookmark size={12} fill="currentColor" />
             {savedRecapCount}
           </button>
+        )}
+        {suggestionCount > 0 && onAcceptAll && (
+          <Button size="sm" tone="accent" className="week-accept-all" onClick={onAcceptAll} title="Review every suggestion this week">
+            <Sparkles size={13} strokeWidth={1.9} />
+            Accept all {suggestionCount}
+          </Button>
         )}
         <CommandBar onOpen={onOpenCommandPalette} shortcutLabel={formatShortcut("K")} />
         <Button variant="primary" size="sm" className="add-time-button" onClick={() => onAddTime()}>

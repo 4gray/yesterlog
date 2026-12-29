@@ -189,3 +189,15 @@
     display: none;
   }
 }
+
+/* With suggestions waiting, "Accept all" takes the place of the not-in-Jira
+   figure on all but the widest windows; each day head still shows it. */
+.week-toolbar .week-accept-all {
+  flex: none;
+}
+
+@media (max-width: 1560px) {
+  .week-toolbar:has(.week-accept-all) .week-split {
+    display: none;
+  }
+}

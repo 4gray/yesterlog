@@ -585,12 +585,10 @@ export const App = () => {
   });
 
   const isOnline = useOnlineStatus();
-  const { handleSync, syncLabel, syncState } = useSyncControls({
+  const { handleSync, handleFullSync, syncLabel, syncState } = useSyncControls({
     settings,
     syncResult: projectedSyncResult,
     isSyncing,
-    isSyncingJiraActivity,
-    isSyncingReviews,
     isOnline,
     runSync,
     refreshTickets: isDemo ? undefined : loadTickets,
@@ -693,6 +691,12 @@ export const App = () => {
         run: addTimeModalActions.openTrackingShortcut
       },
       { id: "sync-now", label: "Sync now", disabled: !isConfigured || syncState === "syncing", run: handleSync },
+      {
+        id: "sync-full",
+        label: "Full resync (rescan 90 days)",
+        disabled: !isConfigured || syncState === "syncing",
+        run: handleFullSync
+      },
       // Week navigation is invisible from Today/Reports/etc, so these surface the
       // week view alongside the jump rather than silently moving offscreen state.
       {
