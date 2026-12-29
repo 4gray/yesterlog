@@ -1498,6 +1498,7 @@
 }
 
 .week-tl-day-head:hover .week-tl-icon-button,
+.week-tl-icon-button.is-accept-all,
 .week-tl-icon-button:focus-visible,
 .week-tl-icon-button.is-today,
 .week-tl-day-head.is-skipped .week-tl-icon-button.is-vacation {

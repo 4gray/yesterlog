@@ -36,6 +36,11 @@
   background: color-mix(in srgb, var(--blue) 8%, transparent);
 }
 
+.week-suggestion .rec-pending-meta {
+  min-width: 0;
+  white-space: normal;
+}
+
 .week-suggestion.is-confidence-high {
   border-color: var(--blue);
 }

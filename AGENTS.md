@@ -34,7 +34,7 @@ This project is Yesterlog, a local Electron + React desktop app for personal Jir
 
 - When the user explicitly asks for before/after commits, create a checkpoint commit before starting the new work and a final commit after verification.
 - Keep credentials local. Do not add telemetry, backend calls, or credential transmission outside the configured Jira site.
-- Keep Jira API access read-only unless the user explicitly asks for write behavior. The existing Add Time flow is the intentional write surface and only creates Jira work log items.
+- Keep Jira API access read-only unless the user explicitly asks for write behavior. The existing Add Time flow is the intentional write surface and only creates Jira work log items. Week's "Accept all" is the one signed-off batch write: it creates only the work log items checked on its review sheet.
 - Use regular Atlassian API token auth for the MVP. OAuth and scoped-token gateway support are future architecture paths, not the default setup.
 - Preserve Monday-local week calculations and the `[weekStart, weekEndExclusive)` worklog filter.
 - Use existing design tokens and component patterns in `src/styles.css`. `DESIGN.md` describes the visual system (tokens, type, components, do's and don'ts); keep it current when a change alters the system.

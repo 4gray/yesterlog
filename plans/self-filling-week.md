@@ -13,9 +13,13 @@ Show detected activity (commits, PR reviews, Jira touches) as translucent sugges
 - A suggestion disappears once its ticket is logged that day; one without a ticket disappears once a worklog carries its description.
 - Future, skipped, and non-working days get no suggestions.
 
-## Pending
+## Accept all
 
-- "Accept all" for a day or week needs a batch Jira write. It waits for the user's explicit sign-off (see AGENTS.md).
+- The user signed off on the batch Jira write on 2026-12-29.
+- One review sheet for a day or the whole week lists every entry with its ticket, description, time, and confidence. Only checked rows are written.
+- Reuses `handleAddWorklogs`: one POST per entry, in order, stopping at the first error. The sheet then stays open with only the entries Jira has not taken.
+- Suggestions without a ticket are listed but can only be accepted one at a time.
+- Duration and time are not editable on the sheet; accept an entry on its own to change them.
 
 ## Verification
 

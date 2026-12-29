@@ -240,6 +240,27 @@ describe("AppWeekRoute", () => {
     );
   });
 
+  it("logs accepted suggestions as one batch with their own tickets, times, and descriptions", () => {
+    const handleAddWorklogs = vi.fn(async () => ({ created: 1, total: 1 }));
+    renderRoute({ handleAddWorklogs });
+    const props = weekViewProps[0] as unknown as ComponentProps<typeof WeekView>;
+    const signal = { key: "YLOG-7", title: "Fix sync", durationMinutes: 45, naiveDescription: "Fix sync." };
+
+    void props.onAcceptSuggestions!([
+      { dateKey: "2026-06-15", item: { startMin: 615, endMin: 660, signal } }
+    ] as unknown as Parameters<NonNullable<typeof props.onAcceptSuggestions>>[0]);
+
+    expect(handleAddWorklogs).toHaveBeenCalledWith([
+      {
+        issueKey: "YLOG-7",
+        ticket: expect.objectContaining({ key: "YLOG-7" }),
+        startedISO: new Date(2026, 5, 15, 10, 15).toISOString(),
+        timeSpentSeconds: 2700,
+        comment: "Fix sync."
+      }
+    ]);
+  });
+
   it("passes WeekView actions through unchanged", () => {
     const handleSync = vi.fn();
     const goToPreviousWeek = vi.fn();

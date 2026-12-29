@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LockKeyhole, Palmtree, Plus, Undo2 } from "lucide-react";
+import { ListChecks, LockKeyhole, Palmtree, Plus, Undo2 } from "lucide-react";
 import type {
   DayTrackingSummary,
   JiraWorklog,
@@ -40,6 +40,7 @@ interface WeekTimelineProps {
   /** Detected-but-unlogged activity per day, already placed in free time. */
   suggestions?: WeekSuggestions;
   onAcceptSuggestion?: AcceptSuggestion;
+  onAcceptDay?: (dateKey: string) => void;
   currentDate: Date;
   todayKey: string;
   timelineFocusTime?: string;
@@ -66,11 +67,15 @@ const noRecurringSkip = () => undefined;
 const TimelineDayHeader = ({
   day,
   todayKey,
+  suggestionCount,
+  onAcceptDay,
   onAddTime,
   onToggleSkipped
 }: {
   day: DayTrackingSummary;
   todayKey: string;
+  suggestionCount: number;
+  onAcceptDay?: (dateKey: string) => void;
   onAddTime: (date?: Date, prefill?: AddTimePrefill) => void;
   onToggleSkipped: (dateKey: string) => void;
 }) => {
@@ -89,6 +94,17 @@ const TimelineDayHeader = ({
         <span className="week-tl-day-date">{date.getDate()}</span>
       </div>
       <div className="week-tl-day-actions">
+        {suggestionCount > 1 && onAcceptDay && (
+          <button
+            type="button"
+            className="week-tl-icon-button is-accept-all"
+            onClick={() => onAcceptDay(day.dateKey)}
+            aria-label={`Accept all ${suggestionCount} suggestions for ${day.weekdayName}`}
+            title={`Accept all ${suggestionCount} suggestions`}
+          >
+            <ListChecks size={13} strokeWidth={2.1} />
+          </button>
+        )}
         {day.isConfiguredWorkingDay && (
           <button
             type="button"
@@ -130,6 +146,7 @@ export const WeekTimeline = ({
   syncResult,
   suggestions,
   onAcceptSuggestion,
+  onAcceptDay,
   currentDate,
   todayKey,
   timelineFocusTime,
@@ -239,6 +256,8 @@ export const WeekTimeline = ({
                 key={day.dateKey}
                 day={day}
                 todayKey={todayKey}
+                suggestionCount={suggestions?.[day.dateKey]?.length ?? 0}
+                onAcceptDay={onAcceptDay}
                 onAddTime={onAddTime}
                 onToggleSkipped={onToggleSkipped}
               />

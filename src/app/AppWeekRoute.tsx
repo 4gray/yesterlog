@@ -2,9 +2,14 @@ import { useMemo, type ComponentProps } from "react";
 import type { BitbucketReviewSyncResult, JiraActivitySyncResult, JiraTicket } from "../../shared/types";
 import { ghostPrefill } from "../components/ghostPrefill";
 import { WeekView } from "../components/WeekView";
-import { buildCommittedItems, buildDaySuggestions, buildPendingRecurringItems } from "../domain/dayCalendar";
+import {
+  buildCommittedItems,
+  buildDaySuggestions,
+  buildPendingRecurringItems,
+  startedISOForMinute
+} from "../domain/dayCalendar";
 import { buildDaySignals } from "../domain/todaySignals";
-import { toLocalDateKey } from "../utils/date";
+import { fromLocalDateKey, toLocalDateKey } from "../utils/date";
 
 type WeekViewProps = ComponentProps<typeof WeekView>;
 
@@ -115,6 +120,23 @@ export const AppWeekRoute = ({
       syncResult={syncResult}
       suggestions={suggestions}
       onAcceptSuggestion={(date, signal, startedISO) => openAddTime(date, ghostPrefill(signal, startedISO, ticketOptions))}
+      onAcceptSuggestions={
+        handleAddWorklogs &&
+        ((entries) =>
+          handleAddWorklogs(
+            entries.map(({ dateKey, item }) => {
+              const signal = item.signal!;
+              const { ticket, comment } = ghostPrefill(signal, "", ticketOptions);
+              return {
+                issueKey: signal.key,
+                ticket: ticket!,
+                startedISO: startedISOForMinute(fromLocalDateKey(dateKey), item.startMin),
+                timeSpentSeconds: signal.durationMinutes * 60,
+                comment
+              };
+            })
+          ))
+      }
       currentDate={currentDate}
       timelineFocusTime={timelineFocusTime}
       timelineCenterOnNow={timelineCenterOnNow}
