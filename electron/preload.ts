@@ -1,4 +1,3 @@
-import type { PrAnalyticsRequest, PrAnalyticsRepository, PrAnalyticsProgress } from "../shared/prAnalytics";
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
 import type {
   AddWorklogRequest,
@@ -13,8 +12,6 @@ import type {
   AppSettings,
   AppUpdateInfo,
   BitbucketConnectionResult,
-  BitbucketPullRequestDetailsRequest,
-  BitbucketPullRequestDetailsResult,
   BitbucketReviewSyncRequest,
   BitbucketReviewSyncResult,
   DeleteWorklogRequest,
@@ -29,8 +26,6 @@ import type {
   OpenReleasePageResult,
   ReminderSchedulePayload,
   ReminderScheduleResult,
-  ResolveBitbucketPullRequestTaskRequest,
-  ResolveBitbucketPullRequestTaskResult,
   SearchTicketsRequest,
   SearchTicketsResult,
   SyncRequest,
@@ -42,13 +37,6 @@ import type {
 } from "../shared/types";
 
 const yesterlogApi = {
-  syncPrAnalytics: (request: PrAnalyticsRequest): Promise<PrAnalyticsRepository> => ipcRenderer.invoke("bitbucket:sync-analytics", request),
-  cancelPrAnalytics: (requestId: string): Promise<void> => ipcRenderer.invoke("bitbucket:cancel-analytics", requestId),
-  onPrAnalyticsProgress: (callback: (value: PrAnalyticsProgress) => void) => {
-    const listener = (_event: IpcRendererEvent, value: PrAnalyticsProgress) => callback(value);
-    ipcRenderer.on("bitbucket:analytics-progress", listener);
-    return () => ipcRenderer.removeListener("bitbucket:analytics-progress", listener);
-  },
   testJiraConnection: (settings: AppSettings): Promise<JiraConnectionResult> => {
     return ipcRenderer.invoke("jira:test-connection", settings);
   },
@@ -63,16 +51,6 @@ const yesterlogApi = {
   },
   syncBitbucketReviews: (request: BitbucketReviewSyncRequest): Promise<BitbucketReviewSyncResult> => {
     return ipcRenderer.invoke("bitbucket:sync-reviews", request);
-  },
-  fetchBitbucketPullRequestDetails: (
-    request: BitbucketPullRequestDetailsRequest
-  ): Promise<BitbucketPullRequestDetailsResult> => {
-    return ipcRenderer.invoke("bitbucket:fetch-pull-request-details", request);
-  },
-  setBitbucketPullRequestTaskState: (
-    request: ResolveBitbucketPullRequestTaskRequest
-  ): Promise<ResolveBitbucketPullRequestTaskResult> => {
-    return ipcRenderer.invoke("bitbucket:set-pull-request-task-state", request);
   },
   fetchAssignedTickets: (request: TicketsRequest): Promise<TicketsResult> => {
     return ipcRenderer.invoke("jira:fetch-tickets", request);

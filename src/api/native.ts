@@ -1,5 +1,4 @@
 import { trackDataOperation } from "../storage/dataTransfer";
-import type { PrAnalyticsRequest, PrAnalyticsRepository, PrAnalyticsProgress } from "../../shared/prAnalytics";
 import type {
   AddWorklogRequest,
   AddWorklogResult,
@@ -13,8 +12,6 @@ import type {
   AppSettings,
   AppUpdateInfo,
   BitbucketConnectionResult,
-  BitbucketPullRequestDetailsRequest,
-  BitbucketPullRequestDetailsResult,
   BitbucketReviewSyncRequest,
   BitbucketReviewSyncResult,
   DeleteWorklogRequest,
@@ -29,8 +26,6 @@ import type {
   OpenReleasePageResult,
   ReminderSchedulePayload,
   ReminderScheduleResult,
-  ResolveBitbucketPullRequestTaskRequest,
-  ResolveBitbucketPullRequestTaskResult,
   SearchTicketsRequest,
   SearchTicketsResult,
   SyncRequest,
@@ -60,19 +55,6 @@ const getNativeBridgeWithMethod = <Method extends NativeBridgeMethod>(method: Me
 const rendererPreviewVersion = import.meta.env.VITE_APP_VERSION || "unknown";
 
 const nativeClient = {
-  syncPrAnalytics(request: PrAnalyticsRequest): Promise<PrAnalyticsRepository> {
-    const bridge = getNativeBridgeWithMethod("syncPrAnalytics");
-    if (!bridge) return Promise.reject(new Error(getNativeBridge()
-      ? "Restart Yesterlog to enable PR analytics."
-      : "Open the Electron app to load Bitbucket PR analytics."));
-    return bridge.syncPrAnalytics(request);
-  },
-  cancelPrAnalytics(requestId: string): Promise<void> {
-    return getNativeBridgeWithMethod("cancelPrAnalytics")?.cancelPrAnalytics(requestId) ?? Promise.resolve();
-  },
-  onPrAnalyticsProgress(callback: (value: PrAnalyticsProgress) => void): () => void {
-    return getNativeBridgeWithMethod("onPrAnalyticsProgress")?.onPrAnalyticsProgress(callback) ?? (() => undefined);
-  },
   testJiraConnection(settings: AppSettings): Promise<JiraConnectionResult> {
     const bridge = getNativeBridge();
 
@@ -152,44 +134,6 @@ const nativeClient = {
     }
 
     return bridge.syncBitbucketReviews(request);
-  },
-
-  fetchBitbucketPullRequestDetails(
-    request: BitbucketPullRequestDetailsRequest
-  ): Promise<BitbucketPullRequestDetailsResult> {
-    const bridge = getNativeBridgeWithMethod("fetchBitbucketPullRequestDetails");
-
-    if (!bridge) {
-      const hasStaleBridge = Boolean(getNativeBridge());
-      return Promise.reject(
-        new Error(
-          hasStaleBridge
-            ? "Restart Yesterlog to finish enabling Bitbucket pull request details. The current window is using an older native bridge."
-            : "Open the Electron app to load Bitbucket pull request details."
-        )
-      );
-    }
-
-    return bridge.fetchBitbucketPullRequestDetails(request);
-  },
-
-  setBitbucketPullRequestTaskState(
-    request: ResolveBitbucketPullRequestTaskRequest
-  ): Promise<ResolveBitbucketPullRequestTaskResult> {
-    const bridge = getNativeBridgeWithMethod("setBitbucketPullRequestTaskState");
-
-    if (!bridge) {
-      const hasStaleBridge = Boolean(getNativeBridge());
-      return Promise.reject(
-        new Error(
-          hasStaleBridge
-            ? "Restart Yesterlog to finish enabling Bitbucket task updates. The current window is using an older native bridge."
-            : "Open the Electron app to update a Bitbucket pull request task."
-        )
-      );
-    }
-
-    return bridge.setBitbucketPullRequestTaskState(request);
   },
 
   fetchAssignedTickets(request: TicketsRequest): Promise<TicketsResult> {
@@ -413,9 +357,9 @@ const nativeClient = {
 
 
 const transferOperations = new Set([
-  "syncPrAnalytics", "syncJiraWorklogs", "syncJiraActivity", "syncBitbucketReviews",
+  "syncJiraWorklogs", "syncJiraActivity", "syncBitbucketReviews",
   "addWorklog", "updateWorklog", "deleteWorklog", "moveWorklog", "generateWithAi",
-  "testJiraConnection", "testBitbucketConnection", "setBitbucketPullRequestTaskState"
+  "testJiraConnection", "testBitbucketConnection"
 ]);
 
 export const nativeApi = nativeClient;

@@ -1,5 +1,7 @@
 # Bitbucket PR Analytics
 
+> Removed in December 2026, see `remove-pr-analytics.md`. Kept as history.
+
 ## Goal and status
 
 Build a Bitbucket Cloud analytics view for one or all configured repositories: PR

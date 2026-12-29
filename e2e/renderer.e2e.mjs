@@ -246,50 +246,6 @@ test("demo shell navigates every primary view", { timeout: 60_000 }, async () =>
     await clickNav(page, "Tickets", "tickets");
     assert.ok(await page.getByText("IN PROGRESS · 2").isVisible());
 
-    await clickNav(page, "Notes", "notes");
-    await page.locator(".notes-workspace").waitFor();
-    const localOnlyNotice = page.getByText("Local only · never synced to Jira");
-    await localOnlyNotice.waitFor({ state: "visible" });
-    assert.ok(await localOnlyNotice.isVisible());
-    await page.getByRole("button", { name: /^General notes\b/ }).click();
-    const scratchpad = page.getByRole("textbox", { name: "General notes scratchpad" });
-    await scratchpad.waitFor();
-    await scratchpad.fill("");
-    await scratchpad.pressSequentially("## ");
-    await scratchpad.pressSequentially("Release notes");
-    assert.equal(await scratchpad.locator("h2").textContent(), "Release notes");
-    await scratchpad.press("End");
-    await scratchpad.press("Enter");
-    await scratchpad.pressSequentially("* ");
-    await scratchpad.pressSequentially("First item");
-    assert.equal(await scratchpad.locator("li").textContent(), "First item");
-
-    await scratchpad.evaluate((element) => {
-      const heading = element.querySelector("h2");
-      if (!heading) throw new Error("Expected Scratchpad heading");
-      const range = document.createRange();
-      range.selectNodeContents(heading);
-      const selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-      document.dispatchEvent(new Event("selectionchange", { bubbles: true }));
-    });
-    await page.getByRole("button", { name: "Underline" }).click();
-    assert.equal(
-      await scratchpad.locator(".notes-rich-underline").textContent(),
-      "Release notes"
-    );
-
-    await page.getByRole("tab", { name: /Notes & to-dos/ }).click();
-    assert.ok(await page.getByRole("textbox", { name: /Add a note to General/ }).isVisible());
-    await page.getByRole("tab", { name: "Scratchpad" }).click();
-    assert.equal(await scratchpad.locator("h2").textContent(), "Release notes");
-    assert.equal(await scratchpad.locator("li").textContent(), "First item");
-    assert.equal(
-      await scratchpad.locator(".notes-rich-underline").textContent(),
-      "Release notes"
-    );
-
     await clickNav(page, "Reports", "reports");
     assert.ok(await page.getByText("BY TICKET").isVisible());
 
@@ -581,11 +537,6 @@ test("mobile demo view renders without document overflow", { timeout: 60_000 }, 
     await clickNav(page, "Tickets", "tickets");
     await page.locator(".tickets-header .eyebrow").waitFor();
 
-    await clickNav(page, "Notes", "notes");
-    await page.getByRole("button", { name: "Expand notes sidebar" }).click();
-    await page.getByRole("button", { name: /^General notes\b/ }).click();
-    await page.getByRole("textbox", { name: "General notes scratchpad" }).waitFor();
-
     const overflow = await page.evaluate(() => ({
       innerWidth: window.innerWidth,
       documentScrollWidth: document.documentElement.scrollWidth,
@@ -597,125 +548,6 @@ test("mobile demo view renders without document overflow", { timeout: 60_000 }, 
       maxScrollWidth <= overflow.innerWidth + 2,
       `Expected no horizontal document overflow, got ${JSON.stringify(overflow)}`
     );
-  });
-});
-
-
-test("PR analytics filters repositories and authors, drills into periods, and groups by month", { timeout: 60_000 }, async () => {
-  await withDemoPage({ view: "review" }, async (page) => {
-    await page.getByRole("tab", { name: "PR analytics", exact: true }).click();
-    await page.locator("#pr-analytics-title").filter({ hasText: "Pull request analytics" }).waitFor();
-    const created = () => page.locator(".pa-kpis button").first().locator("strong").innerText().then(Number);
-    const mine = await created();
-    await page.getByRole("radiogroup", { name: "PR author" }).getByRole("radio", { name: "All", exact: true }).click();
-    assert.ok(await created() > mine, "All includes other authors");
-    await page.getByRole("combobox", { name: "Repository", exact: true }).selectOption("auth");
-    assert.ok(await created() < mine, "One repository narrows the pooled cohort");
-    await page.getByRole("radiogroup", { name: "Group by" }).getByRole("radio", { name: "Month", exact: true }).click();
-    assert.ok(await page.locator(".pa-bars button").count() < 12);
-    const period = page.locator(".pa-bars button").first();
-    const count = Number((await period.getAttribute("aria-label")).match(/(\d+) created/)[1]);
-    await period.click();
-    assert.equal(Number(await page.locator(".pa-register h2 .pa-badge").innerText()), count);
-    await page.locator(".pa-pr-title").first().click();
-    assert.ok(await page.locator(".pa-detail").isVisible());
-    await page.getByRole("button", { name: "Clear period" }).click();
-    await page.getByRole("combobox", { name: "Trend metric", exact: true }).selectOption("comments");
-    await page.locator(".pa-bars button").first().click();
-    assert.equal(await page.getByRole("combobox", { name: "PR cohort", exact: true }).inputValue(), "comments");
-    await page.setViewportSize({ width: 390, height: 844 });
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  });
-});
-
-
-test("PR analytics shows chart values and searches cached PRs without changing totals", { timeout: 60_000 }, async () => {
-  await withDemoPage({ view: "review" }, async (page) => {
-    await page.getByRole("tab", { name: "PR analytics", exact: true }).click();
-    const bar = page.locator(".pa-bars button").first();
-    const label = await bar.getAttribute("aria-label");
-    await bar.hover();
-    const tooltip = page.getByRole("tooltip");
-    await tooltip.waitFor();
-    const values = await tooltip.locator("b").allTextContents();
-    assert.deepEqual(values, label.match(/(\d+) created, (\d+) merged/).slice(1));
-    await bar.focus();
-    await page.keyboard.press("Escape");
-    assert.equal(await tooltip.count(), 0);
-    await page.keyboard.press("Tab");
-    await tooltip.waitFor();
-    const totals = await page.locator(".pa-kpis").innerText();
-    const originalCount = await page.locator(".pa-register h2 .pa-badge").innerText();
-    await page.getByRole("button", { name: "Next", exact: true }).click();
-    const title = await page.locator(".pa-pr-title").first().evaluate(el => el.firstChild.textContent);
-    const id = (await page.locator(".pa-pr-title small").first().innerText()).match(/#(\d+)/)[1];
-    const search = page.getByRole("searchbox", { name: "Search pull requests" });
-    await search.fill(`  ${title.toUpperCase()}  `);
-    assert.ok(await page.locator(".pa-pr-title").count() > 0);
-    for (const text of await page.locator(".pa-pr-title").allTextContents()) {
-      assert.ok(text.toLowerCase().includes(title.toLowerCase()));
-    }
-    assert.equal(await page.getByRole("button", { name: "Previous", exact: true }).isDisabled(), true);
-    await search.fill(`#${id}`);
-    assert.ok(await page.locator(".pa-pr-title").count() > 0);
-    for (const text of await page.locator(".pa-pr-title small").allTextContents()) assert.ok(text.includes(`#${id}`));
-    await page.locator(".pa-pr-title").first().click();
-    assert.ok(await page.locator(".pa-detail").isVisible());
-    await search.fill("no-such-synthetic-pull-request");
-    assert.equal(await page.locator(".pa-pr-title").count(), 0);
-    assert.ok(await page.getByText("No matching pull requests in the loaded history.").isVisible());
-    assert.equal(await page.locator(".pa-kpis").innerText(), totals);
-    await page.getByRole("button", { name: "Clear PR search" }).click();
-    assert.equal(await page.locator(".pa-register h2 .pa-badge").innerText(), originalCount);
-    await page.setViewportSize({ width: 390, height: 844 });
-    await bar.hover();
-    await tooltip.waitFor();
-    const box = await tooltip.boundingBox();
-    assert.ok(box.x >= 0 && box.x + box.width <= 390, "tooltip fits narrow screen");
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  });
-});
-
-test("PR analytics supports custom dates, repository comparison and explicit inline analysis", { timeout: 60_000 }, async () => {
-  await withDemoPage({ view: "review" }, async page => {
-    await page.getByRole("tab", { name: "PR analytics", exact: true }).click();
-    const ai = page.getByRole("region", { name: "AI review flow" });
-    assert.equal(await ai.locator(".pa-ai-result").count(), 0);
-    await ai.getByRole("button", { name: "Analyze review flow", exact: true }).click();
-    await ai.locator(".pa-ai-result").waitFor();
-    await ai.getByRole("button", { name: /Inspect .* supporting PRs/ }).first().click();
-    assert.ok(await ai.locator(".pa-ai-evidence").isVisible());
-    await ai.getByRole("button", { name: "Collapse", exact: true }).click();
-    assert.equal(await ai.locator(".pa-ai-result").count(), 0);
-    await page.getByRole("combobox", { name: "Repository", exact: true }).selectOption("explorer-web");
-    assert.equal(await ai.locator(".pa-ai-result").count(), 0, "scope changes clear previous analysis");
-    await page.getByRole("combobox", { name: "Compare with", exact: true }).selectOption("auth");
-    const comparison = page.getByRole("region", { name: "Repository comparison" });
-    assert.ok(await comparison.isVisible());
-    assert.deepEqual(await comparison.locator("thead th").allTextContents(), ["Metric", "explorer-web", "auth"]);
-    await page.getByRole("combobox", { name: "Period", exact: true }).selectOption("custom");
-    await page.getByLabel("From", { exact: true }).fill("2026-06-01");
-    await page.getByLabel("To", { exact: true }).fill("2026-06-03");
-    await page.getByRole("button", { name: "Apply dates", exact: true }).click();
-    assert.ok((await page.locator(".pa-context").innerText()).includes("Jun 1, 2026 – Jun 3, 2026"));
-    assert.ok((await ai.innerText()).includes("At least 5"));
-    assert.equal(await ai.getByRole("button", { name: "Analyze review flow", exact: true }).isDisabled(), true);
-    await page.locator(".pa-date-trigger").click();
-    await page.getByLabel("From", { exact: true }).fill("2026-06-04");
-    assert.ok(await page.getByRole("button", { name: "Apply dates", exact: true }).isDisabled());
-    await page.getByLabel("From", { exact: true }).fill("2026-06-02");
-    await page.getByLabel("To", { exact: true }).fill("2026-06-02");
-    await page.getByRole("button", { name: "Apply dates", exact: true }).click();
-    assert.ok((await page.locator(".pa-context").innerText()).includes("Jun 2, 2026 – Jun 2, 2026"));
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator(".pa-date-trigger").click();
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    await page.keyboard.press("Escape");
-    await page.locator(".pa-date-popover").waitFor({ state: "detached", timeout: 2000 });
-    await page.waitForFunction(() => document.activeElement?.className === "pa-date-trigger", null, { timeout: 2000 }).catch(() => undefined);
-    assert.equal(await page.evaluate(() => document.activeElement?.className), "pa-date-trigger", "focus returns to the trigger");
-    await page.getByRole("combobox", { name: "Compare with", exact: true }).selectOption("");
-    assert.equal(await comparison.count(), 0);
   });
 });
 
@@ -742,10 +574,20 @@ test("full backup moves all saved data between isolated profiles and keeps old C
       await db.savePersonalNotes("2026-01-05", [{ id: "old-note", weekKey: "2026-01-05", dateKey: "2026-01-06",
         title: "Old note", text: "Данные со старой машины", timeSpentSeconds: 3600,
         startedISO: "2026-01-06T09:00:00+01:00", createdAt: "2026-01-06T09:00:00Z", updatedAt: "2026-01-06T09:00:00Z" }]);
-      await db.saveWorkspaceNoteBucket({ containerId: "GENERAL", notes: [], document: { text: "**Portable rich text**",
-        editorState: '{"root":{"children":[],"direction":null,"format":"","indent":0,"type":"root","version":1}}',
-        updatedAt: "2026-06-18T12:00:00Z" } });
-      await db.saveNoteNotebooks([{ id: "portable", title: "Portable notebook", createdAt: "2026-06-18", updatedAt: "2026-06-18" }]);
+      // Notes left over from the removed Notes section must still travel with a backup.
+      await new Promise((resolve, reject) => {
+        const request = indexedDB.open("jira-week-tracker");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const transaction = request.result.transaction(["workspaceNotes", "noteNotebooks"], "readwrite");
+          transaction.objectStore("workspaceNotes").put({ containerId: "GENERAL", notes: [], document: {
+            text: "**Portable rich text**", updatedAt: "2026-06-18T12:00:00Z" } });
+          transaction.objectStore("noteNotebooks").put({ id: "default", notebooks: [
+            { id: "portable", title: "Portable notebook", createdAt: "2026-06-18", updatedAt: "2026-06-18" }] });
+          transaction.onerror = () => reject(transaction.error);
+          transaction.oncomplete = () => { request.result.close(); resolve(); };
+        };
+      });
       const recap = buildDeterministicRecap({ interval: recapIntervalForDate("week", scenario.today),
         syncResults: [scenario.syncResult], personalNotes: scenario.personalNotes, reviewResults: [],
         activityResults: [], recurringEntries: [], reconstructDrafts: {} }, 1);

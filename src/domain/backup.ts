@@ -119,7 +119,7 @@ settingsFields.timelineFocusTime = optional(clock);
 settingsFields.reminderTime = optional((value) => value === "" || clock(value));
 settingsFields.weeklyTargetHours = optional((v) => num(v) && (v as number) > 0);
 settingsFields.labs = optional(object({ reconstruct: optional(bool), codeReview: optional(bool),
-  notes: optional(bool), recap: optional(bool), insightReports: optional(bool) }));
+  recap: optional(bool), insightReports: optional(bool) }));
 
 const validators: Record<BackupStoreName, Validator> = {
   settings: (v) => record(v) && (v.id === "default" ? object(settingsFields)(v)

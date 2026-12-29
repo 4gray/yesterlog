@@ -1,6 +1,5 @@
 import type { ComponentProps } from "react";
 import type { WeekState } from "../../shared/types";
-import { PrAnalyticsView } from "./PrAnalyticsView";
 import { ReportsReviews } from "./ReportsReviews";
 import { ReviewView } from "./ReviewView";
 import { REVIEW_TABS, type ReviewTab } from "./Sidebar";
@@ -12,23 +11,18 @@ interface ReviewSectionProps extends ReviewViewProps {
   reviewTab: ReviewTab;
   onReviewTabChange: (tab: ReviewTab) => void;
   weekState: WeekState;
-  currentDate: Date;
-  isDemo?: boolean;
   /** Absent when Recap is switched off in Labs. */
   onOpenRecap?: () => void;
 }
 
 /**
  * Review is the home of everything built on Bitbucket activity: Sessions logs
- * review time to Jira, Effort is the read-only weekly review report, and PR
- * analytics looks at pull-request flow over longer periods.
+ * review time to Jira, and Effort is the read-only weekly review report.
  */
 export const ReviewSection = ({
   reviewTab,
   onReviewTabChange,
   weekState,
-  currentDate,
-  isDemo,
   onOpenRecap,
   ...sessionsProps
 }: ReviewSectionProps) => (
@@ -45,8 +39,6 @@ export const ReviewSection = ({
         onCurrentWeek={sessionsProps.onCurrentWeek}
         onNextWeek={sessionsProps.onNextWeek}
       />
-    ) : reviewTab === "pr-analytics" ? (
-      <PrAnalyticsView settings={sessionsProps.settings} currentDate={currentDate} isDemo={isDemo} />
     ) : (
       <ReviewView {...sessionsProps} />
     )}

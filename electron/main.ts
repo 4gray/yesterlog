@@ -1,11 +1,7 @@
-import { syncPrAnalytics } from "./bitbucketAnalytics";
-import type { PrAnalyticsRequest } from "../shared/prAnalytics";
 import { app, BrowserWindow, dialog, ipcMain, screen, shell } from "electron";
 import { autoUpdater } from "electron-updater";
 import path from "node:path";
 import {
-  fetchBitbucketPullRequestDetails,
-  setBitbucketPullRequestTaskState,
   syncBitbucketReviewSessions,
   testBitbucketConnection
 } from "./bitbucket";
@@ -40,7 +36,6 @@ import type {
   AiGenerateRequest,
   AiListModelsRequest,
   AppSettings,
-  BitbucketPullRequestDetailsRequest,
   BitbucketReviewSyncRequest,
   DeleteWorklogRequest,
   IssueDetailsRequest,
@@ -48,7 +43,6 @@ import type {
   OpenCursorPromptResult,
   OpenReleasePageResult,
   ReminderSchedulePayload,
-  ResolveBitbucketPullRequestTaskRequest,
   SearchTicketsRequest,
   SyncRequest,
   TicketsRequest,
@@ -224,37 +218,8 @@ ipcMain.handle("bitbucket:test-connection", (_event, settings: AppSettings) => {
   return testBitbucketConnection(settings);
 });
 
-const analyticsJobs = new Map<string, AbortController>();
-ipcMain.handle("bitbucket:sync-analytics", async (event, request: PrAnalyticsRequest) => {
-  const key = `${event.sender.id}:${request.requestId}`;
-  analyticsJobs.get(key)?.abort();
-  const controller = new AbortController();
-  analyticsJobs.set(key, controller);
-  const abort = () => controller.abort();
-  event.sender.once("destroyed", abort);
-  try {
-    return await syncPrAnalytics(request, controller.signal, (progress) => {
-      if (!event.sender.isDestroyed()) event.sender.send("bitbucket:analytics-progress", progress);
-    });
-  } finally {
-    if (analyticsJobs.get(key) === controller) analyticsJobs.delete(key);
-    event.sender.removeListener("destroyed", abort);
-  }
-});
-ipcMain.handle("bitbucket:cancel-analytics", (event, requestId: string) => {
-  analyticsJobs.get(`${event.sender.id}:${requestId}`)?.abort();
-});
-
 ipcMain.handle("bitbucket:sync-reviews", (_event, request: BitbucketReviewSyncRequest) => {
   return syncBitbucketReviewSessions(request);
-});
-
-ipcMain.handle("bitbucket:fetch-pull-request-details", (_event, request: BitbucketPullRequestDetailsRequest) => {
-  return fetchBitbucketPullRequestDetails(request);
-});
-
-ipcMain.handle("bitbucket:set-pull-request-task-state", (_event, request: ResolveBitbucketPullRequestTaskRequest) => {
-  return setBitbucketPullRequestTaskState(request);
 });
 
 ipcMain.handle("ai:list-models", (_event, request: AiListModelsRequest) => {

@@ -1,5 +1,7 @@
 # Ticket Notes & Notes Workspace
 
+> Superseded: the Notes section was removed, see `remove-notes.md`.
+
 ## Goal
 
 Implement the final Notes Workspace handoff as a dedicated Yesterlog

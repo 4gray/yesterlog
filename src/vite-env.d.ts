@@ -1,6 +1,5 @@
 /// <reference types="vite/client" />
 
-import type { PrAnalyticsRequest, PrAnalyticsRepository, PrAnalyticsProgress } from "../shared/prAnalytics";
 
 import type {
   AddWorklogRequest,
@@ -15,8 +14,6 @@ import type {
   AppAutoUpdateState,
   AppReleaseHistoryResult,
   BitbucketConnectionResult,
-  BitbucketPullRequestDetailsRequest,
-  BitbucketPullRequestDetailsResult,
   BitbucketReviewSyncRequest,
   BitbucketReviewSyncResult,
   DeleteWorklogRequest,
@@ -31,8 +28,6 @@ import type {
   OpenReleasePageResult,
   ReminderSchedulePayload,
   ReminderScheduleResult,
-  ResolveBitbucketPullRequestTaskRequest,
-  ResolveBitbucketPullRequestTaskResult,
   SearchTicketsRequest,
   SearchTicketsResult,
   SyncRequest,
@@ -44,20 +39,11 @@ import type {
 } from "../shared/types";
 
 interface YesterlogNativeApi {
-  syncPrAnalytics?: (request: PrAnalyticsRequest) => Promise<PrAnalyticsRepository>;
-  cancelPrAnalytics?: (requestId: string) => Promise<void>;
-  onPrAnalyticsProgress?: (callback: (value: PrAnalyticsProgress) => void) => () => void;
   testJiraConnection: (settings: AppSettings) => Promise<JiraConnectionResult>;
   testBitbucketConnection: (settings: AppSettings) => Promise<BitbucketConnectionResult>;
   syncJiraWorklogs: (request: SyncRequest) => Promise<SyncResult>;
   syncJiraActivity: (request: SyncRequest) => Promise<JiraActivitySyncResult>;
   syncBitbucketReviews: (request: BitbucketReviewSyncRequest) => Promise<BitbucketReviewSyncResult>;
-  fetchBitbucketPullRequestDetails: (
-    request: BitbucketPullRequestDetailsRequest
-  ) => Promise<BitbucketPullRequestDetailsResult>;
-  setBitbucketPullRequestTaskState: (
-    request: ResolveBitbucketPullRequestTaskRequest
-  ) => Promise<ResolveBitbucketPullRequestTaskResult>;
   fetchAssignedTickets: (request: TicketsRequest) => Promise<TicketsResult>;
   searchJiraTickets: (request: SearchTicketsRequest) => Promise<SearchTicketsResult>;
   fetchJiraIssueDetails: (request: IssueDetailsRequest) => Promise<IssueDetailsResult>;

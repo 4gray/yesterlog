@@ -4,22 +4,20 @@ import { ALL_LABS_ON, DEFAULT_LABS, isReportTabEnabled, isViewEnabled, resolveLa
 describe("Labs", () => {
   it("treats settings without Labs flags as everything on", () => {
     expect(resolveLabs({})).toEqual(ALL_LABS_ON);
-    expect(resolveLabs({ labs: { notes: false } })).toEqual({ ...ALL_LABS_ON, notes: false });
+    expect(resolveLabs({ labs: { recap: false } })).toEqual({ ...ALL_LABS_ON, recap: false });
   });
 
   it("starts a fresh install focused on time logging", () => {
     expect(DEFAULT_LABS).toEqual({
       reconstruct: true,
       codeReview: true,
-      notes: false,
       recap: false,
       insightReports: false
     });
   });
 
   it("hides views that are switched off and never hides the core views", () => {
-    const labs = { ...ALL_LABS_ON, notes: false, recap: false };
-    expect(isViewEnabled("notes", labs, true)).toBe(false);
+    const labs = { ...ALL_LABS_ON, recap: false };
     expect(isViewEnabled("recap", labs, true)).toBe(false);
     expect(isViewEnabled("recon", labs, true)).toBe(true);
     for (const view of ["today", "week", "month", "tickets", "reports", "settings"]) {
