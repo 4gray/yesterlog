@@ -2,7 +2,7 @@ import { Bookmark, Search, Sparkles } from "lucide-react";
 import type { SavedRecap } from "../../shared/types";
 import type { MonthState } from "../domain/month";
 import { activitySegmentsFromHours } from "../domain/activity";
-import { formatDuration, formatHours, fromLocalDateKey } from "../utils/date";
+import { SHORT_WEEKDAY_LABELS, formatDuration, formatHours, fromLocalDateKey } from "../utils/date";
 import { DayRing } from "./DayRing";
 import { MonthNavigator } from "./MonthNavigator";
 import { ProgressRing } from "./ProgressRing";
@@ -45,18 +45,26 @@ export const MonthView = ({
     <div className="view view-scroll month-view">
       <div className="month-header">
         <div className="week-headline">
-          <ProgressRing pct={pct} ariaLabel={`${Math.round(pct)} percent of monthly target`} />
+          <ProgressRing
+            pct={pct}
+            size={44}
+            radius={19}
+            stroke={5}
+            className="month-ring"
+            ariaLabel={`${Math.round(pct)} percent of monthly target`}
+          />
           <div>
-            <div className="eyebrow">MONTH — {monthState.monthLabel}</div>
+            <h1 className="month-title">{monthState.monthLabel}</h1>
             <div className="month-figure-row">
               <div className="week-figure">
                 {formatHours(monthState.trackedHours).replace("h", "")}
-                <span className="unit">h / {formatHours(monthState.targetHours)}</span>
+                <span className="unit">h</span>
+                <span className="week-figure-sub">of {formatHours(monthState.targetHours)}</span>
               </div>
               {monthState.gapCount > 0 ? (
                 <span className="month-gap-badge">
                   <span className="month-gap-dot" />
-                  {monthState.gapCount} {monthState.gapCount === 1 ? "gap" : "gaps"} · {monthState.hoursToFill}h to fill
+                  {monthState.gapCount} {monthState.gapCount === 1 ? "gap" : "gaps"}, {monthState.hoursToFill}h to fill
                 </span>
               ) : (
                 monthState.targetHours > 0 && (
@@ -132,11 +140,11 @@ export const MonthView = ({
         <div className="month-colhead-days">
           {monthState.dayColumns.map((day) => (
             <span key={day.weekday} className="month-colhead-day">
-              {day.label}
+              {SHORT_WEEKDAY_LABELS[day.weekday - 1]}
             </span>
           ))}
         </div>
-        <div className="month-colhead-total">WEEK TOTAL</div>
+        <div className="month-colhead-total">Week total</div>
       </div>
 
       <div className="month-weeks">
@@ -146,7 +154,7 @@ export const MonthView = ({
           <div key={week.weekKey} className={`month-week ${week.isCurrent ? "is-current" : ""}`}>
             <div className="month-week-label">
               <span className={`month-week-name status-${week.status}`}>{week.label}</span>
-              {week.isCurrent && <span className="month-week-now">NOW</span>}
+              {week.isCurrent && <span className="month-week-now">Now</span>}
               {weekSavedRecaps.length > 0 && (
                 <button
                   type="button"
@@ -184,7 +192,7 @@ export const MonthView = ({
                     <div className="month-day-info">
                       <span className="month-day-num">{day.dayNumber}</span>
                       <span className="month-day-hours">
-                        {day.status === "today" ? "TODAY" : formatHours(day.trackedHours)}
+                        {day.status === "today" ? "Today" : formatHours(day.trackedHours)}
                       </span>
                     </div>
                     <DayRing
@@ -255,7 +263,7 @@ export const MonthView = ({
           <span className="month-legend-swatch is-dashed" /> upcoming / other month
         </span>
         <span className="month-legend-spacer" />
-        <span className="month-legend-hint">CLICK ANY DAY → OPENS ITS WEEK</span>
+        <span className="month-legend-hint">Click any day to open its week</span>
       </div>
     </div>
   );

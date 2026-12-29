@@ -120,7 +120,7 @@ describe("WeekTimeline", () => {
     expect(markup).toContain("is-draggable");
     expect(markup).toContain("Future day");
     expect(markup).toContain("Read-only until this day begins");
-    expect(markup).toContain("OFF · VACATION");
+    expect(markup).toContain("Vacation");
   });
 
   it("offers cross-day worklog targets only on editable day columns", () => {

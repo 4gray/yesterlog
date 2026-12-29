@@ -14,10 +14,12 @@ const baseProps = (): WeekHeaderProps => ({
   trackedWeekHours: 12,
   billableWeekHours: 8,
   weeklyTargetHours: 40,
-  isConfigured: true,
-  syncState: "synced",
-  syncLabel: "SYNCED 2M AGO",
-  onSync: noop,
+  currentWeekStart: new Date(2026, 5, 15),
+  viewMode: "summary",
+  onViewModeChange: noop,
+  onPreviousWeek: noop,
+  onCurrentWeek: noop,
+  onNextWeek: noop,
   onAddTime: noop,
   onOpenCommandPalette: noop
 });
@@ -42,18 +44,32 @@ afterEach(() => {
   container.remove();
 });
 
+const findTodayButton = () =>
+  Array.from(container.querySelectorAll("button")).find((button) => button.textContent === "Today");
+
 describe("WeekHeader", () => {
-  it("renders the week range, progress, and hour totals", () => {
+  it("renders the period, the total against the target and what is left", () => {
     renderHeader();
 
-    expect(container.querySelector(".eyebrow")?.textContent).toBe("WEEK 25 — JUN 15–21");
-    expect(container.querySelector(".ring")?.getAttribute("aria-label")).toBe("30 percent of weekly target");
-    expect(container.querySelector(".ring-label")?.textContent).toBe("30%");
-    // The split is a SIBLING of .week-figure, so the figure text stays exact.
-    expect(container.querySelector(".week-figure")?.textContent).toBe("28h left · 12h / 40h");
+    expect(container.querySelector(".week-nav-range")?.textContent).toBe("Jun 15 – 21");
+    expect(container.querySelector(".week-number")?.textContent).toBe("Week 25");
+    expect(container.querySelector(".week-figure")?.textContent).toBe("12h");
+    expect(container.querySelector(".week-figure-sub")?.textContent).toBe("of 40h");
+    expect(container.querySelector(".week-meter")?.getAttribute("aria-label")).toBe(
+      "12h of 40h logged, 30 percent of weekly target"
+    );
+    expect(container.querySelector(".week-ring-fill")?.getAttribute("data-pct")).toBe("30");
+    expect(container.querySelector(".week-remaining")?.textContent).toBe("28h left");
   });
 
-  it("shows the billable / to-log split under the week figure", () => {
+  it("says the target is met instead of showing zero left", () => {
+    renderHeader({ trackedWeekHours: 41, billableWeekHours: 41, remainingWeekHours: 0 });
+
+    expect(container.querySelector(".week-remaining.is-met")?.textContent).toBe("Target met");
+    expect(container.querySelector(".week-ring-fill")?.getAttribute("data-pct")).toBe("100");
+  });
+
+  it("shows the billable / to-log split next to the total", () => {
     renderHeader();
 
     const split = container.querySelector(".time-split.week-split");
@@ -77,66 +93,76 @@ describe("WeekHeader", () => {
     expect(container.querySelector(".time-split")).toBeNull();
   });
 
-  it("wires sync, add time, and the command palette", () => {
-    const onSync = vi.fn();
+  it("offers Today only when the visible week is not the current week", () => {
+    renderHeader();
+    expect(findTodayButton()).toBeUndefined();
+
+    const onCurrentWeek = vi.fn();
+    renderHeader({ weekStart: new Date(2026, 5, 8), onCurrentWeek });
+    expect(container.querySelector(".week-nav-range")?.textContent).toBe("Jun 8 – 14");
+
+    act(() => findTodayButton()?.click());
+    expect(onCurrentWeek).toHaveBeenCalledTimes(1);
+  });
+
+  it("wires the week arrows, the layout switch, add time and the command palette", () => {
+    const onPreviousWeek = vi.fn();
+    const onNextWeek = vi.fn();
+    const onViewModeChange = vi.fn();
     const onAddTime = vi.fn();
     const onOpenCommandPalette = vi.fn();
-    renderHeader({ onSync, onAddTime, onOpenCommandPalette });
+    renderHeader({ onPreviousWeek, onNextWeek, onViewModeChange, onAddTime, onOpenCommandPalette });
 
     act(() => {
-      container.querySelector<HTMLButtonElement>(".sync-button")?.click();
+      container.querySelector<HTMLButtonElement>("[aria-label='Previous week']")?.click();
+      container.querySelector<HTMLButtonElement>("[aria-label='Next week']")?.click();
+      Array.from(container.querySelectorAll<HTMLButtonElement>("[role='radio']"))
+        .find((option) => option.textContent === "Timeline")
+        ?.click();
       container.querySelector<HTMLButtonElement>(".add-time-button")?.click();
       container.querySelector<HTMLButtonElement>(".command-bar")?.click();
     });
 
-    expect(onSync).toHaveBeenCalledTimes(1);
-    expect(onAddTime).toHaveBeenCalledTimes(1);
+    expect(onPreviousWeek).toHaveBeenCalledTimes(1);
+    expect(onNextWeek).toHaveBeenCalledTimes(1);
+    expect(onViewModeChange).toHaveBeenCalledWith("timeline");
     expect(onAddTime).toHaveBeenCalledWith();
     expect(onOpenCommandPalette).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps view controls out of the actions row", () => {
+  it("offers accept-all only while the week has suggestions", () => {
+    const onAcceptAll = vi.fn();
+    renderHeader({ suggestionCount: 0, onAcceptAll });
+    expect(container.querySelector(".week-accept-all")).toBeNull();
+
+    renderHeader({ suggestionCount: 6, onAcceptAll });
+    const button = container.querySelector<HTMLButtonElement>(".week-accept-all");
+    expect(button?.textContent).toBe("Accept all 6");
+    act(() => button?.click());
+    expect(onAcceptAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves sync to the sidebar", () => {
     renderHeader();
 
-    // Week nav and the layout switch live in the view strip since toolbar V3.
-    expect(container.querySelector("[aria-label='Week view layout']")).toBeNull();
-    expect(container.querySelector("[aria-label='Week navigation']")).toBeNull();
+    expect(container.querySelector(".sync-button")).toBeNull();
+    expect(container.querySelector(".sync-dot")).toBeNull();
   });
 
-  it("colours the sync dot by state and surfaces the elapsed label in the tooltip", () => {
-    renderHeader();
-    expect(container.querySelector(".sync-dot.is-synced")).not.toBeNull();
-    expect(container.querySelector<HTMLButtonElement>(".sync-button")?.title).toBe("Sync now · synced 2m ago");
+  it("shows the recap entry and saved marker only while Recap is on", () => {
+    renderHeader({ savedRecapCount: 2 });
+    expect(container.querySelector(".calendar-recap-link")).toBeNull();
+    expect(container.querySelector(".calendar-recap-marker")).toBeNull();
 
-    renderHeader({ syncState: "offline", syncLabel: "OFFLINE" });
-    expect(container.querySelector(".sync-dot.is-offline")).not.toBeNull();
+    const onOpenRecap = vi.fn();
+    const onOpenSavedRecap = vi.fn();
+    renderHeader({ onOpenRecap, onOpenSavedRecap, savedRecapCount: 2 });
 
-    renderHeader({ syncState: "stale", syncLabel: "NOT SYNCED" });
-    expect(container.querySelector(".sync-dot.is-stale")).not.toBeNull();
-  });
-
-  it("goes busy whenever syncState says syncing, not just on a Jira worklog sync", () => {
-    // A Bitbucket/activity sync only shows up in syncState. Deriving from a
-    // narrower flag left the icon idle while the strip below read SYNCING….
-    renderHeader({ syncState: "syncing", syncLabel: "SYNCING…" });
-
-    const button = container.querySelector<HTMLButtonElement>(".sync-button");
-    expect(button?.disabled).toBe(true);
-    expect(button?.querySelector(".spin")).not.toBeNull();
-  });
-
-  it("disables sync while syncing or before Jira is configured", () => {
-    renderHeader({ isConfigured: false });
-
-    const disconnectedSync = container.querySelector<HTMLButtonElement>(".sync-button");
-    expect(disconnectedSync?.disabled).toBe(true);
-    expect(disconnectedSync?.title).toBe("Connect Jira in settings to sync");
-
-    renderHeader({ isConfigured: true, syncState: "syncing", syncLabel: "SYNCING…" });
-
-    const syncingButton = container.querySelector<HTMLButtonElement>(".sync-button");
-    expect(syncingButton?.disabled).toBe(true);
-    expect(syncingButton?.querySelector(".spin")).not.toBeNull();
-    expect(syncingButton?.querySelector(".sync-dot.is-syncing")).not.toBeNull();
+    act(() => {
+      container.querySelector<HTMLButtonElement>(".calendar-recap-link")?.click();
+      container.querySelector<HTMLButtonElement>(".calendar-recap-marker")?.click();
+    });
+    expect(onOpenRecap).toHaveBeenCalledTimes(1);
+    expect(onOpenSavedRecap).toHaveBeenCalledTimes(1);
   });
 });

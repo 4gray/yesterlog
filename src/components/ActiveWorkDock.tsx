@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
-import { ChevronDown, ChevronUp, Hand, LayoutGrid, MousePointerClick, Plus } from "lucide-react";
+import { ChevronDown, ChevronUp, GripVertical, Plus } from "lucide-react";
 import type { JiraTicket } from "../../shared/types";
 import { formatHours } from "../utils/date";
 import { buildDockColorMap, DOCK_PALETTE, formatRelativeTime, getDockStatus, isUnloggedDone } from "./activeWork";
-import { EpicPill } from "./EpicPill";
 import { getIssueTypeBadgeLabel } from "./IssueTypeBadge";
 import { TicketKeyLink } from "./TicketKeyLink";
 
@@ -28,10 +27,10 @@ interface ActiveWorkDockProps {
 }
 
 const STATUS_LABELS: Record<string, string> = {
-  progress: "IN PROGRESS",
-  review: "IN REVIEW",
-  done: "DONE",
-  new: "TODO"
+  progress: "In progress",
+  review: "In review",
+  done: "Done",
+  new: "To do"
 };
 
 const DockCard = ({
@@ -55,6 +54,7 @@ const DockCard = ({
 }) => {
   const status = getDockStatus(ticket);
   const badge = getIssueTypeBadgeLabel(ticket.issueType);
+  const statusLabel = STATUS_LABELS[status.tone] ?? status.label;
   const isDone = status.tone === "done";
   // Finished but never logged by me: the likeliest forgotten entry, so it stays
   // at full strength instead of the dimmed done style.
@@ -83,46 +83,45 @@ const DockCard = ({
       role={isInteractive ? "button" : undefined}
       tabIndex={isInteractive ? 0 : undefined}
       aria-label={isInteractive ? actionLabel : undefined}
-      title={`${ticket.key} — ${ticket.summary}`}
+      title={`${ticket.key} — ${ticket.summary}\n${statusLabel} · ${ticket.epic?.summary ?? ticket.projectName}`}
     >
-      <div className="dock-card-top">
-        <span className="dock-card-dot" style={{ background: color.seg }} />
-        <TicketKeyLink
-          issueKey={ticket.key}
-          url={ticket.url}
-          className="dock-card-ticket-links"
-          keyClassName="dock-card-key"
-          style={{ color: color.text }}
-        />
-        {badge && <span className={`dock-card-badge is-${badge.toLowerCase()}`}>{badge}</span>}
-        <span className="dock-card-spacer" />
-        <span className={`dock-card-status is-${status.tone}`} title={`Jira status: ${status.label}`}>
-          {STATUS_LABELS[status.tone] ?? status.label.toUpperCase()}
-        </span>
-      </div>
+      {/* The stub's tear-off edge: a grip, a perforation and two notches. */}
+      <span className="dock-card-grip" aria-hidden="true">
+        {interaction === "drag" && <GripVertical size={13} strokeWidth={1.8} />}
+      </span>
 
-      <div className="dock-card-title">{ticket.summary}</div>
+      <div className="dock-card-body">
+        <div className="dock-card-top">
+          <span className="dock-card-dot" style={{ background: color.seg }} />
+          <TicketKeyLink
+            issueKey={ticket.key}
+            url={ticket.url}
+            className="dock-card-ticket-links"
+            keyClassName="dock-card-key"
+            style={{ color: color.text }}
+          />
+          {badge && <span className={`dock-card-badge is-${badge.toLowerCase()}`}>{badge}</span>}
+          <span className="dock-card-spacer" />
+          {/* One trailing fact only: a warning, the hours, or the status. */}
+          {isUnlogged ? (
+            <span className="dock-card-unlogged" title="Done, and you have no time logged on it">
+              No time logged
+            </span>
+          ) : loggedHours > 0.01 ? (
+            <span className="dock-card-logged" title={`${formatHours(loggedHours)} logged · ${statusLabel}`}>
+              {formatHours(loggedHours)}
+            </span>
+          ) : (
+            <span
+              className={`dock-card-status is-${status.tone}`}
+              title={createdRelative ? `Created ${createdRelative}` : undefined}
+            >
+              {statusLabel}
+            </span>
+          )}
+        </div>
 
-      <div className="dock-card-meta">
-        {ticket.epic ? (
-          <EpicPill epic={ticket.epic} className="dock-card-epic" />
-        ) : (
-          <span className="dock-card-project">
-            <span className="dock-card-diamond" />
-            {ticket.projectName}
-          </span>
-        )}
-        <span className="dock-card-spacer" />
-        {/* One trailing fact only — both together crowd the project name out. */}
-        {isUnlogged ? (
-          <span className="dock-card-unlogged" title="Done, and you have no time logged on it">
-            No time logged
-          </span>
-        ) : loggedHours > 0.01 ? (
-          <span className="dock-card-logged">{formatHours(loggedHours)} logged</span>
-        ) : (
-          createdRelative && <span className="dock-card-activity">{createdRelative}</span>
-        )}
+        <div className="dock-card-title">{ticket.summary}</div>
       </div>
     </div>
   );
@@ -181,16 +180,14 @@ export const ActiveWorkDock = ({
   const visible = tickets.slice(0, shown);
   const remaining = tickets.length - shown;
   const interactionHint =
-    interaction === "select" ? "select a card to log time today" : `drag a ticket onto the ${dragTarget} to log time`;
-  const InteractionIcon = interaction === "select" ? MousePointerClick : Hand;
+    interaction === "select" ? "Select a ticket to log time today" : `Drag a ticket onto the ${dragTarget}`;
 
   if (!open) {
     return (
-      <button type="button" className="dock-collapsed" onClick={onToggleOpen}>
-        <LayoutGrid size={15} strokeWidth={1.8} className="dock-collapsed-icon" />
-        <span className="dock-collapsed-title">MY ACTIVE WORK</span>
+      <button type="button" className="dock-collapsed" onClick={onToggleOpen} aria-expanded={false}>
+        <span className="dock-collapsed-title">Active work</span>
         <span className="dock-count">{activeCount}</span>
-        <span className="dock-collapsed-hint">— {interactionHint}</span>
+        <span className="dock-collapsed-hint">{interactionHint}</span>
         <span className="dock-card-spacer" />
         <ChevronUp size={15} strokeWidth={2} className="dock-collapsed-icon" />
       </button>
@@ -198,18 +195,13 @@ export const ActiveWorkDock = ({
   }
 
   return (
-    <div className="active-dock">
+    <section className="active-dock" aria-label="Active work">
       <div className="dock-head">
-        <span className="dock-head-title">MY ACTIVE WORK</span>
-        <span className="dock-count">{activeCount}</span>
-        <span className="dock-head-hint">
-          <InteractionIcon size={12} strokeWidth={1.8} />
-          {interactionHint}
-        </span>
-        <span className="dock-card-spacer" />
-        <button type="button" className="dock-hide" onClick={onToggleOpen} title="Hide panel" aria-label="Hide active work panel">
-          <ChevronDown size={14} strokeWidth={2} />
-        </button>
+        <div className="dock-head-line">
+          <h2 className="dock-head-title">Active work</h2>
+          <span className="dock-count">{activeCount}</span>
+        </div>
+        <p className="dock-head-hint">{interactionHint}</p>
       </div>
 
       <div className="dock-rail" ref={railRef}>
@@ -235,7 +227,9 @@ export const ActiveWorkDock = ({
         )}
       </div>
 
-      <div className="dock-rail-fade" aria-hidden="true" />
-    </div>
+      <button type="button" className="dock-hide" onClick={onToggleOpen} title="Hide panel" aria-label="Hide active work panel">
+        <ChevronDown size={15} strokeWidth={2} />
+      </button>
+    </section>
   );
 };

@@ -187,13 +187,9 @@ describe("WeekView", () => {
       <WeekView
         weekState={weekState}
         syncResult={syncResult}
-        isSyncing={false}
-        isConfigured={true}
-        syncState="synced"
         viewMode="summary"
         onViewModeChange={() => undefined}
         onOpenCommandPalette={() => undefined}
-        onSync={() => undefined}
         onPreviousWeek={() => undefined}
         onCurrentWeek={() => undefined}
         onNextWeek={() => undefined}
@@ -256,13 +252,9 @@ describe("WeekView", () => {
       <WeekView
         weekState={recurringWeek}
         syncResult={syncResult}
-        isSyncing={false}
-        isConfigured={true}
-        syncState="synced"
         viewMode="summary"
         onViewModeChange={() => undefined}
         onOpenCommandPalette={() => undefined}
-        onSync={() => undefined}
         onPreviousWeek={() => undefined}
         onCurrentWeek={() => undefined}
         onNextWeek={() => undefined}
@@ -318,13 +310,9 @@ describe("WeekView", () => {
       <WeekView
         weekState={pendingOnly}
         syncResult={syncResult}
-        isSyncing={false}
-        isConfigured={true}
-        syncState="synced"
         viewMode="summary"
         onViewModeChange={() => undefined}
         onOpenCommandPalette={() => undefined}
-        onSync={() => undefined}
         onPreviousWeek={() => undefined}
         onCurrentWeek={() => undefined}
         onNextWeek={() => undefined}
@@ -354,13 +342,9 @@ describe("WeekView", () => {
       <WeekView
         weekState={threeDayWeek}
         syncResult={undefined}
-        isSyncing={false}
-        isConfigured={true}
-        syncState="synced"
         viewMode="summary"
         onViewModeChange={() => undefined}
         onOpenCommandPalette={() => undefined}
-        onSync={() => undefined}
         onPreviousWeek={() => undefined}
         onCurrentWeek={() => undefined}
         onNextWeek={() => undefined}
@@ -374,8 +358,8 @@ describe("WeekView", () => {
     );
 
     expect(markup.match(/data-drop-day=/g)).toHaveLength(3);
-    expect(markup).toContain("MON");
-    expect(markup).toContain("WED");
-    expect(markup).toContain("SUN");
+    expect(markup).toContain('<span class="day-name">Mon</span>');
+    expect(markup).toContain('<span class="day-name">Wed</span>');
+    expect(markup).toContain('<span class="day-name">Sun</span>');
   });
 });

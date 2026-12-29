@@ -43,8 +43,8 @@ const theme = (id: string, name: string, family: string, mode: ThemeModeName, pa
 });
 
 export const APP_THEMES: readonly AppTheme[] = [
-  theme("yesterlog-dark", "Yesterlog Dark", "Yesterlog", "dark", { bg: "#191816", side: "#131210", card: "#262320", border: "#3a3731", text: "#e9e7e3", muted: "#9d9b95", accent: "#4f7cff", green: "#3ecf8e", amber: "#e0a44a", red: "#e05d5d", purple: "#bda6f5", teal: "#6bd0c2", onAccent: "#ffffff" }, true),
-  theme("yesterlog-light", "Yesterlog Light", "Yesterlog", "light", { bg: "#f2f0ed", side: "#eae7e2", card: "#ffffff", border: "#d7d3cc", text: "#211f1b", muted: "#625d55", accent: "#4f7cff", green: "#15885d", amber: "#9a6a16", red: "#c94f47", purple: "#7a52d6", teal: "#1f8a7c", onAccent: "#ffffff" }, true),
+  theme("yesterlog-dark", "Yesterlog Dark", "Yesterlog", "dark", { bg: "#201f1c", side: "#181715", card: "#2a2926", border: "#3d3b36", text: "#e3e1db", muted: "#a8a59d", accent: "#a9c4ad", green: "#3ecf8e", amber: "#e0a44a", red: "#e05d5d", purple: "#bda6f5", teal: "#6bd0c2", onAccent: "#18201a" }, true),
+  theme("yesterlog-light", "Yesterlog Light", "Yesterlog", "light", { bg: "#f8f7f4", side: "#ecebe6", card: "#ffffff", border: "#d9d6cf", text: "#2f2e2a", muted: "#6a6861", accent: "#4f6b55", green: "#15885d", amber: "#9a6a16", red: "#c94f47", purple: "#7a52d6", teal: "#1f8a7c", onAccent: "#ffffff" }, true),
   theme("catppuccin-mocha", "Catppuccin Mocha", "Catppuccin", "dark", { bg: "#1e1e2e", side: "#181825", card: "#313244", border: "#45475a", text: "#cdd6f4", muted: "#a6adc8", accent: "#89b4fa", green: "#a6e3a1", amber: "#f9e2af", red: "#f38ba8", purple: "#cba6f7", teal: "#94e2d5", onAccent: "#11111b" }),
   theme("catppuccin-latte", "Catppuccin Latte", "Catppuccin", "light", { bg: "#eff1f5", side: "#e6e9ef", card: "#ffffff", border: "#ccd0da", text: "#4c4f69", muted: "#5c5f77", accent: "#1e66f5", green: "#40a02b", amber: "#df8e1d", red: "#d20f39", purple: "#8839ef", teal: "#179299", onAccent: "#ffffff" }),
   theme("dracula", "Dracula", "Dracula", "dark", { bg: "#282a36", side: "#21222c", card: "#343746", border: "#44475a", text: "#f8f8f2", muted: "#a3acd6", accent: "#bd93f9", green: "#50fa7b", amber: "#ffb86c", red: "#ff5555", purple: "#ff79c6", teal: "#8be9fd", onAccent: "#21222c" }),
@@ -199,6 +199,7 @@ export const THEME_TOKEN_NAMES = [
   "--blue", "--blue-soft", "--green", "--amber", "--amber-soft", "--red", "--red-soft", "--red-strong",
   "--purple", "--teal", "--coral", "--on-accent", "--on-purple", "--on-amber", "--on-teal", "--on-green",
   "--ai", "--ring-fire",
+  "--bg-soft", "--bg-wash", "--accent-soft", "--owed",
   "--ticket-1", "--ticket-1-text", "--ticket-2", "--ticket-2-text", "--ticket-3", "--ticket-3-text",
   "--ticket-4", "--ticket-4-text", "--ticket-5", "--ticket-5-text", "--ticket-6", "--ticket-6-text"
 ] as const;
@@ -255,7 +256,12 @@ export const deriveThemeTokens = (palette: ThemePalette, mode: ThemeModeName): T
     "--on-teal": bestOn(dark ? p.teal : readable(p.teal), [p.bg, p.text, "#ffffff"]),
     "--on-green": bestOn(p.green, [p.bg, p.text, "#ffffff"]),
     "--ai": p.purple,
-    "--ring-fire": coral
+    "--ring-fire": coral,
+    // calm workspace surfaces and edges
+    "--bg-soft": dark ? mixColors(p.bg, p.card, 0.5) : mixColors(p.bg, p.text, 0.045),
+    "--bg-wash": mixColors(p.bg, p.accent, dark ? 0.08 : 0.07),
+    "--accent-soft": mixColors(p.bg, p.accent, dark ? 0.2 : 0.16),
+    "--owed": readable(coral)
   };
   tickets.forEach((color, index) => {
     tokens[`--ticket-${index + 1}`] = color;

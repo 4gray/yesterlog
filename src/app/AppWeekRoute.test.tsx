@@ -20,14 +20,9 @@ vi.mock("../components/WeekView", () => ({
         data-testid="week-view"
         data-week={weekState.weekRangeLabel}
         data-tracked={String(weekState.trackedWeekHours)}
-        data-syncing={String(props.isSyncing)}
-        data-configured={String(props.isConfigured)}
         data-active-count={String(props.activeTicketCount)}
         data-logging={String(props.isLogging)}
       >
-        <button type="button" onClick={() => (props.onSync as () => void)()}>
-          sync
-        </button>
         <button type="button" onClick={() => (props.onPreviousWeek as () => void)()}>
           previous
         </button>
@@ -120,17 +115,12 @@ const baseProps = (): AppWeekRouteProps => ({
   weekState,
   syncResult,
   currentDate,
-  isSyncing: false,
-  isSyncingReviews: false,
-  isConfigured: true,
-  syncState: "synced",
   viewMode: "summary",
   onViewModeChange: noop,
   onOpenCommandPalette: noop,
   dockTickets: [],
   activeTicketCount: 4,
   isLogging: false,
-  handleSync: noop,
   goToPreviousWeek: noop,
   goToCurrentWeek: noop,
   goToNextWeek: noop,
@@ -174,19 +164,11 @@ describe("AppWeekRoute", () => {
     const rendered = container.querySelector("[data-testid='week-view']");
     expect(rendered?.getAttribute("data-week")).toBe("Jun 15-21");
     expect(rendered?.getAttribute("data-tracked")).toBe("12");
-    expect(rendered?.getAttribute("data-configured")).toBe("true");
     expect(rendered?.getAttribute("data-active-count")).toBe("4");
     expect(rendered?.getAttribute("data-logging")).toBe("true");
     expect(weekViewProps[0]?.weekState).toBe(weekState);
     expect(weekViewProps[0]?.syncResult).toBe(syncResult);
     expect(weekViewProps[0]?.currentDate).toBe(currentDate);
-  });
-
-  it("combines Jira and review sync state before rendering WeekView", () => {
-    renderRoute({ isSyncing: false, isSyncingReviews: true });
-
-    expect(container.querySelector("[data-testid='week-view']")?.getAttribute("data-syncing")).toBe("true");
-    expect(weekViewProps[0]?.isSyncing).toBe(true);
   });
 
   it("suggests detected activity on past working days and accepts it through Add Time", () => {
@@ -267,7 +249,6 @@ describe("AppWeekRoute", () => {
   });
 
   it("passes WeekView actions through unchanged", () => {
-    const handleSync = vi.fn();
     const goToPreviousWeek = vi.fn();
     const goToCurrentWeek = vi.fn();
     const goToNextWeek = vi.fn();
@@ -278,7 +259,6 @@ describe("AppWeekRoute", () => {
     const handleMoveWorklog = vi.fn();
     const handleMoveRecurring = vi.fn();
     renderRoute({
-      handleSync,
       goToPreviousWeek,
       goToCurrentWeek,
       goToNextWeek,
@@ -300,10 +280,8 @@ describe("AppWeekRoute", () => {
       container.querySelectorAll("button")[6]?.click();
       container.querySelectorAll("button")[7]?.click();
       container.querySelectorAll("button")[8]?.click();
-      container.querySelectorAll("button")[9]?.click();
     });
 
-    expect(handleSync).toHaveBeenCalledTimes(1);
     expect(goToPreviousWeek).toHaveBeenCalledTimes(1);
     expect(goToCurrentWeek).toHaveBeenCalledTimes(1);
     expect(goToNextWeek).toHaveBeenCalledTimes(1);

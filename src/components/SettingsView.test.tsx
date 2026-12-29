@@ -293,7 +293,7 @@ describe("SettingsView", () => {
   it("lists every Labs feature with its current state", () => {
     const markup = renderSettings({
       initialSection: "labs",
-      labs: { reconstruct: true, codeReview: true, recap: true, insightReports: false }
+      labs: { reconstruct: true, codeReview: true, reports: true, recap: true, insightReports: false }
     });
 
     expect(markup).toContain("Day reconstruction");

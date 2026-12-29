@@ -90,8 +90,9 @@ const TimelineDayHeader = ({
       className={`week-tl-day-head${day.isToday ? " is-today" : ""}${isFuture ? " is-future" : ""}${day.isSkipped ? " is-skipped" : ""}`}
     >
       <div className="week-tl-day-title">
-        <span className="week-tl-day-name">{day.isToday ? "TODAY" : day.weekdayName.slice(0, 3).toUpperCase()}</span>
+        <span className="week-tl-day-name">{day.weekdayName.slice(0, 3)}</span>
         <span className="week-tl-day-date">{date.getDate()}</span>
+        {day.isToday && <span className="week-tl-day-chip">Today</span>}
       </div>
       <div className="week-tl-day-actions">
         {suggestionCount > 1 && onAcceptDay && (
@@ -250,7 +251,7 @@ export const WeekTimeline = ({
       <div className="week-timeline-scroll" ref={scrollRef}>
         <div className="week-timeline-canvas">
           <div className="week-timeline-head" ref={headRef} style={{ gridTemplateColumns }}>
-            <div className="week-tl-gutter-head">TIME</div>
+            <div className="week-tl-gutter-head" aria-hidden="true" />
             {weekState.days.map((day) => (
               <TimelineDayHeader
                 key={day.dateKey}
@@ -285,7 +286,7 @@ export const WeekTimeline = ({
                   {day.isSkipped ? (
                     <div className="week-tl-vacation" data-drop-day={day.dateKey}>
                       <Palmtree size={42} strokeWidth={1.35} aria-hidden="true" />
-                      <span>OFF · VACATION</span>
+                      <span>Vacation</span>
                     </div>
                   ) : (
                     <DayCalendar

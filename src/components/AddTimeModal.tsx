@@ -1034,6 +1034,7 @@ export const AddTimeModal = ({
               personalNotes={timelinePersonalNotes}
               recurringEntries={timelineRecurringEntries}
               editingWorklogId={editingWorklog?.id}
+              targetHours={dailyTargetHours}
               onChange={applyTimelineRange}
             />
           )}
@@ -1067,7 +1068,7 @@ export const AddTimeModal = ({
             </div>
           ) : (
             <span className="modal-foot-hint">
-              {isMovingWorklog ? "SELECT A DIFFERENT TICKET · ⌘⏎ TO MOVE" : "⌘⏎ TO SAVE · ESC TO CANCEL"}
+              {isMovingWorklog ? "Select a different ticket · ⌘⏎ to move" : "⌘⏎ to save · Esc to cancel"}
             </span>
           )}
           <div className="modal-foot-actions">

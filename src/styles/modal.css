@@ -127,8 +127,8 @@
 
 .modal-mode-tabs button.active {
   color: var(--blue);
-  border-color: rgba(79, 124, 255, 0.4);
-  background: rgba(79, 124, 255, 0.08);
+  border-color: color-mix(in srgb, var(--blue) 40%, transparent);
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
 }
 
 .modal-label {
@@ -898,8 +898,8 @@
 }
 
 .modal-day-option.active {
-  background: rgba(79, 124, 255, 0.1);
-  border-color: rgba(79, 124, 255, 0.5);
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+  border-color: color-mix(in srgb, var(--blue) 50%, transparent);
   color: var(--blue);
 }
 
@@ -993,8 +993,8 @@
 }
 
 .ticket-details-open:hover {
-  border-color: rgba(79, 124, 255, 0.48);
-  background: rgba(79, 124, 255, 0.08);
+  border-color: color-mix(in srgb, var(--blue) 48%, transparent);
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
   color: var(--text-bright);
 }
 
@@ -1341,8 +1341,8 @@
 .release-notes-version-list button.active,
 .release-notes-retry:hover {
   color: var(--text-strong);
-  border-color: rgba(79, 124, 255, 0.42);
-  background: rgba(79, 124, 255, 0.08);
+  border-color: color-mix(in srgb, var(--blue) 42%, transparent);
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
 }
 
 .release-notes-version-list strong {

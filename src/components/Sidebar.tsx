@@ -8,6 +8,8 @@ import {
   GitPullRequest,
   History,
   LineChart,
+  Loader2,
+  RotateCw,
   Settings,
   Sparkles,
   Sun,
@@ -76,6 +78,10 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   syncLabel: string;
   syncState: AppSyncState;
+  /** Starts a sync from the status row. Omitted where syncing is impossible (welcome, tests). */
+  onSync?: () => void;
+  /** Jira is connected, so a sync can run. */
+  canSync?: boolean;
   hiddenViews?: ReadonlySet<AppView>;
 }
 
@@ -86,8 +92,12 @@ export const Sidebar = ({
   onToggleCollapse,
   syncLabel,
   syncState,
+  onSync,
+  canSync = false,
   hiddenViews = NO_HIDDEN_VIEWS
 }: SidebarProps) => {
+  const isSyncing = syncState === "syncing";
+  const syncTitle = canSync ? "Sync now" : "Connect Jira in settings to sync";
   const visibleNav = NAV.filter((item) => !hiddenViews.has(item.id));
 
   // Icon-only rail: labels are invisible, so each control gets a side tooltip.
@@ -103,7 +113,7 @@ export const Sidebar = ({
   return (
     <aside className={`sidebar ${collapsed ? "collapsed" : ""}`} aria-label="Primary">
       <nav className="sb-nav">
-        {visibleNav.map(({ id, label, Icon }) => (
+        {visibleNav.map(({ id, label, Icon }, index) => (
           <Fragment key={id}>
             {withRailTip(
               <button
@@ -115,8 +125,13 @@ export const Sidebar = ({
                 aria-label={label}
                 onClick={() => onViewChange(id)}
               >
-                <Icon size={18} />
+                <Icon size={16} />
                 <span className="nav-label">{label}</span>
+                {index < 9 && (
+                  <span className="nav-key" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                )}
               </button>,
               label
             )}
@@ -133,7 +148,7 @@ export const Sidebar = ({
           aria-label="Settings"
           onClick={() => onViewChange("settings")}
         >
-          <Settings size={18} />
+          <Settings size={16} />
           <span className="nav-label">Settings</span>
         </button>,
         "Settings"
@@ -141,16 +156,29 @@ export const Sidebar = ({
 
       {withRailTip(
         <button type="button" className="nav-item sb-collapse" onClick={onToggleCollapse}>
-          <ChevronsLeft className="collapse-ic" size={18} />
+          <ChevronsLeft className="collapse-ic" size={16} />
           <span className="nav-label">Collapse</span>
         </button>,
         "Expand sidebar"
       )}
 
-      <div className="sb-synced" title="Sync status">
-        <span className={`sb-dot ${SYNC_DOT_STATE[syncState]}`} />
-        <span className="nav-label sb-synced-label">{syncLabel}</span>
-      </div>
+      {withRailTip(
+        <button
+          type="button"
+          className="sb-synced"
+          onClick={onSync}
+          disabled={!onSync || !canSync || isSyncing}
+          title={collapsed ? undefined : syncTitle}
+          aria-label={`${syncTitle} · ${syncLabel.toLowerCase()}`}
+        >
+          <span className="sb-sync-icon">
+            {isSyncing ? <Loader2 className="spin" size={14} /> : <RotateCw size={14} strokeWidth={2} />}
+            <span className={`sb-dot ${SYNC_DOT_STATE[syncState]}`} />
+          </span>
+          <span className="nav-label sb-synced-label">{syncLabel}</span>
+        </button>,
+        syncTitle
+      )}
     </aside>
   );
 };

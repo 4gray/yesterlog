@@ -342,8 +342,8 @@ input:focus {
 
 .weekday-selector button.active {
   color: var(--blue);
-  border-color: rgba(79, 124, 255, 0.4);
-  background: rgba(79, 124, 255, 0.1);
+  border-color: color-mix(in srgb, var(--blue) 40%, transparent);
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
 }
 
 .weekday-selector button:disabled {
@@ -598,8 +598,8 @@ input:focus {
 }
 
 .update-status.available {
-  border-color: rgba(79, 124, 255, 0.4);
-  background: rgba(79, 124, 255, 0.08);
+  border-color: color-mix(in srgb, var(--blue) 40%, transparent);
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
 }
 
 .update-status.available strong {

@@ -1303,7 +1303,7 @@ export const SettingsView = ({
     <div className="view settings-view">
       <div className="settings-header">
         <div>
-          <div className="eyebrow">SETTINGS</div>
+          <div className="settings-eyebrow">Settings</div>
           <h1 className="settings-title">{active.title}</h1>
           <div className="settings-subtitle">{active.subtitle}</div>
         </div>

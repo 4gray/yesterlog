@@ -1,0 +1,203 @@
+/* ============================ compact toolbar ============================ */
+/*
+ * One 52px row above a calendar view: period, total against target, what is
+ * left, then the layout toggle and the two actions. Imported last so it wins
+ * over the older two-level header rules it replaces on the week view.
+ */
+.week-header.week-toolbar {
+  min-height: 52px;
+  padding: 8px var(--space-4) 8px var(--space-3);
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) 20px;
+  border-bottom: 1px solid var(--line);
+  overflow: visible;
+}
+
+.week-toolbar .week-headline {
+  gap: 14px;
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.week-toolbar .week-nav.is-strip {
+  gap: 0;
+}
+
+.week-toolbar .week-nav.is-strip .week-nav-arrow {
+  width: var(--icon-btn);
+  height: var(--icon-btn);
+  color: var(--muted);
+}
+
+.week-toolbar .week-nav-range {
+  padding: 0 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-bright);
+}
+
+.week-toolbar .week-nav-today {
+  color: var(--text-strong);
+  border: 1px solid var(--border);
+}
+
+.week-number {
+  margin-left: -6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.week-toolbar-rule {
+  width: 1px;
+  height: 18px;
+  flex: none;
+  background: var(--line);
+}
+
+.week-meter {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.week-toolbar .week-figure {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--text-bright);
+}
+
+.week-toolbar .week-figure-sub {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 400;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.week-meter-bar {
+  align-self: center;
+  width: 96px;
+  height: 4px;
+  margin-left: 7px;
+  display: flex;
+  background: var(--line);
+}
+
+.week-meter-fill {
+  background: var(--text-bright);
+}
+
+.week-remaining {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--owed);
+  white-space: nowrap;
+}
+
+.week-remaining.is-met {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.week-toolbar .week-split {
+  margin: 0;
+}
+
+/* The total is already in the row; only the part not yet in Jira earns space. */
+.week-toolbar .week-split .ts-billable:not(.is-clear) {
+  display: none;
+}
+
+.week-toolbar .week-actions {
+  width: auto;
+  flex: none;
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.week-toolbar .command-bar {
+  width: 196px;
+  min-width: 0;
+  height: 30px;
+  flex: none;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) 0 10px;
+  border-color: var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.week-toolbar .command-bar-kbd {
+  padding: 0;
+  border: none;
+  color: var(--muted);
+}
+
+.week-toolbar .calendar-recap-marker {
+  margin-left: -6px;
+}
+
+/* The one filled control in the row: paper on ink, not the accent blue. */
+.week-toolbar .add-time-button {
+  --cta-accent: var(--text-bright);
+  --cta-on: var(--bg);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+@media (max-width: 1240px) {
+  .week-toolbar .week-split {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .week-toolbar .command-bar {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .week-toolbar .command-bar-placeholder,
+  .week-toolbar .command-bar-kbd,
+  .week-meter-bar {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .week-number,
+  .week-toolbar-rule {
+    display: none;
+  }
+}
+
+/* With suggestions waiting, "Accept all" takes the place of the not-in-Jira
+   figure on all but the widest windows; each day head still shows it. */
+.week-toolbar .week-accept-all {
+  flex: none;
+}
+
+@media (max-width: 1560px) {
+  .week-toolbar:has(.week-accept-all) .week-split {
+    display: none;
+  }
+}

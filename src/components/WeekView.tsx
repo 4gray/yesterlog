@@ -51,10 +51,8 @@ import { useActiveWorkDock } from "./useActiveWorkDock";
 import { WeekHeader } from "./WeekHeader";
 import { WeekSuggestionCard } from "./WeekSuggestionCard";
 import { WeekTimeline, type AcceptSuggestion, type WeekSuggestions } from "./WeekTimeline";
-import { WeekViewStrip } from "./WeekViewStrip";
 import type { WeekViewMode } from "./useWeekViewMode";
 import type { RecurringMovePatch } from "../app/useRecurringActions";
-import { resolveRelativeSyncLabel, type AppSyncState } from "../app/syncStatus";
 import { getWeekBounds } from "../domain/week";
 import {
   PendingRecurringCard,
@@ -95,16 +93,12 @@ interface WeekViewProps {
   currentDate?: Date;
   timelineFocusTime?: string;
   timelineCenterOnNow?: boolean;
-  isSyncing: boolean;
-  isConfigured: boolean;
-  syncState: AppSyncState;
   viewMode: WeekViewMode;
   onViewModeChange: (mode: WeekViewMode) => void;
   onOpenCommandPalette: () => void;
   dockTickets?: JiraTicket[];
   activeTicketCount?: number;
   isLogging?: boolean;
-  onSync: () => void;
   onPreviousWeek: () => void;
   onCurrentWeek: () => void;
   onNextWeek: () => void;
@@ -312,9 +306,9 @@ const DayColumn = ({
       className={`day-col ${day.isToday ? "is-today" : ""} ${isFuture ? "is-future" : ""} ${day.isSkipped ? "is-skipped" : ""}`}
     >
       <div className="day-col-head">
-        <div>
-          <div className="day-name">{day.isToday ? "TODAY" : day.weekdayName.slice(0, 3).toUpperCase()}</div>
-          <div className="day-date">{date.getDate()}</div>
+        <div className="day-title" aria-current={day.isToday ? "date" : undefined} title={day.isToday ? "Today" : undefined}>
+          <span className="day-name">{day.weekdayName.slice(0, 3)}</span>
+          <span className="day-date">{date.getDate()}</span>
         </div>
         <div className="day-head-actions">
           {day.isConfiguredWorkingDay && (
@@ -343,12 +337,22 @@ const DayColumn = ({
             </button>
           )}
         </div>
+        <div className="day-hours">
+          {day.isSkipped ? (
+            <span className="tracked is-future">Off</span>
+          ) : (
+            <>
+              <span className={`tracked ${trackedClass}`}>{formatHours(day.trackedHours)}</span>
+              <span className="target">/ {formatHours(day.targetHours)}</span>
+            </>
+          )}
+        </div>
       </div>
 
       {day.isSkipped ? (
         <div className="day-vacation">
-          <Palmtree className="day-vacation-icon" size={48} strokeWidth={1.4} aria-hidden />
-          <span className="day-vacation-label">OFF · VACATION</span>
+          <span className="day-vacation-label">Vacation</span>
+          <span className="day-vacation-hint">Not counted in the week target.</span>
         </div>
       ) : (
         <>
@@ -366,23 +370,18 @@ const DayColumn = ({
                 : undefined
             }
           >
-            <div className="day-hours">
-              <span className={`tracked ${trackedClass}`}>{formatHours(day.trackedHours)}</span>
-              <span className="target">/ {formatHours(day.targetHours)}</span>
-            </div>
-
             <div className="seg-bar">
               {day.issues.map((issue) => (
                 <span
                   key={issue.key}
-                  className="seg"
+                  className="seg is-ticket"
                   style={{ flexGrow: Math.max(issue.loggedSeconds / 3600, 0.001), background: colorOf(issue.key).seg }}
                 />
               ))}
               {noteHours > 0.01 && <span className="seg is-local-note" style={{ flexGrow: noteHours }} />}
               {recurringHours > 0.01 && <span className="seg is-recurring" style={{ flexGrow: recurringHours }} />}
-              {remaining > 0.01 && <span className="seg" style={{ flexGrow: remaining, background: emptyColor }} />}
-              {totalLogged < 0.01 && <span className="seg" style={{ flexGrow: day.targetHours || 8, background: emptyColor }} />}
+              {remaining > 0.01 && <span className="seg is-empty" style={{ flexGrow: remaining, background: emptyColor }} />}
+              {totalLogged < 0.01 && <span className="seg is-empty" style={{ flexGrow: day.targetHours || 8, background: emptyColor }} />}
             </div>
 
             {hasSplit && <TimeSplit billableHours={billableHours} localHours={localHours} className="day-split" />}
@@ -525,7 +524,7 @@ const DayColumn = ({
             </>
           ) : isFuture ? (
             <>
-              <div className="day-upcoming">UPCOMING</div>
+              <div className="day-upcoming">Upcoming</div>
               <div className="day-spacer" />
             </>
           ) : (
@@ -651,16 +650,12 @@ export const WeekView = ({
   currentDate,
   timelineFocusTime,
   timelineCenterOnNow,
-  isSyncing,
-  isConfigured,
-  syncState,
   viewMode,
   onViewModeChange,
   onOpenCommandPalette,
   dockTickets = [],
   activeTicketCount,
   isLogging = false,
-  onSync,
   onPreviousWeek,
   onCurrentWeek,
   onNextWeek,
@@ -685,9 +680,6 @@ export const WeekView = ({
   const now = currentDate ?? new Date();
   const todayKey = toLocalDateKey(now);
   const currentWeekStart = getWeekBounds(now).weekStart;
-  // One label for both toolbar levels: the strip shows it, the header's sync
-  // tooltip echoes it. `now` ticks, so "SYNCED 2M AGO" stays honest.
-  const relativeSyncLabel = resolveRelativeSyncLabel(syncState, now, syncResult);
   const colorMap = buildColorMap(weekState.days);
   const colorOf = (key: string) => colorMap.get(key) ?? PALETTE[0];
   const weekSavedRecaps = savedRecaps.filter((saved) => saved.version.interval.key === `week:${weekState.weekKey}`);
@@ -1123,33 +1115,21 @@ export const WeekView = ({
     <div className="view" onContextMenu={openContextMenu}>
       <WeekHeader
         weekStart={weekStart}
+        currentWeekStart={currentWeekStart}
         remainingWeekHours={weekState.remainingWeekHours}
         trackedWeekHours={weekState.trackedWeekHours}
         billableWeekHours={weekState.jiraTrackedWeekHours}
         weeklyTargetHours={weekState.weeklyTargetHours}
-        isConfigured={isConfigured}
-        syncState={syncState}
-        syncLabel={relativeSyncLabel}
-        onSync={onSync}
+        viewMode={viewMode}
+        onViewModeChange={onViewModeChange}
+        onPreviousWeek={onPreviousWeek}
+        onCurrentWeek={onCurrentWeek}
+        onNextWeek={onNextWeek}
         onAddTime={onAddTime}
         onOpenCommandPalette={onOpenCommandPalette}
         onOpenRecap={onOpenRecap}
         savedRecapCount={weekSavedRecaps.length}
         onOpenSavedRecap={() => weekSavedRecaps[0] && onOpenSavedRecap(weekSavedRecaps[0])}
-      />
-
-      <WeekViewStrip
-        weekStart={weekStart}
-        currentWeekStart={currentWeekStart}
-        syncState={syncState}
-        syncLabel={relativeSyncLabel}
-        isConfigured={isConfigured}
-        viewMode={viewMode}
-        onViewModeChange={onViewModeChange}
-        onSync={onSync}
-        onPreviousWeek={onPreviousWeek}
-        onCurrentWeek={onCurrentWeek}
-        onNextWeek={onNextWeek}
         suggestionCount={suggestionDays.reduce((sum, day) => sum + day.items.length, 0)}
         onAcceptAll={onAcceptSuggestions ? () => setAcceptScope("week") : undefined}
       />

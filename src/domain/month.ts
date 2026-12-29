@@ -39,7 +39,7 @@ export interface MonthWeek {
   weekKey: string;
   /** ISO week label, e.g. "W25". */
   label: string;
-  /** In-month working-day span, e.g. "JUN 1–5". */
+  /** In-month working-day span, e.g. "Jun 1–5". */
   rangeLabel: string;
   status: MonthWeekStatus;
   isCurrent: boolean;
@@ -58,7 +58,7 @@ export interface MonthDayColumn {
 
 export interface MonthState {
   monthKey: string;
-  /** e.g. "JUNE 2026". */
+  /** e.g. "June 2026". */
   monthLabel: string;
   isCurrentMonth: boolean;
   trackedHours: number;
@@ -109,11 +109,11 @@ const isInMonth = (dateKey: string, anchor: Date) => {
 const formatRange = (firstKey: string, lastKey: string) => {
   const first = fromLocalDateKey(firstKey);
   const last = fromLocalDateKey(lastKey);
-  const firstMonth = RANGE_MONTH_FORMATTER.format(first).toUpperCase();
+  const firstMonth = RANGE_MONTH_FORMATTER.format(first);
   if (first.getMonth() === last.getMonth()) {
     return `${firstMonth} ${first.getDate()}–${last.getDate()}`;
   }
-  const lastMonth = RANGE_MONTH_FORMATTER.format(last).toUpperCase();
+  const lastMonth = RANGE_MONTH_FORMATTER.format(last);
   return `${firstMonth} ${first.getDate()} – ${lastMonth} ${last.getDate()}`;
 };
 
@@ -302,7 +302,7 @@ export const buildMonthState = (
 
   return {
     monthKey: toLocalDateKey(monthStart),
-    monthLabel: MONTH_LABEL_FORMATTER.format(monthStart).toUpperCase(),
+    monthLabel: MONTH_LABEL_FORMATTER.format(monthStart),
     isCurrentMonth,
     trackedHours,
     targetHours,

@@ -25,6 +25,11 @@ export const LABS_FEATURES: LabsFeatureMeta[] = [
     needsBitbucket: true
   },
   {
+    id: "reports",
+    label: "Reports",
+    description: "Weekly and monthly summaries and trends of your logged time."
+  },
+  {
     id: "recap",
     label: "Recap",
     description: "Turn logged weeks into a performance review, manager update, CV bullets or changelog."
@@ -40,14 +45,16 @@ export const LABS_FEATURES: LabsFeatureMeta[] = [
 export const ALL_LABS_ON: LabsSettings = {
   reconstruct: true,
   codeReview: true,
+  reports: true,
   recap: true,
   insightReports: true
 };
 
-/** A fresh install starts focused on time logging. */
+/** A fresh install starts focused on time logging: Today, Week, Month, Reconstruct, Tickets. */
 export const DEFAULT_LABS: LabsSettings = {
   reconstruct: true,
-  codeReview: true,
+  codeReview: false,
+  reports: false,
   recap: false,
   insightReports: false
 };
@@ -55,7 +62,7 @@ export const DEFAULT_LABS: LabsSettings = {
 export const resolveLabs = (settings: Pick<AppSettings, "labs">): LabsSettings =>
   settings.labs ? { ...ALL_LABS_ON, ...settings.labs } : ALL_LABS_ON;
 
-type GatedView = "recon" | "review" | "recap";
+type GatedView = "recon" | "review" | "reports" | "recap";
 type GatedReportTab = "composition" | "focus";
 
 /** Whether a sidebar view is available with these Labs flags and connections. */
@@ -65,6 +72,8 @@ export const isViewEnabled = (view: string, labs: LabsSettings, isBitbucketReady
       return labs.reconstruct;
     case "review":
       return labs.codeReview && isBitbucketReady;
+    case "reports":
+      return labs.reports;
     case "recap":
       return labs.recap;
     default:
@@ -77,7 +86,7 @@ export const isReportTabEnabled = (tab: string, labs: LabsSettings) => {
   switch (tab as GatedReportTab) {
     case "composition":
     case "focus":
-      return labs.insightReports;
+      return labs.reports && labs.insightReports;
     default:
       return true;
   }

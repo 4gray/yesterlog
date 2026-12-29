@@ -17,7 +17,7 @@ import {
   type Range
 } from "../domain/dayCalendar";
 import { getWorklogDisplayStarted } from "../domain/worklogAllocation";
-import { formatClock, toLocalDateKey } from "../utils/date";
+import { formatClock, formatHours, toLocalDateKey } from "../utils/date";
 import { useDayCalendarInteraction } from "./useDayCalendarInteraction";
 
 export interface AddTimeTimelineEditorProps {
@@ -29,6 +29,8 @@ export interface AddTimeTimelineEditorProps {
   personalNotes?: PersonalNote[];
   recurringEntries?: RecurringEntry[];
   editingWorklogId?: string;
+  /** Daily target; with it the head shows what the day adds up to with this entry. */
+  targetHours?: number;
   onChange: (range: Range) => void;
 }
 
@@ -77,6 +79,7 @@ export const AddTimeTimelineEditor = ({
   personalNotes = [],
   recurringEntries = [],
   editingWorklogId,
+  targetHours,
   onChange
 }: AddTimeTimelineEditorProps) => {
   const startMin = clockTimeToMinutes(time);
@@ -120,6 +123,9 @@ export const AddTimeTimelineEditor = ({
   const liveRange = draft?.itemId === DRAFT_ID ? draft.range : { startMin, endMin };
   const liveRect = rectForRange(liveRange.startMin, liveRange.endMin, TIMELINE_LAYOUT);
   const hasConflict = overlapsCommitted(liveRange.startMin, liveRange.endMin, contextItems);
+  const loggedHours = contextItems.reduce((sum, item) => sum + (item.endMin - item.startMin), 0) / 60;
+  const entryHours = (liveRange.endMin - liveRange.startMin) / 60;
+  const barScale = Math.max(targetHours ?? 0, loggedHours + entryHours, 0.01);
 
   useEffect(() => {
     if (!scrollRef.current) {
@@ -143,8 +149,20 @@ export const AddTimeTimelineEditor = ({
             <em>{formatClock(Math.round((liveRange.endMin - liveRange.startMin) * 60))}</em>
           </strong>
         </div>
+        {targetHours !== undefined && targetHours > 0 && (
+          <div className="add-time-timeline-day">
+            <span className="add-time-timeline-day-figures">
+              {formatHours(loggedHours)} <span aria-hidden="true">→</span>{" "}
+              <b>{formatHours(loggedHours + entryHours)}</b> / {formatHours(targetHours)}
+            </span>
+            <span className="add-time-timeline-day-bar" aria-hidden="true">
+              <span className="is-logged" style={{ width: `${(loggedHours / barScale) * 100}%` }} />
+              <span className="is-entry" style={{ width: `${(entryHours / barScale) * 100}%` }} />
+            </span>
+          </div>
+        )}
         <span className="add-time-timeline-hint">
-          <MoveVertical size={12} aria-hidden="true" /> DRAG · RESIZE EDGES · 15 MIN
+          <MoveVertical size={12} aria-hidden="true" /> Drag to move, pull an edge to resize
         </span>
       </div>
 
@@ -207,7 +225,7 @@ export const AddTimeTimelineEditor = ({
                 <ArrowUpFromLine size={12} aria-hidden="true" />
               </button>
               <div className="add-time-timeline-draft-copy">
-                <strong>{ticket?.key ?? "NEW TIME"}</strong>
+                <strong>{ticket?.key ?? "New entry"}</strong>
                 <span>{ticket?.summary ?? "Choose a ticket"}</span>
                 <em>
                   {minuteToLabel(liveRange.startMin)}–{endLabel(liveRange.endMin)}

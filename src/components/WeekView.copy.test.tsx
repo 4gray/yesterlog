@@ -101,13 +101,9 @@ const renderWeek = (overrides: Partial<Parameters<typeof WeekView>[0]> = {}) => 
     weekState={weekState}
     syncResult={syncResult}
     currentDate={now}
-    isSyncing={false}
-    isConfigured={true}
-    syncState="synced"
     viewMode="summary"
     onViewModeChange={() => undefined}
     onOpenCommandPalette={() => undefined}
-    onSync={() => undefined}
     onPreviousWeek={() => undefined}
     onCurrentWeek={() => undefined}
     onNextWeek={() => undefined}

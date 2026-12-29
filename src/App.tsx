@@ -64,7 +64,7 @@ import { recapIntervalForDate, recapIntervalParam } from "./domain/recapWorkspac
 // The version this build is running; baked from package.json at build time.
 const APP_VERSION = import.meta.env.VITE_APP_VERSION || "unknown";
 /** Sidebar views Labs (or a missing connection) can hide. */
-const REDIRECTABLE_VIEWS: AppView[] = ["recon", "review", "recap"];
+const REDIRECTABLE_VIEWS: AppView[] = ["recon", "review", "reports", "recap"];
 const NO_SAVED_RECAPS: SavedRecap[] = [];
 
 export const App = () => {
@@ -805,6 +805,8 @@ export const App = () => {
       onToggleSidebarCollapsed={toggleSidebarCollapsed}
       syncLabel={syncLabel}
       syncState={syncState}
+      onSync={handleSync}
+      canSync={isConfigured}
       hiddenViews={hiddenViews}
       overlays={
         <AppOverlays

@@ -207,8 +207,8 @@
 }
 
 .ticket-picker-filter.active {
-  border-color: rgba(79, 124, 255, 0.38);
-  background: rgba(79, 124, 255, 0.12);
+  border-color: color-mix(in srgb, var(--blue) 38%, transparent);
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
   color: var(--blue-soft);
 }
 

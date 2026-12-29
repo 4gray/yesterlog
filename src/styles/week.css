@@ -419,7 +419,7 @@
 }
 
 .day-col.is-today {
-  background: linear-gradient(180deg, rgba(79, 124, 255, 0.07), transparent 55%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 7%, transparent), transparent 55%);
 }
 
 .day-col-head {
@@ -730,9 +730,9 @@
   justify-content: center;
   height: 18px;
   padding: 0 7px;
-  border: 1px solid rgba(143, 176, 255, 0.56);
+  border: 1px solid color-mix(in srgb, var(--blue) 56%, transparent);
   border-radius: var(--radius-sm);
-  background: rgba(79, 124, 255, 0.1);
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
   color: var(--blue-soft);
   font-family: var(--font-mono);
   font-size: 9.5px;
@@ -774,8 +774,8 @@
 }
 
 .ticket-status-badge.is-new {
-  border-color: rgba(79, 124, 255, 0.42);
-  background: rgba(79, 124, 255, 0.1);
+  border-color: color-mix(in srgb, var(--blue) 42%, transparent);
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
   color: var(--blue-soft);
 }
 

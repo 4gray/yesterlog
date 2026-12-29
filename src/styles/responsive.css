@@ -230,7 +230,8 @@
   }
 
   .nav-item .nav-label,
-  .sidebar.collapsed .nav-label {
+  .sidebar.collapsed .nav-label,
+  .nav-key {
     display: none;
   }
 
@@ -242,10 +243,6 @@
     min-width: 32px;
     justify-content: center;
     padding: 10px 7px;
-  }
-
-  .sb-dot {
-    margin: 0;
   }
 
   .week-header {

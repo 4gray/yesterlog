@@ -87,8 +87,8 @@
 
 .recon-day-tag.is-today {
   color: var(--blue);
-  background: rgba(79, 124, 255, 0.12);
-  border-color: rgba(79, 124, 255, 0.3);
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+  border-color: color-mix(in srgb, var(--blue) 30%, transparent);
 }
 
 .recon-divider {
@@ -843,8 +843,8 @@
 
 .recon-sig-place:hover {
   color: var(--blue);
-  border-color: rgba(79, 124, 255, 0.4);
-  background: rgba(79, 124, 255, 0.1);
+  border-color: color-mix(in srgb, var(--blue) 40%, transparent);
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
 }
 
 .recon-rail.is-drop {
@@ -864,7 +864,7 @@
 .recon-tl-cell.is-drop {
   border-color: var(--blue) !important;
   border-style: solid !important;
-  box-shadow: 0 0 0 2px rgba(79, 124, 255, 0.25);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 25%, transparent);
 }
 
 .recon-tl-remove {

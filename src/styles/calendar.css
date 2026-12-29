@@ -433,7 +433,7 @@
 /* Live draft while dragging out a new block. */
 .cal-block--draft {
   border: 1.5px dashed var(--blue);
-  background: rgba(79, 124, 255, 0.14);
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
   color: var(--blue-soft);
   pointer-events: none;
   z-index: 6;

@@ -29,7 +29,7 @@
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(79, 124, 255, 0.16), transparent 72%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--blue) 16%, transparent), transparent 72%);
   pointer-events: none;
 }
 
@@ -48,7 +48,7 @@
   place-items: center;
   border-radius: var(--radius-xl);
   background: var(--blue);
-  box-shadow: 0 8px 20px rgba(79, 124, 255, 0.32);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--blue) 32%, transparent);
   color: var(--on-accent);
   font-family: var(--font-mono);
   font-size: 13px;
@@ -125,8 +125,8 @@
 
 .welcome-value-icon.is-blue {
   color: var(--blue-soft);
-  border: 1px solid rgba(143, 176, 255, 0.28);
-  background: rgba(79, 124, 255, 0.12);
+  border: 1px solid color-mix(in srgb, var(--blue) 28%, transparent);
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
 }
 
 .welcome-value-icon.is-green {

@@ -1,0 +1,423 @@
+/* ============================ week columns ============================ */
+/*
+ * Kanban columns of the week's Summary layout: a one-line day head (name and
+ * date left, hours right), a thin composition bar, then one card per ticket,
+ * note or event. Imported after week.css and overrides its taller day head.
+ */
+.week-grid .day-col,
+.week-grid.is-compact .day-col {
+  padding: 0 var(--space-2);
+}
+
+.week-grid .day-col + .day-col {
+  border-left: 1px solid var(--line);
+}
+
+/* Today is a tonal step and a paper chip on the date; no accent wash. */
+.week-grid .day-col.is-today {
+  background: color-mix(in srgb, var(--bg-card) 38%, var(--bg));
+}
+
+.week-grid .day-col.is-today::after {
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg-card) 38%, var(--bg)), transparent);
+}
+
+.week-grid .day-col-head {
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-height: 22px;
+  padding: var(--space-3) var(--space-1) 0;
+}
+
+.week-grid .day-col-head::after {
+  display: none;
+}
+
+.day-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.week-grid .day-name {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.week-grid .day-date,
+.week-grid.is-compact .day-date {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  letter-spacing: 0;
+  color: var(--text-bright);
+}
+
+.week-grid .day-col.is-today .day-title {
+  margin-left: -7px;
+  padding: 0 7px;
+  border-radius: var(--radius-xs);
+  background: var(--text-bright);
+}
+
+.week-grid .day-col.is-today .day-name,
+.week-grid .day-col.is-today .day-date {
+  font-weight: 600;
+  color: var(--bg);
+}
+
+.week-grid .day-col.is-future .day-date,
+.week-grid .day-col.is-skipped .day-date {
+  color: var(--muted);
+}
+
+/* Day actions wait for the pointer or keyboard, so five heads are not ten buttons. */
+.week-grid .day-head-actions {
+  margin: 0 0 0 auto;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.week-grid .day-col:hover .day-head-actions,
+.week-grid .day-col:focus-within .day-head-actions,
+.week-grid .day-col.is-today .day-head-actions,
+.week-grid .day-col.is-skipped .day-head-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .week-grid .day-head-actions {
+    opacity: 1;
+  }
+}
+
+.week-grid .day-add,
+.week-grid .day-skip {
+  width: var(--icon-btn-sm);
+  height: var(--icon-btn-sm);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.week-grid .day-add:hover,
+.week-grid .day-skip:hover {
+  background: var(--bg-active);
+  color: var(--text-bright);
+}
+
+.week-grid .day-add.is-today {
+  background: none;
+  border-color: var(--border);
+  color: var(--text-strong);
+}
+
+.week-grid .day-hours,
+.week-grid.is-compact .day-hours {
+  margin: 0;
+  gap: var(--space-1);
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.week-grid .day-hours .tracked,
+.week-grid.is-compact .day-hours .tracked {
+  font-size: 20px;
+  font-weight: 600;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  letter-spacing: 0;
+}
+
+.week-grid .day-hours .target,
+.week-grid.is-compact .day-hours .target {
+  font-size: 12px;
+  font-weight: 400;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* Ink for logged days; colour only for a past day with nothing on it. */
+.week-grid .tracked.is-complete,
+.week-grid .tracked.is-partial {
+  color: var(--text-bright);
+}
+
+.week-grid .day-col:not(.is-today) .tracked.is-empty {
+  color: var(--owed);
+}
+
+.week-grid .is-future .tracked,
+.week-grid .is-future .target,
+.week-grid .tracked.is-future {
+  color: var(--muted);
+}
+
+.week-grid .day-track {
+  padding: var(--space-2) var(--space-1) 0;
+}
+
+.week-grid .seg-bar,
+.week-grid.is-compact .seg-bar {
+  height: 5px;
+  gap: 2px;
+  margin-top: 0;
+}
+
+.week-grid .seg {
+  border-radius: 0;
+}
+
+.week-grid .day-split,
+.week-grid.is-compact .day-split {
+  margin-top: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+
+/* The total sits in the head; only time that is not in Jira yet gets a line. */
+.week-grid .day-split .ts-billable {
+  display: none;
+}
+
+.week-grid .day-split:not(:has(.ts-local)) {
+  display: none;
+}
+
+.week-grid .day-split .ts-local {
+  font-weight: 500;
+}
+
+/* ---- cards ---- */
+.week-grid .day-logs,
+.week-grid.is-compact .day-logs {
+  margin-top: 10px;
+  margin-right: calc(var(--space-2) * -1);
+  padding-right: var(--space-2);
+  gap: 6px;
+  background: none;
+  scrollbar-color: var(--border) transparent;
+}
+
+.week-grid .day-logs::-webkit-scrollbar-thumb {
+  background: var(--border);
+  background-clip: padding-box;
+}
+
+.week-grid .day-log,
+.week-grid.is-compact .day-log,
+.week-grid .day-note-row {
+  margin: 0;
+  padding: 9px 11px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+}
+
+/* Row actions float over the card's top-right corner on hover or focus, so
+   the duration can sit flush right the rest of the time. */
+.week-grid .day-log,
+.week-grid .day-note-row {
+  position: relative;
+}
+
+.week-grid .day-log-action-slot,
+.week-grid.is-compact .day-log-action-slot,
+.week-grid .day-log-action-slot.has-copy {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: auto;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-left: var(--space-2);
+  border-radius: var(--radius-xs);
+  pointer-events: none;
+}
+
+.week-grid .day-log-action-slot > * {
+  pointer-events: auto;
+}
+
+.week-grid .day-log:hover .day-log-action-slot,
+.week-grid .day-log:focus-within .day-log-action-slot,
+.week-grid .day-note-row:hover .day-log-action-slot,
+.week-grid .day-note-row:focus-within .day-log-action-slot {
+  background: var(--bg-card);
+}
+
+.week-grid.is-compact .day-log-edit {
+  opacity: 0;
+}
+
+.week-grid.is-compact .day-log:hover .day-log-edit,
+.week-grid.is-compact .day-log:focus-within .day-log-edit,
+.week-grid.is-compact .day-note-row:hover .day-log-edit,
+.week-grid.is-compact .day-note-row:focus-within .day-log-edit {
+  opacity: 1;
+}
+
+/* Without hover the actions are always shown, so they take their own space. */
+@media (hover: none) {
+  .week-grid .day-log-action-slot,
+  .week-grid.is-compact .day-log-action-slot,
+  .week-grid .day-log-action-slot.has-copy {
+    position: static;
+    padding-left: 0;
+  }
+
+  .week-grid.is-compact .day-log-edit {
+    opacity: 1;
+  }
+}
+
+.week-grid .day-log-head,
+.week-grid.is-compact .day-log-head {
+  display: flex;
+  gap: 6px;
+  min-height: 18px;
+}
+
+.week-grid .seg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+}
+
+.week-grid .day-log-key {
+  font-size: 11.5px;
+}
+
+.week-grid .day-log-dur {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--text-bright);
+}
+
+.week-grid .day-log-summary {
+  margin-top: var(--space-1);
+  padding-left: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-strong);
+}
+
+/* "NOTE" / "EVENT" arrive in caps; show them as quiet sentence-case labels. */
+.week-grid .local-note-label {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--muted);
+}
+
+.week-grid .local-note-label::first-letter {
+  text-transform: uppercase;
+}
+
+.week-grid .day-note-title {
+  margin-top: var(--space-1);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.week-grid .day-note-text {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+/* ---- empty, upcoming and vacation ---- */
+.week-grid .day-upcoming {
+  margin: var(--space-3) var(--space-1) 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.week-grid .day-col.is-skipped {
+  background: none;
+}
+
+.week-grid .day-vacation {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 var(--space-2) var(--space-8);
+  text-align: center;
+}
+
+.week-grid .day-vacation-label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.day-vacation-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.week-grid .day-col.is-skipped .day-skip {
+  color: var(--text-strong);
+}
+
+/* Narrow columns: the date chip and the duration never give way; the ticket
+   key (and its subtask chip) is what truncates. */
+.week-grid .day-title {
+  flex: none;
+}
+
+.week-grid .day-log-head .ticket-key-inline {
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+.week-grid .day-log-dur {
+  flex: none;
+}
+
+.week-grid .day-log-key {
+  white-space: nowrap;
+}
+
+/* The day target drops out before the tracked hours get clipped. */
+.week-grid .day-col {
+  container-type: inline-size;
+}
+
+@container (max-width: 170px) {
+  .week-grid .day-hours .target {
+    display: none;
+  }
+
+  /* The comment marker goes too, so the ticket key stays whole. */
+  .week-grid .day-log-head > svg {
+    display: none;
+  }
+}

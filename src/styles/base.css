@@ -1,33 +1,38 @@
 :root {
   color-scheme: dark;
 
-  /* surfaces — warm sepia dark */
-  --bg: #191816;
-  --bg-sidebar: #131210;
-  --bg-sunken: #131210;
-  --bg-raised: #201e1b;
-  --bg-card: #262320;
-  --bg-active: #2a2723;
-  --bg-hover: #211f1c;
-  --line: #2c2a26;
-  --line-soft: #201e1b;
-  --border: #3a3731;
-  --border-strong: #45423b;
-  --leader: #34312c;
+  /* surfaces — calm workspace, dark. --bg is the sheet the views sit on;
+     --bg-sidebar is the window behind it. */
+  --bg: #201f1c;
+  --bg-sidebar: #181715;
+  --bg-sunken: #1a1917;
+  --bg-raised: #2a2926;
+  --bg-card: #2a2926;
+  --bg-active: #302f2b;
+  --bg-hover: #262522;
+  --bg-soft: #262522; /* quiet rows, trays, inset fields */
+  --bg-wash: #252a25; /* the accent, very diluted: today, selected day */
+  --line: #33312d;
+  --line-soft: #292825;
+  --border: #3d3b36;
+  --border-strong: #4a4742;
+  --leader: #37352f;
 
   /* text */
-  --text: #e9e7e3;
-  --text-bright: #f5f3f0;
+  --text: #e3e1db;
+  --text-bright: #f3f1ec;
   --text-strong: #cfccc6;
-  --muted: #9d9b95;
-  --dim: #75726c;
-  --dim-2: #67645e;
-  --faint: #54514b;
-  --fainter: #3e3b36;
+  --muted: #a8a59d;
+  --dim: #928f87;
+  --dim-2: #7d7a73;
+  --faint: #55524c;
+  --fainter: #403e39;
 
-  /* accents — the blue/green/amber accents hold across themes */
-  --blue: #4f7cff;
-  --blue-soft: #8fb0ff;
+  /* accent — one muted sage. --blue keeps its name for history: it is the
+     interactive accent (focus, selection, primary fill), not a blue. */
+  --blue: #a9c4ad;
+  --blue-soft: #a9c4ad;
+  --accent-soft: #2f3a31; /* chips and halos behind accent text */
   --green: #3ecf8e;
   --amber: #e0a44a;
   --amber-soft: #edc488;
@@ -37,12 +42,14 @@
   --purple: #bda6f5;
   --teal: #6bd0c2;
   --coral: #e8806c;
-  --on-accent: #fff; /* text on solid accent fills (blue/red buttons) */
+  --on-accent: #18201a; /* text on solid accent fills */
   --on-purple: #191816; /* text on solid --purple fills; the dark-theme purple is too light for white */
   /* text on solid amber / teal / green fills (checkboxes, chips) */
   --on-amber: #241c0e;
   --on-teal: #12201d;
   --on-green: #0f241b;
+  /* hours still missing against a target: the one colour that asks for action */
+  --owed: #e39a76;
   /* AI accent — used ONLY for optional local-AI affordances */
   --ai: #9c8cff;
 
@@ -60,10 +67,11 @@
   --ticket-6: #e87f9b;
   --ticket-6-text: #f3a8bd;
 
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Helvetica Neue",
-    sans-serif;
+  --font-display: "Archivo Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui,
+    "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, monospace;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  --font-sans: "Archivo Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue",
+    sans-serif;
 
   /* header design system */
   --header-pad-x: 48px;
@@ -73,11 +81,11 @@
   --cta-accent: var(--blue); /* primary-button accent, overridable per variant */
 
   /* radius scale — the only sanctioned corner values (2/3px micro-bars stay literal) */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-pill: 999px;
 
@@ -98,6 +106,8 @@
   --space-8: 64px;
 
   /* elevation */
+  --ring-card: 0 0 0 1px rgba(255, 255, 255, 0.04); /* the edge of a resting card */
+  --ring-sheet: 0 0 0 1px rgba(255, 255, 255, 0.05);
   --shadow-card: 0 6px 16px rgba(0, 0, 0, 0.28);
   --shadow-raised: 0 12px 30px rgba(0, 0, 0, 0.32);
   --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
@@ -120,27 +130,38 @@
    useThemeMode), so this single block is the only light definition. */
 :root.theme-light {
   color-scheme: light;
-  --bg: #f2f0ed;
-  --bg-sidebar: #eae7e2;
-  --bg-sunken: #e7e4df;
+  --bg: #f8f7f4;
+  --bg-sidebar: #ecebe6;
+  --bg-sunken: #efeee9;
   --bg-raised: #ffffff;
   --bg-card: #ffffff;
-  --bg-active: #e7e2da;
-  --bg-hover: #ece9e4;
-  --line: #e4e1db;
-  --line-soft: #edeae5;
-  --border: #d7d3cc;
-  --border-strong: #c9c4bb;
-  --leader: #d7d3cc;
-  --text: #211f1b;
-  --text-bright: #12110e;
-  --text-strong: #433f39;
-  --muted: #625d55;
-  --dim: #7c766d;
-  --dim-2: #837d74;
-  --faint: #aaa49b;
-  --fainter: #c7c2b9;
-  --blue-soft: #3b63d6;
+  --bg-active: #e8e6e0;
+  --bg-hover: #f0efea;
+  --bg-soft: #f0efea;
+  --bg-wash: #eef2ec;
+  --line: #e4e2dc;
+  --line-soft: #edebe6;
+  --border: #d9d6cf;
+  --border-strong: #c9c5bc;
+  --leader: #d9d6cf;
+  --text: #2f2e2a;
+  --text-bright: #1f1e1b;
+  --text-strong: #45433d;
+  --muted: #6a6861;
+  --dim: #77746c;
+  --dim-2: #837f77;
+  --faint: #aaa69d;
+  --fainter: #c4c1b8;
+  --blue: #4f6b55;
+  --blue-soft: #4f6b55;
+  --accent-soft: #dfe8df;
+  --owed: #a8552f;
+  --on-accent: #ffffff;
+  --ring-card: 0 1px 2px rgba(60, 54, 40, 0.06), 0 0 0 1px rgba(60, 54, 40, 0.05);
+  --ring-sheet: 0 1px 3px rgba(60, 54, 40, 0.08), 0 0 0 1px rgba(60, 54, 40, 0.05);
+  --shadow-card: 0 6px 16px rgba(60, 54, 40, 0.1);
+  --shadow-raised: 0 14px 28px rgba(60, 54, 40, 0.16);
+  --shadow-modal: 0 24px 60px rgba(60, 54, 40, 0.22);
   --amber-soft: #9a6a16;
   --purple: #7a52d6;
   --on-purple: #fff;

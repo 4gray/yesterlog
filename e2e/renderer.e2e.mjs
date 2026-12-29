@@ -222,10 +222,12 @@ after(async () => {
 test("demo shell navigates every primary view", { timeout: 60_000 }, async () => {
   await withDemoPage({ view: "week" }, async (page) => {
     await page.locator(".week-header").waitFor();
-    assert.ok(await page.getByText(/WEEK \d+/).first().isVisible());
+    assert.ok(await page.getByText(/Week \d+/).first().isVisible());
     assert.doesNotMatch(await page.locator("body").innerText(), /\bFTDM-\d+\b/);
-    // The week header carries the same billable / "to log" split as the Today hero.
-    assert.ok(await page.locator(".week-header .week-split .ts-billable").isVisible());
+    // Each day head shows the part that is not in Jira yet. The toolbar's own
+    // figure gives way to "Accept all" while the week has suggestions.
+    assert.ok(await page.locator(".week-grid .day-split .ts-local").first().isVisible());
+    assert.ok(await page.locator(".week-header .week-accept-all").isVisible());
 
     await clickNav(page, "Today", "today");
     await page.locator(".cal-track").waitFor();
@@ -328,7 +330,7 @@ test("week switches between Summary and Timeline and remembers the choice", { ti
     await page.getByRole("radio", { name: "Timeline", exact: true }).click();
     await page.locator(".week-timeline").waitFor();
     assert.equal(await page.locator(".week-timeline .cal-track").count(), 4);
-    assert.ok(await page.getByText("drag a ticket onto the timeline to log time").isVisible());
+    assert.ok(await page.getByText("Drag a ticket onto the timeline").isVisible());
 
     await clickNav(page, "Today", "today");
     await clickNav(page, "Week", "week");
@@ -347,12 +349,17 @@ test("week Add Time modal creates, edits, and deletes a local note", { timeout: 
     await page.getByRole("region", { name: "Visual time range editor" }).waitFor();
     assert.ok(await page.locator(".add-time-modal-content.has-side-timeline").isVisible());
 
+    // The day map is a full-height pane beside the form: it starts at the top
+    // of the dialog's content, above the mode tabs, and ends with it.
+    const contentBox = await page.locator(".add-time-modal-content").boundingBox();
     const modeTabsBox = await page.locator(".modal-mode-tabs button").first().boundingBox();
     const timelineBox = await page.locator(".add-time-timeline").boundingBox();
-    assert.ok(modeTabsBox && timelineBox);
+    assert.ok(contentBox && modeTabsBox && timelineBox);
+    assert.ok(Math.abs(contentBox.y - timelineBox.y) <= 2, "day map should start at the top of the dialog content");
+    assert.ok(timelineBox.y <= modeTabsBox.y, "day map should begin no lower than the mode tabs");
     assert.ok(
-      Math.abs(modeTabsBox.y - timelineBox.y) <= 1,
-      "timeline should begin alongside the modal mode tabs",
+      Math.abs(contentBox.y + contentBox.height - (timelineBox.y + timelineBox.height)) <= 2,
+      "day map should run the full height of the dialog content",
     );
 
     await page.getByRole("button", { name: "Personal note", exact: true }).click();

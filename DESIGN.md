@@ -198,6 +198,7 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 - **Meeting Purple** (`meeting-purple`): meetings in the activity rings and the purple button tone. On a solid purple fill text uses `--on-purple` (dark in the dark theme, white in light).
 - **Fire Coral** (`fire-coral`): firefighting time in the activity rings.
 - **Danger Red** (`danger-red`, `danger-red-soft` text, `danger-red-strong` fill): destructive actions and errors only.
+- **Owed** (`--owed`, currently an alias of `danger-red-soft`): hours still missing against a target, e.g. "2.1h left" in the week toolbar.
 - **On-fill text** (`--on-accent`, `--on-purple`, `--on-amber`, `--on-teal`, `--on-green`): text and icons placed on a solid accent fill (buttons, checked boxes, chips). Never hard-code a dark or white color on a fill; palette themes pick the readable one per fill.
 
 ### Tertiary
@@ -219,11 +220,11 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 
 ## Typography
 
-**Display Font:** SF Pro Display (with `-apple-system`, `system-ui`, Helvetica Neue)
-**Body Font:** SF Pro Text (with `-apple-system`, `system-ui`, Helvetica Neue)
+**Display Font:** Archivo Variable (bundled; falls back to SF Pro Display, `system-ui`)
+**Body Font:** Archivo Variable (bundled; falls back to SF Pro Text, `system-ui`)
 **Label/Mono Font:** SF Mono (with `ui-monospace`, Menlo)
 
-**Character:** The native system pair keeps Yesterlog feeling like part of macOS; personality comes from weight contrast (800 figures against 400–500 text) and from mono used as a ledger voice for keys, durations and eyebrows.
+**Character:** One family in two widths. Archivo at normal width carries interface text; the same face condensed (`font-stretch: 75%`, tabular numerals) carries the figures in the compact toolbar, so numbers read like a timetable. Mono stays the ledger voice for ticket keys and machine values.
 
 ### Hierarchy
 - **Hero figure** (800, -0.05em, tight 0.82–0.9 line-height; sized by the header scale `--figure-hero` 60px, `--figure-standard` 48px, `--figure-compact` 40px): the hours figure at the top of calendar views. Its unit ("h") drops to 700 weight in `text-dim-2`.
@@ -241,7 +242,7 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 
 ## Layout
 
-A fixed 218px sidebar (`sidebar-sepia`, hairline right border, collapsible) beside a single scrolling main view. Each view opens with a header padded by `--header-pad-x` (48px, tightening to 28px under ~1200px on dense views) and separated from content by a `rule-line` border; header controls sit right-aligned and wrap under the figure when space runs out.
+A fixed 196px sidebar (`sidebar-sepia`, hairline right border, collapsing to a 53px icon rail) beside a single scrolling main view. The week view opens with the compact toolbar (see Components); the other views still use the taller headers described here until they are migrated. Each view opens with a header padded by `--header-pad-x` (48px, tightening to 28px under ~1200px on dense views) and separated from content by a `rule-line` border; header controls sit right-aligned and wrap under the figure when space runs out.
 
 Spacing follows the 4px-based scale `--space-1…8` (4, 8, 12, 16, 24, 32, 48, 64). New and edited rules use it; older literal values are not rewritten retroactively. Settings panels stack with 18px gaps and are separated by a 28px top pad plus a hairline.
 
@@ -285,12 +286,37 @@ One `Button` component (`src/components/Button.tsx`) with four variants, three s
 - **Settings fields autosave**; there is no Save button, only a quiet "Changes save automatically" / "Saving…" status.
 
 ### Navigation
-- **Sidebar:** 218px, items 9×11px padding, `md` radius, 13.5px/500 labels with a leading icon. Idle `text-muted`; hover `hover-sepia` + `text-strong`; active `active-sepia` + `text-bright`. No badges or dots.
+- **Sidebar:** 196px, 32px rows, `sm` radius, 13px/500 labels with a leading 16px icon and the row's ⌘-number in mono at the end. Idle `text-muted`; hover `hover-sepia` + `text-strong`; active `active-sepia` + `text-bright` at 600. Collapsed, only the icons remain, each with a side tooltip. The last row is the sync status and doubles as "Sync now". No badges or counters. Reports, Review and Recap are Labs features and stay out of a fresh install's sidebar.
 - **Tabs (`ViewTabs`):** text tabs with a 2px bottom border; idle `text-dim`, active `text-bright` with a signal-blue underline.
 
 ### Segmented control and Switch
 - **Segmented:** the one single-choice toggle. Sunken `sidebar-sepia` track, 2px inset, active segment raised to `active-sepia` (or tinted blue with `.is-accent`). Heights 24 / 28 / 32px.
 - **Switch:** 48×28 pill; on state tints the track and slides a blue knob.
+
+### Compact toolbar (week)
+One row (`src/styles/toolbar.css`, restyled in `src/styles/calm.css`) with no rule under it: week arrows and range, week number, a small progress ring with the total against the target and, on a second line, what is left and what is not in Jira yet. On the right: the Summary / Timeline switch on a soft track, Accept all while the week has suggestions, the search pill and the Log time pill in the accent.
+
+### Calm workspace
+The app has one style, calm workspace, in light and dark. Every view is a rounded sheet (`--bg`, `xl` radius, `--ring-sheet`) lying on the window (`--bg-sidebar`); the sidebar sits on the window with no border. Surfaces are separated by tone and air, not by rules. Resting cards get `--ring-card` instead of a border, and lift with `--shadow-card` on hover. `--bg-soft` is for quiet rows, trays and inset fields; `--bg-wash` is the accent diluted, used for today.
+
+There is one accent, a muted sage. It lives on the `--blue` token (the name is historical) with `--accent-soft` behind accent text and `--on-accent` on solid fills. It marks the primary action, progress, focus and today. `--owed` is a warm rust and is only for time that still has to be logged or sent to Jira. Ticket colors appear as small round dots and as the color of the ticket key, never as fills.
+
+Primary actions and the search field are pills (17px radius on a 34px control). Figures use the normal width with tabular numerals.
+
+### Today and Month heads
+Same pattern as the week toolbar: a 44px ring, a 20px sentence-case title (weekday with the date beside it, or "June 2026"), and one 12.5px line of figures under it ("8h of 8h", then what is left; hours that still need a Jira ticket in `--owed`). No bottom border and no uppercase mono eyebrow. Month shows its two extra figures as small `--bg-soft` chips under the head. Month day cells are ring-edged cards: a gap day keeps a white card and shows its hours in `--owed`, today gets a 1.5px accent ring, upcoming days are flat `--bg-soft` cells, and weeks are separated by space, with a `--bg-wash` band behind the current week. Today timeline blocks are cards with a 3px colour bar on the left; the rail uses soft cards and a round add button on `--accent-soft`.
+
+### Suggestions and drag
+A suggestion is an `--accent-soft` card without a border: sparkle and key, the title, one line of meta (time, duration, confidence) and a round accept button on the right. Low confidence is a paler wash, never a dotted border. While a dock card is dragged, its place in the tray stays as an outlined hole and the lifted copy is tilted 2 degrees. The week Timeline uses the Summary day heads and has no rules between columns.
+
+### Log time dialog
+Fields sit on `--bg-soft` with no border until focused. Choices (entry type, day, duration) are soft chips; the chosen one is solid accent, or a raised segment for the entry type. The right-hand pane is the day map: the day as it will be with this entry. Its head gives the range, then "logged → with this entry / target" over a two-tone bar. Existing entries are quiet cards; the new entry is the one solid accent block, dragged to move, with a short bar on each edge to resize. The footer has no fill: a text Cancel and one pill for the action.
+
+### Week columns
+The Summary layout is a Kanban board (`src/styles/week-cards.css`, restyled in `src/styles/calm.css`). Columns have no rules between them. Each day head is one line: weekday and date on the left, tracked hours over the target on the right, with one 4px progress line underneath (logged time in the accent, local notes lighter) and one line in `--owed` for time not in Jira yet. Today lies on `--bg-wash` with a small "Today" chip. Tickets are cards with a round color dot; notes and rituals are quiet one-line rows on `--bg-soft`. Edit and copy actions float over the top-right corner on hover or focus. Day-level actions (vacation, log time) appear on hover or focus, except on today.
+
+### Active work
+The panel under Today and Week is a soft tray (`--bg-soft`, `xl` radius) inset in the sheet: a label with the count and a one-line hint, a rail of ticket cards, and a hide button. Each card has a dotted grip on the left to say it can be dragged, the ticket key, one trailing fact (missing time in `--owed`, logged hours, or the status as plain text) and a one-line title. No status pills or borders.
 
 ### Page Header (signature)
 `PageHeader` is the shared header for secondary views: mono eyebrow, one page figure with a muted unit and caption, an optional details row, right-aligned actions, and an optional full-width row below. Calendar views (Today, Week, Month) keep the hero figure with the progress ring instead.

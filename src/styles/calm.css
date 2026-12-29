@@ -1,0 +1,1872 @@
+/* ============================ calm workspace ============================ */
+/*
+ * The frame of the app: every view is a rounded sheet lying on the window,
+ * with the sidebar on the window itself. Imported last, so it settles what
+ * the older view stylesheets leave open.
+ */
+.app-shell {
+  background: var(--bg-sidebar);
+}
+
+.sidebar {
+  background: none;
+  border-right: none;
+  padding: 46px 12px 12px;
+}
+
+.main-area {
+  margin: 8px 8px 8px 0;
+  border-radius: var(--radius-xl);
+  background: var(--bg);
+  box-shadow: var(--ring-sheet);
+  overflow: hidden;
+}
+
+.nav-item {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+}
+
+.nav-item:hover {
+  background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+}
+
+.nav-item.active {
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.nav-item.active svg {
+  color: var(--blue);
+}
+
+@media (max-width: 700px) {
+  .main-area {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .sidebar,
+  .sidebar.collapsed {
+    padding: 8px 10px;
+    border-bottom: none;
+  }
+}
+
+/* ---------------------------- week toolbar ---------------------------- */
+.week-header.week-toolbar {
+  min-height: 64px;
+  padding: 14px 20px 10px 22px;
+  border-bottom: none;
+}
+
+.week-toolbar .week-nav-range {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.week-toolbar .week-nav.is-strip .week-nav-arrow {
+  border-radius: 50%;
+}
+
+.week-number {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.week-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+
+.week-ring {
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.week-ring-track,
+.week-ring-fill {
+  fill: none;
+  stroke-width: 4;
+}
+
+.week-ring-track {
+  stroke: var(--accent-soft);
+}
+
+.week-ring-fill {
+  stroke: var(--blue);
+  stroke-linecap: round;
+}
+
+.week-summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.week-toolbar .week-figure,
+.week-toolbar .week-figure-sub {
+  font-size: 13.5px;
+  font-weight: 600;
+  font-stretch: 100%;
+  line-height: 1.2;
+  color: var(--text-bright);
+}
+
+.week-toolbar .week-meter {
+  gap: 4px;
+}
+
+.week-summary-sub {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.week-summary-sub .week-remaining,
+.week-summary-sub .week-remaining.is-met {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.week-summary-sub .week-split {
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.week-summary-sub .week-split .ts-local {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  color: var(--owed);
+}
+
+.week-summary-sub .week-split svg,
+.week-summary-sub .week-split .ts-dot {
+  display: none;
+}
+
+.week-summary-sub .week-remaining + .week-split:has(.ts-local)::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--dim);
+}
+
+.week-toolbar .segmented {
+  padding: 3px;
+  border: none;
+  border-radius: 11px;
+  background: var(--bg-soft);
+}
+
+.week-toolbar .command-bar {
+  height: 34px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 17px;
+  background: var(--bg-soft);
+}
+
+.week-toolbar .add-time-button {
+  --cta-accent: var(--blue);
+  --cta-on: var(--on-accent);
+  height: 34px;
+  padding: 0 16px 0 12px;
+  border-radius: 17px;
+  box-shadow: none;
+}
+
+@media (max-width: 1100px) {
+  .week-toolbar .command-bar {
+    width: 34px;
+    padding: 0;
+  }
+
+  .week-summary-sub .week-split {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .week-ring {
+    display: none;
+  }
+
+  .week-summary {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+/* ---------------------------- week columns ---------------------------- */
+.week-grid {
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+
+.week-grid .day-col,
+.week-grid.is-compact .day-col {
+  padding: 10px 8px 8px;
+  border-radius: var(--radius-xl);
+}
+
+.week-grid .day-col + .day-col {
+  border-left: none;
+}
+
+.week-grid .day-col.is-today {
+  background: var(--bg-wash);
+}
+
+/* Today is a soft chip beside the date, not a filled block. */
+.week-grid .day-col.is-today .day-title {
+  margin-left: 0;
+  padding: 0;
+  background: none;
+}
+
+.week-grid .day-col.is-today .day-name {
+  color: var(--blue);
+}
+
+.week-grid .day-col.is-today .day-date {
+  color: var(--text-bright);
+}
+
+.week-grid .day-col.is-today .day-title::after {
+  content: "Today";
+  align-self: center;
+  margin-left: 2px;
+  padding: 2px 8px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--blue);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.week-grid .day-date,
+.week-grid.is-compact .day-date {
+  font-size: 17px;
+  font-stretch: 100%;
+}
+
+.week-grid .day-hours .tracked,
+.week-grid.is-compact .day-hours .tracked {
+  font-size: 13px;
+  font-weight: 600;
+  font-stretch: 100%;
+}
+
+.week-grid .day-hours .target,
+.week-grid.is-compact .day-hours .target {
+  font-size: 13px;
+  font-stretch: 100%;
+  color: var(--dim);
+}
+
+/* One quiet progress line: logged time in the accent, local notes lighter. */
+.week-grid .seg-bar,
+.week-grid.is-compact .seg-bar {
+  height: 4px;
+  gap: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.week-grid .seg.is-ticket,
+.week-grid .seg.is-recurring {
+  background: var(--blue) !important;
+  border-radius: 0;
+}
+
+.week-grid .seg.is-local-note {
+  background: color-mix(in srgb, var(--blue) 45%, transparent) !important;
+  border-radius: 0;
+}
+
+.week-grid .seg.is-empty {
+  background: transparent !important;
+}
+
+.week-grid .day-split .ts-local {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--owed);
+}
+
+.week-grid .day-split .ts-local svg {
+  display: none;
+}
+
+/* ------------------------------- cards ------------------------------- */
+.week-grid .day-log {
+  padding: 10px 12px 11px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.week-grid .day-log:hover,
+.week-grid .day-log.is-popped,
+.week-grid .day-log:focus-visible {
+  background: var(--bg-card);
+  box-shadow: var(--ring-card), var(--shadow-card);
+}
+
+.week-grid .seg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.week-grid .day-log-dur {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-stretch: 100%;
+  color: var(--muted);
+}
+
+.week-grid .day-log-summary {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Notes and rituals are quiet one-line rows, so tickets carry the column. */
+.week-grid .day-note-row:not(.is-editing) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+  box-shadow: none;
+}
+
+.week-grid .day-note-row:not(.is-editing) > .day-log-head {
+  display: contents;
+}
+
+.week-grid .day-note-row:not(.is-editing) .local-note-label,
+.week-grid .day-note-row:not(.is-editing) .day-log-spacer {
+  display: none;
+}
+
+.week-grid .day-note-row:not(.is-editing) > .day-log-head > svg {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--dim);
+}
+
+.week-grid .day-note-row:not(.is-editing) .day-note-title,
+.week-grid .day-note-row:not(.is-editing):not(:has(.day-note-title)) .day-note-text {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* With a title, the note's text stays as one dim line under it. */
+.week-grid .day-note-row:not(.is-editing):has(.day-note-title) .day-note-text {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  margin: 1px 0 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.week-grid .day-note-row:not(.is-editing) .day-log-dur {
+  grid-column: 3;
+  grid-row: 1;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.week-grid .day-note-row:hover .day-log-action-slot,
+.week-grid .day-note-row:focus-within .day-log-action-slot {
+  background: var(--bg-soft);
+}
+
+/* ---------------------------- active work ---------------------------- */
+.active-dock {
+  height: auto;
+  margin: 0 14px 14px;
+  padding: 10px 8px 10px 18px;
+  border-top: none;
+  border-radius: var(--radius-xl);
+  background: var(--bg-soft);
+}
+
+.dock-rail {
+  padding: 2px 1px;
+  gap: 8px;
+}
+
+.dock-card {
+  width: 222px;
+  height: 54px;
+  align-items: center;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ring-card);
+}
+
+.dock-card::before,
+.dock-card::after {
+  display: none;
+}
+
+.dock-card:hover {
+  background: var(--bg-card);
+  box-shadow: var(--ring-card), var(--shadow-card);
+}
+
+.dock-card-grip {
+  width: 26px;
+  border-right: none;
+  padding-left: 4px;
+}
+
+.dock-card-body {
+  gap: 3px;
+  padding: 0 12px 0 2px;
+}
+
+.dock-card-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dock-card-title {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 400;
+}
+
+.dock-load-more {
+  height: 54px;
+  border: none;
+  border-radius: var(--radius-lg);
+}
+
+.dock-hide {
+  border-radius: 50%;
+}
+
+.dock-collapsed {
+  width: auto;
+  margin: 0 14px 14px;
+  border-top: none;
+  border-radius: var(--radius-xl);
+  background: var(--bg-soft);
+}
+
+.dock-ghost {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ring-card), var(--shadow-raised);
+  transform-origin: top left;
+}
+
+.drop-lanes {
+  border: 1.5px dashed var(--blue);
+  border-radius: var(--radius-xl);
+  background: var(--accent-soft);
+  box-shadow: none;
+  gap: 6px;
+  padding: 8px;
+}
+
+.drop-lane {
+  border-bottom: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.drop-lane.is-active {
+  box-shadow: none;
+}
+
+/* The card list scrolls without a visible bar, so cards run the full width
+   of their column; 1px of padding keeps their ring from being clipped. */
+.week-grid .day-logs,
+.week-grid.is-compact .day-logs {
+  margin-right: 0;
+  padding: 1px 1px 4px;
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+
+.week-grid .day-logs::-webkit-scrollbar {
+  display: none;
+}
+
+@container (max-width: 200px) {
+  .week-grid .day-hours .target {
+    display: none;
+  }
+
+  .week-grid .day-log-head > svg {
+    display: none;
+  }
+
+  .week-grid .day-col.is-today .day-title::after {
+    display: none;
+  }
+}
+
+@media (max-width: 1240px) {
+  .week-number {
+    display: none;
+  }
+}
+
+/* Narrow columns keep the hours whole: the date shrinks and the hover-only
+   day actions step aside (today keeps its Log time button). */
+@container (max-width: 200px) {
+  .week-grid .day-date,
+  .week-grid.is-compact .day-date {
+    font-size: 15px;
+  }
+
+  .week-grid .day-col:not(.is-today):not(.is-skipped) .day-head-actions {
+    display: none;
+  }
+}
+
+@container (max-width: 200px) {
+  .week-grid .day-col:not(.is-today):not(.is-skipped) .day-hours {
+    margin-left: auto;
+  }
+}
+
+/* ------------------------------ dialogs ------------------------------ */
+.modal-panel {
+  border: none;
+  border-radius: var(--radius-2xl);
+  background: var(--bg);
+  box-shadow: var(--ring-sheet), var(--shadow-modal);
+}
+
+.modal-head {
+  padding: 20px 20px 6px 24px;
+  border-bottom: none;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.modal-day {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+}
+
+.modal-head-actions .icon-button {
+  border: none;
+  border-radius: 50%;
+}
+
+.modal-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+/* The entry type is a soft segmented track, like the layout switch. */
+.modal-mode-tabs {
+  gap: 2px;
+  margin: 12px 24px 0;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--bg-soft);
+}
+
+.modal-mode-tabs button {
+  padding: 6px 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.modal-mode-tabs button.active {
+  color: var(--text-bright);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+  font-weight: 600;
+}
+
+/* Fields sit on a soft fill; the border only appears for focus. */
+.modal-panel .input-chip,
+.modal-panel .note-textarea,
+.modal-panel .note-title-input,
+.modal-panel .modal-picker,
+.modal-panel .exact-duration-control {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+}
+
+.modal-panel .input-chip:focus-within,
+.modal-panel .note-textarea:focus,
+.modal-panel .note-title-input:focus {
+  border-color: var(--blue);
+}
+
+.modal-duration {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.modal-day-selector {
+  gap: 6px;
+}
+
+.modal-day-option {
+  min-height: 46px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+}
+
+.modal-day-option span,
+.modal-day-option strong {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+.modal-day-option span {
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.modal-day-option strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.modal-day-option.active {
+  background: var(--blue);
+  color: var(--on-accent);
+}
+
+.modal-day-option.active strong {
+  color: var(--on-accent);
+}
+
+.modal-foot {
+  padding: 14px 24px 18px;
+  background: none;
+}
+
+.modal-foot-hint {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.modal-foot .secondary-button,
+.modal-foot .primary-button {
+  height: 34px;
+  border-radius: 17px;
+}
+
+.modal-foot .secondary-button:not(.tone-danger):not(.tone-accent) {
+  border-color: transparent;
+  background: none;
+}
+
+.modal-foot .primary-button {
+  box-shadow: none;
+}
+
+/* The day map is the dialog's right-hand pane: the day as it will be. */
+.add-time-modal-content.has-side-timeline > .add-time-timeline {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--bg-soft);
+}
+
+.add-time-modal-content.has-side-timeline {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.add-time-timeline-head,
+.add-time-modal-content.has-side-timeline > .add-time-timeline .add-time-timeline-head {
+  gap: 8px;
+  padding: 14px 16px 12px;
+  border-bottom: none;
+  background: none;
+}
+
+.add-time-timeline-head strong {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.add-time-timeline-head strong > span {
+  color: var(--dim);
+}
+
+.add-time-timeline-head strong em {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.add-time-timeline-head > .add-time-timeline-day {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.add-time-timeline-day-figures {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.add-time-timeline-day-figures b {
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.add-time-timeline-day-bar {
+  display: flex;
+  gap: 2px;
+  height: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.add-time-timeline-day-bar .is-logged {
+  background: var(--blue);
+}
+
+.add-time-timeline-day-bar .is-entry {
+  background: color-mix(in srgb, var(--blue) 45%, transparent);
+}
+
+.add-time-timeline-hint {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.add-time-timeline-gutter span {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.add-time-timeline-existing {
+  border: none;
+  border-left: 3px solid var(--blue);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.add-time-timeline-existing strong {
+  font-size: 11.5px;
+}
+
+.add-time-timeline-existing span {
+  font-size: 11px;
+}
+
+.add-time-timeline-existing em {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  color: var(--dim);
+}
+
+/* The new entry is the one solid block: grab it, or pull an edge. */
+.add-time-timeline-draft {
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--blue);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-raised);
+}
+
+.add-time-timeline-draft:hover,
+.add-time-timeline-draft.is-dragging {
+  background: var(--blue);
+}
+
+.add-time-timeline-draft .add-time-timeline-draft-copy :is(strong, span, em) {
+  color: var(--on-accent);
+}
+
+.add-time-timeline-draft.is-conflict {
+  background: var(--owed);
+}
+
+/* Both edges always show a short bar, so resizing is discoverable. */
+.add-time-timeline-handle {
+  opacity: 1;
+}
+
+.add-time-timeline-handle svg {
+  display: none;
+}
+
+.add-time-timeline-handle::after {
+  content: "";
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--on-accent);
+  opacity: 0.7;
+}
+
+.add-time-timeline-handle.is-top {
+  top: 0;
+}
+
+.add-time-timeline-handle.is-bottom {
+  bottom: 0;
+}
+
+.add-time-timeline-draft-copy {
+  padding: 8px 10px 0;
+}
+
+.add-time-timeline-draft-copy strong {
+  font-size: 11px;
+}
+
+.add-time-timeline-draft-copy span {
+  font-size: 12px;
+}
+
+.add-time-timeline-draft-copy em {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+/* Duration presets and the like are soft chips; the chosen one is solid. */
+.modal-panel .preset {
+  height: 34px;
+  padding: 0 11px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-panel .preset.active {
+  background: var(--blue);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.modal-panel .input-chip input {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------- today ------------------------------- */
+.today-header {
+  min-height: 64px;
+  padding: 12px 24px 10px 22px;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: none;
+}
+
+.today-header .week-headline {
+  align-items: center;
+  gap: 14px;
+}
+
+.day-ring--hero .day-ring-num {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.today-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--text-bright);
+}
+
+.today-title-date {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.today-figure-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.today-header .big-figure,
+.today-header .big-figure .unit {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.today-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0;
+}
+
+.today-meta-label,
+.today-meta .meter-text {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.today-meta .meter-text::before {
+  content: "· ";
+}
+
+.today-split {
+  display: inline-flex;
+  margin: 0 0 0 8px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+.today-split .ts-billable:not(.is-clear),
+.today-split svg {
+  display: none;
+}
+
+.today-split .ts-local {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  color: var(--owed);
+}
+
+.today-ring-legend {
+  margin: 0;
+  gap: 14px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.today-ring-legend .ring-legend-item {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+.today-ring-legend .ring-legend-dot {
+  border-radius: 50%;
+}
+
+.today-rail {
+  width: 320px;
+  padding: 6px 22px 16px 18px;
+}
+
+.rail-label {
+  margin: 0 4px 8px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.touched {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-top: none;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.touched-meta {
+  margin-top: 2px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.touched-add {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--blue);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.touched-add:hover {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 26%, transparent);
+}
+
+.reminder-card {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+}
+
+.reminder-card-label {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-strong);
+}
+
+.reminder-card-copy {
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+.recap-card {
+  margin-bottom: 18px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--bg-wash);
+}
+
+.recap-eyebrow,
+.recap-date {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+
+.recap-eyebrow {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.recap-date {
+  font-weight: 400;
+  color: var(--dim);
+}
+
+/* day timeline blocks */
+.cal-line {
+  border-top-color: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.cal-hour {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.cal-block {
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card), inset 3px 0 0 var(--blue);
+}
+
+.cal-block--meeting {
+  box-shadow: var(--ring-card), inset 3px 0 0 var(--purple);
+}
+
+.cal-block--fire {
+  box-shadow: var(--ring-card), inset 3px 0 0 var(--amber);
+}
+
+.cal-block--muted {
+  border: 1px dashed var(--border-strong);
+  box-shadow: none;
+}
+
+.cal-block--recurring-pending {
+  border: 1px dashed var(--purple);
+  box-shadow: none;
+}
+
+.cal-block--ghost {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.cal-block--draft {
+  border: 1.5px dashed var(--blue);
+  box-shadow: none;
+}
+
+.cal-gap-fill {
+  border-radius: var(--radius-md);
+}
+
+.cal-block-meta {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+}
+
+/* ------------------------------- month ------------------------------- */
+.month-header {
+  min-height: 64px;
+  padding: 12px 24px 10px 22px;
+  gap: 20px;
+  border-bottom: none;
+}
+
+.month-header .week-headline {
+  align-items: center;
+  gap: 14px;
+}
+
+.month-ring {
+  width: 44px;
+  height: 44px;
+}
+
+.month-ring .ring-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.month-ring .ring-pct {
+  font-size: 9px;
+}
+
+.month-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--text-bright);
+}
+
+.month-figure-row {
+  gap: 8px;
+  margin-top: 2px;
+  align-items: baseline;
+}
+
+.month-header .week-figure,
+.month-header .week-figure .unit {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.month-header .week-figure-sub {
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.month-gap-badge,
+.month-gap-badge.is-clear {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--owed);
+}
+
+.month-gap-badge.is-clear {
+  color: var(--dim);
+}
+
+.month-gap-badge::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--faint);
+}
+
+.month-gap-dot {
+  display: none;
+}
+
+.month-actions {
+  gap: 8px;
+}
+
+.month-gap-jump,
+.month-actions .calendar-recap-link {
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 17px;
+  background: var(--bg-soft);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.month-gap-jump:hover,
+.month-actions .calendar-recap-link:hover {
+  background: var(--accent-soft);
+  color: var(--text-bright);
+}
+
+.month-actions .week-divider {
+  display: none;
+}
+
+.month-view .kpi-row {
+  display: flex;
+  gap: 10px;
+  padding: 2px 22px 10px;
+  border-bottom: none;
+}
+
+.month-view .kpi {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 8px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+}
+
+.month-view .kpi-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.month-view .kpi-value,
+.month-view .kpi-value .unit {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.month-view .kpi-note {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.month-colhead {
+  padding-top: 6px;
+  border-top: none;
+}
+
+.month-colhead-day,
+.month-colhead-total {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+}
+
+.month-week {
+  border-top: none;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.month-week.is-current {
+  background: var(--bg-wash);
+}
+
+.month-week-name,
+.month-week-now,
+.month-week-range,
+.month-week-delta,
+.month-day-hours,
+.month-legend,
+.month-legend-item,
+.month-legend-hint {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.month-week-name {
+  font-size: 12px;
+}
+
+.month-week-now {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.month-day,
+.month-week-total {
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.month-day.status-gap {
+  border: none;
+  background: var(--bg-card);
+}
+
+.month-day.status-gap .month-day-hours {
+  color: var(--owed);
+}
+
+.month-day.status-today {
+  border: none;
+  background: var(--bg-card);
+  box-shadow: var(--ring-card), 0 0 0 1.5px var(--blue);
+}
+
+.month-day.status-today .month-day-hours {
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.month-day.is-future,
+.month-week-total.status-future,
+.month-week-total.status-partial {
+  border: none;
+  background: var(--bg-soft);
+  box-shadow: none;
+}
+
+.month-day.is-other {
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.month-day.is-clickable:hover {
+  box-shadow: var(--ring-card), 0 0 0 1.5px color-mix(in srgb, var(--blue) 45%, transparent);
+}
+
+.month-day-num {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.month-day-hours {
+  font-size: 12px;
+}
+
+.month-week-range {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.month-week-total-num {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.month-week-delta {
+  padding: 2px 8px;
+  border: none;
+  border-radius: 10px;
+  font-size: 11.5px;
+}
+
+.month-week-delta.status-under {
+  background: color-mix(in srgb, var(--owed) 14%, transparent);
+  color: var(--owed);
+}
+
+.month-week-track,
+.month-week-fill,
+.month-day-track,
+.month-day-fill {
+  border-radius: 3px;
+}
+
+.month-legend {
+  border-top: none;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.month-week-total.status-current {
+  border: none;
+}
+
+.month-header .week-figure-sub {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+.month-week {
+  border-bottom: none;
+}
+
+.month-weeks {
+  padding-bottom: 6px;
+}
+
+.month-day.status-full .month-day-hours,
+.month-day.status-under .month-day-hours {
+  color: var(--muted);
+}
+
+.month-day.status-today .month-day-hours {
+  font-size: 12px;
+}
+
+.month-actions .pill {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.month-day.status-today .month-day-hours {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+.month-day-ring circle:first-child {
+  stroke: var(--bg-soft);
+}
+
+.month-week-delta {
+  white-space: nowrap;
+}
+
+.month-week-figures {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1120px) {
+  .month-actions .calendar-recap-link {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+}
+
+@media (max-width: 1200px) {
+  .month-header {
+    padding-left: 22px;
+    padding-right: 24px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .today-rail {
+    width: auto;
+    padding: 12px 22px 16px;
+  }
+}
+
+/* ------------------------------ settings ------------------------------ */
+.settings-header {
+  min-height: 64px;
+  padding: 12px 24px 10px 22px;
+  align-items: center;
+  border-bottom: none;
+}
+
+.settings-eyebrow {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.settings-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--text-bright);
+}
+
+.settings-subtitle {
+  margin-top: 1px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.settings-rail {
+  padding: 8px 10px 18px 12px;
+}
+
+.settings-rail-item.active {
+  background: var(--bg-soft);
+  color: var(--text-bright);
+}
+
+.page-header {
+  border-bottom: none;
+}
+
+.settings-content {
+  padding: 10px 40px 48px 28px;
+}
+
+/* switch: a solid accent track when on, so the state reads at a glance */
+.switch {
+  width: 42px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid transparent;
+  background: var(--border-strong);
+}
+
+.switch span {
+  width: 18px;
+  height: 18px;
+  background: var(--bg-card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.switch.on {
+  border-color: transparent;
+  background: var(--switch-accent);
+}
+
+.switch.on span {
+  transform: translateX(18px);
+  background: var(--on-accent);
+}
+
+/* --------------------- suggestions and pending cards --------------------- */
+.rec-pending-list {
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.rec-pending-list > button {
+  align-self: flex-start;
+  height: 26px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 13px;
+  background: none;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.rec-pending-list > button:hover {
+  background: var(--accent-soft);
+}
+
+.rec-pending {
+  padding: 9px 10px 9px 12px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+}
+
+.week-suggestion,
+.week-suggestion.is-confidence-high,
+.week-suggestion.is-confidence-low {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: center;
+  border: none;
+  background: var(--accent-soft);
+}
+
+.week-suggestion > * {
+  grid-column: 1;
+}
+
+.week-suggestion .rec-pending-bar {
+  display: contents;
+}
+
+.week-suggestion .rec-pending-meta {
+  grid-column: 1;
+  margin-top: 3px;
+}
+
+.week-suggestion .rec-pending-actions {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  margin: 0;
+}
+
+.week-suggestion.is-confidence-low {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+
+.rec-pending-icon {
+  color: var(--blue);
+}
+
+.rec-pending-title {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.week-suggestion .day-log-summary {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-strong);
+}
+
+.rec-pending-meta {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  letter-spacing: 0;
+  white-space: normal;
+}
+
+.rec-pending-confidence::before {
+  content: " · ";
+}
+
+.week-suggestion .rec-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--blue);
+  box-shadow: var(--ring-card);
+}
+
+.week-suggestion .rec-icon-btn:hover {
+  background: var(--blue);
+  color: var(--on-accent);
+}
+
+/* --------------------------- week timeline --------------------------- */
+.week-timeline-head {
+  background: var(--bg);
+  border-bottom: none;
+}
+
+.week-tl-day-head {
+  height: 68px;
+  padding: 8px 12px 9px;
+  border-left: none;
+  background: var(--bg);
+}
+
+.week-tl-day-head.is-today {
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--bg-wash);
+}
+
+.week-tl-day-head.is-future,
+.week-tl-day-head.is-skipped {
+  background: var(--bg);
+}
+
+.week-tl-day-title {
+  gap: 6px;
+}
+
+.week-tl-day-name {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.week-tl-day-date {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.week-tl-day-head.is-today .week-tl-day-name,
+.week-tl-day-head.is-today .week-tl-day-date {
+  color: var(--text-bright);
+}
+
+.week-tl-day-chip {
+  align-self: center;
+  margin-left: 2px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.week-tl-day-total {
+  margin-top: 5px;
+}
+
+.week-tl-day-total strong {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.week-tl-day-total span {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.week-tl-progress {
+  height: 3px;
+  margin-top: 6px;
+  background: var(--line);
+}
+
+.week-tl-icon-button.is-today {
+  border-color: transparent;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--blue);
+}
+
+.week-tl-gutter span {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.week-tl-day {
+  border-left: none;
+}
+
+.week-tl-day.is-today {
+  background: var(--bg-wash);
+}
+
+.week-tl-day.is-future,
+.week-tl-day.is-skipped {
+  background: none;
+}
+
+.week-tl-vacation span,
+.week-tl-readonly span {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.week-tl-vacation svg {
+  color: var(--faint);
+}
+
+.week-tl-progress span {
+  background: var(--blue);
+}
+
+/* the card being dragged leaves a hole in the tray; the lifted copy follows the pointer */
+.dock-card.is-dragging {
+  opacity: 1;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--blue) 45%, transparent);
+}
+
+.dock-card.is-dragging > * {
+  visibility: hidden;
+}
+
+.dock-ghost {
+  transform-origin: 20% 30%;
+  rotate: -2deg;
+}
+
+.timeline-drop-slot {
+  border: none;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+  color: var(--blue);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}

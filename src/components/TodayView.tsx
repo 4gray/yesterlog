@@ -146,18 +146,19 @@ export const TodayView = ({
             className="day-ring--hero"
             segments={ringSegments}
             targetHours={dailyTargetHours}
-            size={88}
-            stroke={11}
+            size={44}
+            stroke={6}
             ariaLabel={`${Math.round(meterPct)} percent of daily target`}
           >
             <span className="day-ring-num">{todayDate.getDate()}</span>
           </DayRing>
           <div>
-            <div className="eyebrow">
-              {new Intl.DateTimeFormat(APP_LOCALE, { weekday: "long", day: "numeric", month: "long" })
-                .format(todayDate)
-                .toUpperCase()}
-            </div>
+            <h1 className="today-title">
+              {new Intl.DateTimeFormat(APP_LOCALE, { weekday: "long" }).format(todayDate)}
+              <span className="today-title-date">
+                {new Intl.DateTimeFormat(APP_LOCALE, { day: "numeric", month: "long" }).format(todayDate)}
+              </span>
+            </h1>
             <div className="today-figure-row">
               <div className="big-figure">
                 {trackedH}
@@ -166,7 +167,7 @@ export const TodayView = ({
                 <span className="unit">m</span>
               </div>
               <div className="today-meta">
-                <div className="today-meta-label">LOGGED · TARGET {formatHours(dailyTargetHours)}</div>
+                <div className="today-meta-label">of {formatHours(dailyTargetHours)}</div>
                 <div className="meter-text">{formatClock(remainingHours * 3600)} left</div>
               </div>
             </div>
@@ -178,16 +179,16 @@ export const TodayView = ({
                 className="today-split"
               />
             )}
-            <div className="ring-legend today-ring-legend">
-              {ringSegments.map((segment) => (
-                <span key={segment.key} className={`ring-legend-item${segment.hours <= 0 ? " is-zero" : ""}`}>
-                  <span className="ring-legend-dot" style={{ background: segment.color }} />
-                  {segment.label}
-                  <span className="ring-legend-hours">{formatDuration(segment.hours)}</span>
-                </span>
-              ))}
-            </div>
           </div>
+        </div>
+        <div className="ring-legend today-ring-legend">
+          {ringSegments.map((segment) => (
+            <span key={segment.key} className={`ring-legend-item${segment.hours <= 0 ? " is-zero" : ""}`}>
+              <span className="ring-legend-dot" style={{ background: segment.color }} />
+              {segment.label}
+              <span className="ring-legend-hours">{formatDuration(segment.hours)}</span>
+            </span>
+          ))}
         </div>
       </div>
 
@@ -215,7 +216,7 @@ export const TodayView = ({
 
         <aside className="today-rail">
           <RecapCard daySummary={recapDaySummary} settings={settings} />
-          <div className="rail-label">TOUCHED TODAY · NOT LOGGED</div>
+          <div className="rail-label">Touched today, not logged</div>
           <div>
             {touchedNotLogged.length === 0 ? (
               <EmptyState compact title="Everything assigned is logged." />
@@ -246,7 +247,7 @@ export const TodayView = ({
           </div>
 
           <div className="reminder-card">
-            <div className="reminder-card-label">{remindersEnabled ? `REMINDER · ${reminderTime}` : "REMINDER · OFF"}</div>
+            <div className="reminder-card-label">{remindersEnabled ? `Reminder at ${reminderTime}` : "Reminder off"}</div>
             <div className="reminder-card-copy">
               {remindersEnabled
                 ? "Fires only if today is still under target on a working day."
