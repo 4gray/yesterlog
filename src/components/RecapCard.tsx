@@ -49,7 +49,7 @@ export const RecapCard = ({ daySummary, settings }: RecapCardProps) => {
   }
 
   const date = fromLocalDateKey(model.dateKey);
-  const dateText = `${SHORT_WEEKDAY_LABELS[isoWeekday(date) - 1]} ${model.shortDateLabel}`.toUpperCase();
+  const dateText = `${SHORT_WEEKDAY_LABELS[isoWeekday(date) - 1]} ${model.shortDateLabel}`;
   const totalText = model.isEmpty ? "0h" : dur(model.totalSeconds);
   const segments = activitySegments(dayActivitySeconds(daySummary));
   const visibleGroups = model.groups.filter((group) => group.seconds > 0);
@@ -77,7 +77,7 @@ export const RecapCard = ({ daySummary, settings }: RecapCardProps) => {
         onClick={() => setOpen((value) => !value)}
       >
         <span className="recap-eyebrow">
-          YESTERDAY <span className="recap-date">· {dateText}</span>
+          Yesterday <span className="recap-date">· {dateText}</span>
         </span>
         <span className="recap-spacer" />
         <DayRing

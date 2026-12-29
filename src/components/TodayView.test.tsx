@@ -145,7 +145,7 @@ describe("TodayView calendar", () => {
   it("keeps the rail's touched-today tickets with their Jira links", () => {
     const markup = renderToday();
 
-    expect(markup).toContain("TOUCHED TODAY");
+    expect(markup).toContain("Touched today, not logged");
     expect(markup).toContain("Open YLOG-401 in Jira");
     expect(markup).toContain("https://elevait.atlassian.net/browse/YLOG-401");
   });
@@ -153,7 +153,7 @@ describe("TodayView calendar", () => {
   it("keeps the header figure and daily target", () => {
     const markup = renderToday();
 
-    expect(markup).toContain("LOGGED · TARGET 8h");
+    expect(markup).toContain("of 8h");
   });
 
   it("renders the active-work dock with Today-specific logging guidance", () => {
