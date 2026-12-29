@@ -101,6 +101,29 @@ const renderEditor = (onChange = vi.fn()) => {
 };
 
 describe("AddTimeTimelineEditor", () => {
+  it("shows what the day adds up to with this entry only when a target is given", () => {
+    renderEditor();
+    expect(container.querySelector(".add-time-timeline-day")).toBeNull();
+
+    act(() => {
+      root.render(
+        <AddTimeTimelineEditor
+          dateKey="2026-06-18"
+          time="10:00"
+          durationSeconds={60 * 60}
+          ticket={ticket}
+          worklogs={[]}
+          personalNotes={[]}
+          recurringEntries={[]}
+          targetHours={8}
+          onChange={() => undefined}
+        />
+      );
+    });
+    expect(container.querySelector(".add-time-timeline-day-figures")?.textContent).toBe("0h → 1h / 8h");
+    expect(container.querySelector<HTMLElement>(".add-time-timeline-day-bar .is-entry")?.style.width).toBe("12.5%");
+  });
+
   it("shows the draft range beside the selected day's existing entries", () => {
     renderEditor();
 

@@ -286,7 +286,7 @@
 }
 
 .snackbar.info {
-  border-color: rgba(79, 124, 255, 0.48);
+  border-color: color-mix(in srgb, var(--blue) 48%, transparent);
 }
 
 .snackbar-icon {

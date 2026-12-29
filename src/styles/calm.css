@@ -567,3 +567,355 @@
     margin-left: auto;
   }
 }
+
+/* ------------------------------ dialogs ------------------------------ */
+.modal-panel {
+  border: none;
+  border-radius: var(--radius-2xl);
+  background: var(--bg);
+  box-shadow: var(--ring-sheet), var(--shadow-modal);
+}
+
+.modal-head {
+  padding: 20px 20px 6px 24px;
+  border-bottom: none;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.modal-day {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dim);
+}
+
+.modal-head-actions .icon-button {
+  border: none;
+  border-radius: 50%;
+}
+
+.modal-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+/* The entry type is a soft segmented track, like the layout switch. */
+.modal-mode-tabs {
+  gap: 2px;
+  margin: 12px 24px 0;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--bg-soft);
+}
+
+.modal-mode-tabs button {
+  padding: 6px 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.modal-mode-tabs button.active {
+  color: var(--text-bright);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+  font-weight: 600;
+}
+
+/* Fields sit on a soft fill; the border only appears for focus. */
+.modal-panel .input-chip,
+.modal-panel .note-textarea,
+.modal-panel .note-title-input,
+.modal-panel .modal-picker,
+.modal-panel .exact-duration-control {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+}
+
+.modal-panel .input-chip:focus-within,
+.modal-panel .note-textarea:focus,
+.modal-panel .note-title-input:focus {
+  border-color: var(--blue);
+}
+
+.modal-duration {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.modal-day-selector {
+  gap: 6px;
+}
+
+.modal-day-option {
+  min-height: 46px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+}
+
+.modal-day-option span,
+.modal-day-option strong {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+.modal-day-option span {
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.modal-day-option strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.modal-day-option.active {
+  background: var(--blue);
+  color: var(--on-accent);
+}
+
+.modal-day-option.active strong {
+  color: var(--on-accent);
+}
+
+.modal-foot {
+  padding: 14px 24px 18px;
+  background: none;
+}
+
+.modal-foot-hint {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.modal-foot .secondary-button,
+.modal-foot .primary-button {
+  height: 34px;
+  border-radius: 17px;
+}
+
+.modal-foot .secondary-button:not(.tone-danger):not(.tone-accent) {
+  border-color: transparent;
+  background: none;
+}
+
+.modal-foot .primary-button {
+  box-shadow: none;
+}
+
+/* The day map is the dialog's right-hand pane: the day as it will be. */
+.add-time-modal-content.has-side-timeline > .add-time-timeline {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--bg-soft);
+}
+
+.add-time-modal-content.has-side-timeline {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.add-time-timeline-head,
+.add-time-modal-content.has-side-timeline > .add-time-timeline .add-time-timeline-head {
+  gap: 8px;
+  padding: 14px 16px 12px;
+  border-bottom: none;
+  background: none;
+}
+
+.add-time-timeline-head strong {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.add-time-timeline-head strong > span {
+  color: var(--dim);
+}
+
+.add-time-timeline-head strong em {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.add-time-timeline-head > .add-time-timeline-day {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.add-time-timeline-day-figures {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.add-time-timeline-day-figures b {
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.add-time-timeline-day-bar {
+  display: flex;
+  gap: 2px;
+  height: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.add-time-timeline-day-bar .is-logged {
+  background: var(--blue);
+}
+
+.add-time-timeline-day-bar .is-entry {
+  background: color-mix(in srgb, var(--blue) 45%, transparent);
+}
+
+.add-time-timeline-hint {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.add-time-timeline-gutter span {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.add-time-timeline-existing {
+  border: none;
+  border-left: 3px solid var(--blue);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.add-time-timeline-existing strong {
+  font-size: 11.5px;
+}
+
+.add-time-timeline-existing span {
+  font-size: 11px;
+}
+
+.add-time-timeline-existing em {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  color: var(--dim);
+}
+
+/* The new entry is the one solid block: grab it, or pull an edge. */
+.add-time-timeline-draft {
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--blue);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-raised);
+}
+
+.add-time-timeline-draft:hover,
+.add-time-timeline-draft.is-dragging {
+  background: var(--blue);
+}
+
+.add-time-timeline-draft .add-time-timeline-draft-copy :is(strong, span, em) {
+  color: var(--on-accent);
+}
+
+.add-time-timeline-draft.is-conflict {
+  background: var(--owed);
+}
+
+/* Both edges always show a short bar, so resizing is discoverable. */
+.add-time-timeline-handle {
+  opacity: 1;
+}
+
+.add-time-timeline-handle svg {
+  display: none;
+}
+
+.add-time-timeline-handle::after {
+  content: "";
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--on-accent);
+  opacity: 0.7;
+}
+
+.add-time-timeline-handle.is-top {
+  top: 0;
+}
+
+.add-time-timeline-handle.is-bottom {
+  bottom: 0;
+}
+
+.add-time-timeline-draft-copy {
+  padding: 8px 10px 0;
+}
+
+.add-time-timeline-draft-copy strong {
+  font-size: 11px;
+}
+
+.add-time-timeline-draft-copy span {
+  font-size: 12px;
+}
+
+.add-time-timeline-draft-copy em {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+/* Duration presets and the like are soft chips; the chosen one is solid. */
+.modal-panel .preset {
+  height: 34px;
+  padding: 0 11px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-panel .preset.active {
+  background: var(--blue);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.modal-panel .input-chip input {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}

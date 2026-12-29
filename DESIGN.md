@@ -303,6 +303,9 @@ There is one accent, a muted sage. It lives on the `--blue` token (the name is h
 
 Primary actions and the search field are pills (17px radius on a 34px control). Figures use the normal width with tabular numerals.
 
+### Log time dialog
+Fields sit on `--bg-soft` with no border until focused. Choices (entry type, day, duration) are soft chips; the chosen one is solid accent, or a raised segment for the entry type. The right-hand pane is the day map: the day as it will be with this entry. Its head gives the range, then "logged → with this entry / target" over a two-tone bar. Existing entries are quiet cards; the new entry is the one solid accent block, dragged to move, with a short bar on each edge to resize. The footer has no fill: a text Cancel and one pill for the action.
+
 ### Week columns
 The Summary layout is a Kanban board (`src/styles/week-cards.css`, restyled in `src/styles/calm.css`). Columns have no rules between them. Each day head is one line: weekday and date on the left, tracked hours over the target on the right, with one 4px progress line underneath (logged time in the accent, local notes lighter) and one line in `--owed` for time not in Jira yet. Today lies on `--bg-wash` with a small "Today" chip. Tickets are cards with a round color dot; notes and rituals are quiet one-line rows on `--bg-soft`. Edit and copy actions float over the top-right corner on hover or focus. Day-level actions (vacation, log time) appear on hover or focus, except on today.
 

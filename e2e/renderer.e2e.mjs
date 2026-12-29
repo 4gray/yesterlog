@@ -349,12 +349,17 @@ test("week Add Time modal creates, edits, and deletes a local note", { timeout: 
     await page.getByRole("region", { name: "Visual time range editor" }).waitFor();
     assert.ok(await page.locator(".add-time-modal-content.has-side-timeline").isVisible());
 
+    // The day map is a full-height pane beside the form: it starts at the top
+    // of the dialog's content, above the mode tabs, and ends with it.
+    const contentBox = await page.locator(".add-time-modal-content").boundingBox();
     const modeTabsBox = await page.locator(".modal-mode-tabs button").first().boundingBox();
     const timelineBox = await page.locator(".add-time-timeline").boundingBox();
-    assert.ok(modeTabsBox && timelineBox);
+    assert.ok(contentBox && modeTabsBox && timelineBox);
+    assert.ok(Math.abs(contentBox.y - timelineBox.y) <= 2, "day map should start at the top of the dialog content");
+    assert.ok(timelineBox.y <= modeTabsBox.y, "day map should begin no lower than the mode tabs");
     assert.ok(
-      Math.abs(modeTabsBox.y - timelineBox.y) <= 1,
-      "timeline should begin alongside the modal mode tabs",
+      Math.abs(contentBox.y + contentBox.height - (timelineBox.y + timelineBox.height)) <= 2,
+      "day map should run the full height of the dialog content",
     );
 
     await page.getByRole("button", { name: "Personal note", exact: true }).click();
