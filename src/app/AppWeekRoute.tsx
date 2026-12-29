@@ -1,12 +1,25 @@
-import type { ComponentProps } from "react";
+import { useMemo, type ComponentProps } from "react";
+import type { BitbucketReviewSyncResult, JiraActivitySyncResult, JiraTicket } from "../../shared/types";
+import { ghostPrefill } from "../components/ghostPrefill";
 import { WeekView } from "../components/WeekView";
+import {
+  buildCommittedItems,
+  buildDaySuggestions,
+  buildPendingRecurringItems,
+  startedISOForMinute
+} from "../domain/dayCalendar";
+import { buildDaySignals } from "../domain/todaySignals";
+import { fromLocalDateKey, toLocalDateKey } from "../utils/date";
 
 type WeekViewProps = ComponentProps<typeof WeekView>;
 
 export interface AppWeekRouteProps {
   weekState: WeekViewProps["weekState"];
   syncResult: WeekViewProps["syncResult"];
-  currentDate: WeekViewProps["currentDate"];
+  reviewResult?: BitbucketReviewSyncResult;
+  jiraActivityResult?: JiraActivitySyncResult;
+  ticketOptions: JiraTicket[];
+  currentDate: Date;
   timelineFocusTime?: WeekViewProps["timelineFocusTime"];
   timelineCenterOnNow?: WeekViewProps["timelineCenterOnNow"];
   isSyncing: WeekViewProps["isSyncing"];
@@ -44,6 +57,9 @@ export interface AppWeekRouteProps {
 export const AppWeekRoute = ({
   weekState,
   syncResult,
+  reviewResult,
+  jiraActivityResult,
+  ticketOptions,
   currentDate,
   timelineFocusTime,
   timelineCenterOnNow,
@@ -77,41 +93,84 @@ export const AppWeekRoute = ({
   savedRecaps,
   onOpenRecap,
   onOpenSavedRecap
-}: AppWeekRouteProps) => (
-  <WeekView
-    weekState={weekState}
-    syncResult={syncResult}
-    currentDate={currentDate}
-    timelineFocusTime={timelineFocusTime}
-    timelineCenterOnNow={timelineCenterOnNow}
-    isSyncing={isSyncing || isSyncingReviews}
-    isConfigured={isConfigured}
-    syncState={syncState}
-    viewMode={viewMode}
-    onViewModeChange={onViewModeChange}
-    onOpenCommandPalette={onOpenCommandPalette}
-    dockTickets={dockTickets}
-    activeTicketCount={activeTicketCount}
-    isLogging={isLogging}
-    onSync={handleSync}
-    onPreviousWeek={goToPreviousWeek}
-    onCurrentWeek={goToCurrentWeek}
-    onNextWeek={goToNextWeek}
-    onAddTime={openAddTime}
-    onMoveWorklog={handleMoveWorklog}
-    onMoveRecurring={handleMoveRecurring}
-    onResizePersonalNote={handleResizePersonalNote}
-    onEditWorklog={openEditWorklog}
-    onEditPersonalNote={openEditPersonalNote}
-    onToggleSkipped={handleToggleSkipped}
-    onDockLog={handleAddWorklog}
-    onDockLogMany={handleAddWorklogs}
-    bookRequest={bookRequest}
-    onConfirmRecurring={handleConfirmRecurring}
-    onSkipRecurring={handleSkipRecurring}
-    onDeleteRecurring={handleDeleteRecurringOccurrence}
-    savedRecaps={savedRecaps}
-    onOpenRecap={onOpenRecap}
-    onOpenSavedRecap={onOpenSavedRecap}
-  />
-);
+}: AppWeekRouteProps) => {
+  const todayKey = toLocalDateKey(currentDate);
+  const suggestions = useMemo(
+    () =>
+      // Without the week's worklogs we can't tell what is already logged, or record what a batch wrote.
+      syncResult &&
+      Object.fromEntries(
+        weekState.days
+          .filter((day) => day.isConfiguredWorkingDay && !day.isSkipped && day.dateKey <= todayKey)
+          .map((day) => {
+            const worklogs = syncResult.daySummaries[day.dateKey]?.worklogs ?? [];
+            return [
+              day.dateKey,
+              buildDaySuggestions(buildDaySignals(day.dateKey, reviewResult, jiraActivityResult), worklogs, [
+                ...buildCommittedItems(worklogs, day.personalNotes, day.recurringEntries),
+                ...buildPendingRecurringItems(day.pendingRecurring)
+              ])
+            ];
+          })
+      ),
+    [jiraActivityResult, reviewResult, syncResult, todayKey, weekState.days]
+  );
+
+  return (
+    <WeekView
+      weekState={weekState}
+      syncResult={syncResult}
+      suggestions={suggestions}
+      onAcceptSuggestion={(date, signal, startedISO) => openAddTime(date, ghostPrefill(signal, startedISO, ticketOptions))}
+      onAcceptSuggestions={
+        handleAddWorklogs &&
+        ((entries) =>
+          handleAddWorklogs(
+            entries.map(({ dateKey, item }) => {
+              const signal = item.signal!;
+              const { ticket, comment } = ghostPrefill(signal, "", ticketOptions);
+              return {
+                issueKey: signal.key,
+                ticket: ticket!,
+                startedISO: startedISOForMinute(fromLocalDateKey(dateKey), item.startMin),
+                timeSpentSeconds: signal.durationMinutes * 60,
+                comment
+              };
+            })
+          ))
+      }
+      currentDate={currentDate}
+      timelineFocusTime={timelineFocusTime}
+      timelineCenterOnNow={timelineCenterOnNow}
+      isSyncing={isSyncing || isSyncingReviews}
+      isConfigured={isConfigured}
+      syncState={syncState}
+      viewMode={viewMode}
+      onViewModeChange={onViewModeChange}
+      onOpenCommandPalette={onOpenCommandPalette}
+      dockTickets={dockTickets}
+      activeTicketCount={activeTicketCount}
+      isLogging={isLogging}
+      onSync={handleSync}
+      onPreviousWeek={goToPreviousWeek}
+      onCurrentWeek={goToCurrentWeek}
+      onNextWeek={goToNextWeek}
+      onAddTime={openAddTime}
+      onMoveWorklog={handleMoveWorklog}
+      onMoveRecurring={handleMoveRecurring}
+      onResizePersonalNote={handleResizePersonalNote}
+      onEditWorklog={openEditWorklog}
+      onEditPersonalNote={openEditPersonalNote}
+      onToggleSkipped={handleToggleSkipped}
+      onDockLog={handleAddWorklog}
+      onDockLogMany={handleAddWorklogs}
+      bookRequest={bookRequest}
+      onConfirmRecurring={handleConfirmRecurring}
+      onSkipRecurring={handleSkipRecurring}
+      onDeleteRecurring={handleDeleteRecurringOccurrence}
+      savedRecaps={savedRecaps}
+      onOpenRecap={onOpenRecap}
+      onOpenSavedRecap={onOpenSavedRecap}
+    />
+  );
+};

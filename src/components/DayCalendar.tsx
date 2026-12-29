@@ -216,18 +216,11 @@ export const DayCalendar = ({
         onEditWorklog(item.worklog);
       } else if (item.note) {
         onEditPersonalNote(item.note);
-      }
-    },
-    [onEditWorklog, onEditPersonalNote]
-  );
-
-  const promoteGhostItem = useCallback(
-    (item: CalendarItem) => {
-      if (item.signal) {
+      } else if (item.signal) {
         onPromoteGhost(item.signal, startedISOForMinute(date, item.startMin));
       }
     },
-    [date, onPromoteGhost]
+    [date, onEditWorklog, onEditPersonalNote, onPromoteGhost]
   );
 
   const confirmPending = useCallback(
@@ -264,6 +257,10 @@ export const DayCalendar = ({
           startedISO: startUnchanged ? item.note.startedISO : startedISOForMinute(date, range.startMin),
           timeSpentSeconds: Math.max(60, Math.round((range.endMin - range.startMin) * 60))
         });
+        return;
+      }
+      if (item.signal) {
+        onPromoteGhost(item.signal, startedISOForMinute(date, range.startMin));
         return;
       }
       if (item.recurring) {
@@ -512,19 +509,27 @@ export const DayCalendar = ({
               );
             })}
             {positionedGhosts.map(({ item, column, columns }) => {
-              const colWidth = GHOST_BAND_WIDTH_PCT / columns;
-              const rect = rectForRange(item.startMin, item.endMin, layout);
+              // Week places ghosts in free time, so they can use the whole narrow column.
+              const colWidth = (embedded ? 100 : GHOST_BAND_WIDTH_PCT) / columns;
+              const bandLeft = embedded ? 0 : GHOST_BAND_LEFT_PCT;
+              const isDragging = draft?.itemId === item.id;
+              const range = isDragging ? draft!.range : item;
+              const rect = rectForRange(range.startMin, range.endMin, layout);
               return (
                 <CalendarBlock
                   key={item.id}
                   item={item}
                   top={rect.top}
                   height={Math.max(rect.height, MIN_BLOCK_PX)}
-                  left={`calc(${GHOST_BAND_LEFT_PCT + column * colWidth}% + 2px)`}
-                  width={`calc(${colWidth}% - 4px)`}
-                  labelStartMin={item.startMin}
-                  labelEndMin={item.endMin}
-                  onSelect={promoteGhostItem}
+                  left={`calc(${bandLeft + column * colWidth}% + ${embedded ? 4 : 2}px)`}
+                  width={`calc(${colWidth}% - ${embedded ? 14 : 4}px)`}
+                  labelStartMin={range.startMin}
+                  labelEndMin={range.endMin}
+                  dragging={isDragging}
+                  draggable={!readOnly}
+                  minimal={embedded && columns > 1}
+                  onSelect={selectItem}
+                  onBlockDrag={readOnly ? undefined : startBlockDrag}
                 />
               );
             })}
@@ -538,7 +543,7 @@ export const DayCalendar = ({
                 </span>
               </div>
             )}
-            {items.length === 0 && !draft && (
+            {items.length === 0 && ghosts.length === 0 && !draft && (
               <div className="cal-empty">{readOnly ? "No time logged." : "No time logged yet — drag a slot to start."}</div>
             )}
           </div>

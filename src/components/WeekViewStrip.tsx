@@ -1,7 +1,9 @@
+import { Sparkles } from "lucide-react";
 import { SYNC_DOT_STATE, type AppSyncState } from "../app/syncStatus";
 import { formatWeekRangeCompact } from "../utils/date";
 import type { WeekViewMode } from "./useWeekViewMode";
 import { WeekNavigator } from "./WeekNavigator";
+import { Button } from "./Button";
 import { Segmented } from "./Segmented";
 
 export interface WeekViewStripProps {
@@ -18,6 +20,9 @@ export interface WeekViewStripProps {
   onPreviousWeek: () => void;
   onCurrentWeek: () => void;
   onNextWeek: () => void;
+  /** Suggestions across the week; with none, the accept-all button is hidden. */
+  suggestionCount?: number;
+  onAcceptAll?: () => void;
 }
 
 const VIEW_MODES: { mode: WeekViewMode; label: string; title: string }[] = [
@@ -41,7 +46,9 @@ export const WeekViewStrip = ({
   onSync,
   onPreviousWeek,
   onCurrentWeek,
-  onNextWeek
+  onNextWeek,
+  suggestionCount = 0,
+  onAcceptAll
 }: WeekViewStripProps) => {
   const isCurrentWeek = weekStart.getTime() === currentWeekStart.getTime();
 
@@ -56,6 +63,12 @@ export const WeekViewStrip = ({
       />
 
       <div className="week-strip-right">
+        {suggestionCount > 0 && onAcceptAll && (
+          <Button size="sm" tone="accent" onClick={onAcceptAll} title="Review every suggestion this week">
+            <Sparkles size={13} strokeWidth={1.9} />
+            Accept all {suggestionCount}
+          </Button>
+        )}
         <button
           type="button"
           className="week-strip-sync"

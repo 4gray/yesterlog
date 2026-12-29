@@ -237,7 +237,7 @@ export const useJiraWorklogs = ({
   );
 
   /**
-   * "Book on several days": one ordinary POST per day, in calendar order, stopping at the first
+   * "Book on several days" and "accept all suggestions": one ordinary POST per entry, in order, stopping at the first
    * Jira error so a transient failure cannot leave gaps in the middle of the batch. Optimistic
    * merges accumulate into one cache update, one summary snackbar, one background reconcile.
    */
@@ -252,11 +252,22 @@ export const useJiraWorklogs = ({
       const dayNames = payloads.map((payload) =>
         new Date(payload.startedISO).toLocaleDateString(APP_LOCALE, { weekday: "long" })
       );
+      // Accepted suggestions mix tickets and durations, so "Xh to KEY on days" would be wrong.
+      const isMixed = payloads.some(
+        (payload) => payload.issueKey !== issueKey || payload.timeSpentSeconds !== payloads[0].timeSpentSeconds
+      );
+      const mixedSummary = `${total} entries, ${formatDuration(
+        payloads.reduce((sum, payload) => sum + payload.timeSpentSeconds, 0) / 3600
+      )} in total`;
       setIsLogging(true);
       setLogError(undefined);
 
       try {
         if (isDemo) {
+          if (isMixed) {
+            showSuccess(`Demo logged ${mixedSummary}.`);
+            return { created: total, total };
+          }
           showSuccess(`Demo booked ${duration} to ${issueKey} on ${dayNames.join(", ")}.`);
           return { created: total, total };
         }
@@ -308,11 +319,15 @@ export const useJiraWorklogs = ({
           const message =
             created.length === 0
               ? error
-              : `Booked ${duration} to ${issueKey} on ${created.length} of ${total} days. ${dayNames[created.length]} failed: ${error}`;
+              : isMixed
+                ? `Logged ${created.length} of ${total} entries. ${payloads[created.length].issueKey} on ${dayNames[created.length]} failed: ${error}`
+                : `Booked ${duration} to ${issueKey} on ${created.length} of ${total} days. ${dayNames[created.length]} failed: ${error}`;
           setLogError(message);
           showError(message);
         } else {
-          showSuccess(`Booked ${duration} to ${issueKey} on ${dayNames.join(", ")}.`);
+          showSuccess(
+            isMixed ? `Logged ${mixedSummary}.` : `Booked ${duration} to ${issueKey} on ${dayNames.join(", ")}.`
+          );
         }
         return { created: created.length, total, error };
       } finally {

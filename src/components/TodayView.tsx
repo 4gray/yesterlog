@@ -20,6 +20,7 @@ import { TimeSplit } from "./TimeSplit";
 import { TicketKeyLink } from "./TicketKeyLink";
 import { DayCalendar } from "./DayCalendar";
 import { EmptyState } from "./EmptyState";
+import { ghostPrefill } from "./ghostPrefill";
 import type { AddTimePrefill } from "./AddTimeModal";
 import { ActiveWorkDock } from "./ActiveWorkDock";
 import { useActiveWorkDock } from "./useActiveWorkDock";
@@ -101,30 +102,8 @@ export const TodayView = ({
     [detectedSignals, todayWorklogs]
   );
 
-  const promoteGhost = (signal: ReconstructSignal, startedISO: string) => {
-    // Prefer the fully-hydrated ticket if it's loaded; otherwise synthesize a minimal one
-    // from the signal so the popup preselects the DETECTED ticket, not a stale default.
-    const ticket =
-      signal.key === ""
-        ? undefined
-        : ticketOptions.find((option) => option.key === signal.key) ?? {
-            id: signal.key,
-            key: signal.key,
-            summary: signal.title,
-            projectKey: signal.key.split("-")[0] ?? "",
-            projectName: "",
-            statusName: "",
-            statusCategory: "unknown" as const,
-            loggedSecondsTotal: 0,
-            url: ""
-          };
-    onCreateAt({
-      ticket,
-      startedISO,
-      timeSpentSeconds: signal.durationMinutes * 60,
-      comment: signal.naiveDescription
-    });
-  };
+  const promoteGhost = (signal: ReconstructSignal, startedISO: string) =>
+    onCreateAt(ghostPrefill(signal, startedISO, ticketOptions));
   // Stable across renders (keyed on the incoming date) so DayCalendar's date-derived
   // callbacks don't churn.
   const todayDate = useMemo(() => new Date(date), [date]);

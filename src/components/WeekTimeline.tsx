@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LockKeyhole, Palmtree, Plus, Undo2 } from "lucide-react";
+import { ListChecks, LockKeyhole, Palmtree, Plus, Undo2 } from "lucide-react";
 import type {
   DayTrackingSummary,
   JiraWorklog,
@@ -17,8 +17,10 @@ import {
   initialTimelineScrollTop,
   layoutHeight,
   minutesFromMidnight,
-  minuteToY
+  minuteToY,
+  type CalendarItem
 } from "../domain/dayCalendar";
+import type { ReconstructSignal } from "../domain/reconstruct";
 import { formatHours, fromLocalDateKey } from "../utils/date";
 import type { AddTimePrefill } from "./AddTimeModal";
 import { DayCalendar } from "./DayCalendar";
@@ -26,9 +28,19 @@ import type { CalendarMovePreview, CalendarMoveTarget } from "./useDayCalendarIn
 import type { RecurringConfirmPayload } from "./WeekRecurringRows";
 import type { RecurringMovePatch } from "../app/useRecurringActions";
 
+export type WeekSuggestions = Record<string, CalendarItem[]>;
+/** Opens Add Time prefilled from a suggestion; nothing is logged until the user confirms. */
+export type AcceptSuggestion = (date: Date, signal: ReconstructSignal, startedISO: string) => void;
+
+const NO_SUGGESTIONS: CalendarItem[] = [];
+
 interface WeekTimelineProps {
   weekState: WeekState;
   syncResult?: SyncResult;
+  /** Detected-but-unlogged activity per day, already placed in free time. */
+  suggestions?: WeekSuggestions;
+  onAcceptSuggestion?: AcceptSuggestion;
+  onAcceptDay?: (dateKey: string) => void;
   currentDate: Date;
   todayKey: string;
   timelineFocusTime?: string;
@@ -49,18 +61,21 @@ interface WeekTimelineProps {
   onSkipRecurring?: (eventId: string, dateKey: string) => Promise<boolean> | void;
 }
 
-const noGhostPromotion = () => undefined;
 const noRecurringConfirm = () => undefined;
 const noRecurringSkip = () => undefined;
 
 const TimelineDayHeader = ({
   day,
   todayKey,
+  suggestionCount,
+  onAcceptDay,
   onAddTime,
   onToggleSkipped
 }: {
   day: DayTrackingSummary;
   todayKey: string;
+  suggestionCount: number;
+  onAcceptDay?: (dateKey: string) => void;
   onAddTime: (date?: Date, prefill?: AddTimePrefill) => void;
   onToggleSkipped: (dateKey: string) => void;
 }) => {
@@ -79,6 +94,17 @@ const TimelineDayHeader = ({
         <span className="week-tl-day-date">{date.getDate()}</span>
       </div>
       <div className="week-tl-day-actions">
+        {suggestionCount > 1 && onAcceptDay && (
+          <button
+            type="button"
+            className="week-tl-icon-button is-accept-all"
+            onClick={() => onAcceptDay(day.dateKey)}
+            aria-label={`Accept all ${suggestionCount} suggestions for ${day.weekdayName}`}
+            title={`Accept all ${suggestionCount} suggestions`}
+          >
+            <ListChecks size={13} strokeWidth={2.1} />
+          </button>
+        )}
         {day.isConfiguredWorkingDay && (
           <button
             type="button"
@@ -118,6 +144,9 @@ const TimelineDayHeader = ({
 export const WeekTimeline = ({
   weekState,
   syncResult,
+  suggestions,
+  onAcceptSuggestion,
+  onAcceptDay,
   currentDate,
   todayKey,
   timelineFocusTime,
@@ -227,6 +256,8 @@ export const WeekTimeline = ({
                 key={day.dateKey}
                 day={day}
                 todayKey={todayKey}
+                suggestionCount={suggestions?.[day.dateKey]?.length ?? 0}
+                onAcceptDay={onAcceptDay}
                 onAddTime={onAddTime}
                 onToggleSkipped={onToggleSkipped}
               />
@@ -264,7 +295,7 @@ export const WeekTimeline = ({
                       notes={day.personalNotes}
                       recurring={day.recurringEntries}
                       pending={pending}
-                      ghosts={[]}
+                      ghosts={readOnly ? NO_SUGGESTIONS : suggestions?.[day.dateKey] ?? NO_SUGGESTIONS}
                       layoutOverride={layout}
                       embedded
                       readOnly={readOnly}
@@ -289,7 +320,7 @@ export const WeekTimeline = ({
                       onBookWorklog={onBookWorklog}
                       onMoveRecurring={onMoveRecurring}
                       onResizePersonalNote={onResizePersonalNote}
-                      onPromoteGhost={noGhostPromotion}
+                      onPromoteGhost={(signal, startedISO) => onAcceptSuggestion?.(date, signal, startedISO)}
                       onConfirmRecurring={onConfirmRecurring ?? noRecurringConfirm}
                       onSkipRecurring={onSkipRecurring ?? noRecurringSkip}
                       onEditWorklog={onEditWorklog}
