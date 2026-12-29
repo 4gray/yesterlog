@@ -25,8 +25,7 @@ export const WeekSuggestionCard = ({
       <div className="rec-pending-bar">
         <span className="rec-pending-meta">
           {minuteToLabel(item.startMin)} · ~{formatClock(signal.durationMinutes * 60)}
-          <br />
-          {CONFIDENCE_LABEL[signal.confidence]}
+          <span className="rec-pending-confidence">{CONFIDENCE_LABEL[signal.confidence]}</span>
         </span>
         <span className="rec-pending-actions">
           <Button

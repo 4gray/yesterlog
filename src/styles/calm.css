@@ -1614,3 +1614,259 @@
   transform: translateX(18px);
   background: var(--on-accent);
 }
+
+/* --------------------- suggestions and pending cards --------------------- */
+.rec-pending-list {
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.rec-pending-list > button {
+  align-self: flex-start;
+  height: 26px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 13px;
+  background: none;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.rec-pending-list > button:hover {
+  background: var(--accent-soft);
+}
+
+.rec-pending {
+  padding: 9px 10px 9px 12px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+}
+
+.week-suggestion,
+.week-suggestion.is-confidence-high,
+.week-suggestion.is-confidence-low {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: center;
+  border: none;
+  background: var(--accent-soft);
+}
+
+.week-suggestion > * {
+  grid-column: 1;
+}
+
+.week-suggestion .rec-pending-bar {
+  display: contents;
+}
+
+.week-suggestion .rec-pending-meta {
+  grid-column: 1;
+  margin-top: 3px;
+}
+
+.week-suggestion .rec-pending-actions {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  margin: 0;
+}
+
+.week-suggestion.is-confidence-low {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+
+.rec-pending-icon {
+  color: var(--blue);
+}
+
+.rec-pending-title {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.week-suggestion .day-log-summary {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-strong);
+}
+
+.rec-pending-meta {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  letter-spacing: 0;
+  white-space: normal;
+}
+
+.rec-pending-confidence::before {
+  content: " · ";
+}
+
+.week-suggestion .rec-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--blue);
+  box-shadow: var(--ring-card);
+}
+
+.week-suggestion .rec-icon-btn:hover {
+  background: var(--blue);
+  color: var(--on-accent);
+}
+
+/* --------------------------- week timeline --------------------------- */
+.week-timeline-head {
+  background: var(--bg);
+  border-bottom: none;
+}
+
+.week-tl-day-head {
+  height: 68px;
+  padding: 8px 12px 9px;
+  border-left: none;
+  background: var(--bg);
+}
+
+.week-tl-day-head.is-today {
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--bg-wash);
+}
+
+.week-tl-day-head.is-future,
+.week-tl-day-head.is-skipped {
+  background: var(--bg);
+}
+
+.week-tl-day-title {
+  gap: 6px;
+}
+
+.week-tl-day-name {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.week-tl-day-date {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.week-tl-day-head.is-today .week-tl-day-name,
+.week-tl-day-head.is-today .week-tl-day-date {
+  color: var(--text-bright);
+}
+
+.week-tl-day-chip {
+  align-self: center;
+  margin-left: 2px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.week-tl-day-total {
+  margin-top: 5px;
+}
+
+.week-tl-day-total strong {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.week-tl-day-total span {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.week-tl-progress {
+  height: 3px;
+  margin-top: 6px;
+  background: var(--line);
+}
+
+.week-tl-icon-button.is-today {
+  border-color: transparent;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--blue);
+}
+
+.week-tl-gutter span {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.week-tl-day {
+  border-left: none;
+}
+
+.week-tl-day.is-today {
+  background: var(--bg-wash);
+}
+
+.week-tl-day.is-future,
+.week-tl-day.is-skipped {
+  background: none;
+}
+
+.week-tl-vacation span,
+.week-tl-readonly span {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.week-tl-vacation svg {
+  color: var(--faint);
+}
+
+.week-tl-progress span {
+  background: var(--blue);
+}
+
+/* the card being dragged leaves a hole in the tray; the lifted copy follows the pointer */
+.dock-card.is-dragging {
+  opacity: 1;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--blue) 45%, transparent);
+}
+
+.dock-card.is-dragging > * {
+  visibility: hidden;
+}
+
+.dock-ghost {
+  transform-origin: 20% 30%;
+  rotate: -2deg;
+}
+
+.timeline-drop-slot {
+  border: none;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+  color: var(--blue);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
