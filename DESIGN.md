@@ -299,6 +299,9 @@ One 52px row (`src/styles/toolbar.css`): week arrows and range, week number, the
 ### Week columns
 The Summary layout is a Kanban board (`src/styles/week-cards.css`). Each day head is one line: weekday and date on the left, tracked hours over the target on the right in condensed figures, with a 5px composition bar underneath and one line for time that is not in Jira yet. Today is a tonal column whose date sits on a paper chip; it uses no accent color. Tickets, notes and events are cards on `card-sepia` with `sm` radius; edit and copy actions float over the card's top-right corner on hover or focus. Day-level actions (vacation, log time) appear on hover or focus, except on today.
 
+### Active work
+The panel under Today and Week is one 96px row on the sidebar surface: a label with the count and a one-line hint, a rail of ticket stubs, and a hide button. A stub is a 232×68 card with a grip, a dashed perforation and two notches cut out of its edge, so it reads as something to tear off and drop on a day. It carries the ticket key, one trailing fact (missing time in `--owed`, logged hours, or the status as plain text) and a two-line title. No status pills, borders or accent hover.
+
 ### Page Header (signature)
 `PageHeader` is the shared header for secondary views: mono eyebrow, one page figure with a muted unit and caption, an optional details row, right-aligned actions, and an optional full-width row below. Calendar views (Today, Week, Month) keep the hero figure with the progress ring instead.
 

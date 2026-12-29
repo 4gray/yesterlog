@@ -159,8 +159,8 @@ describe("TodayView calendar", () => {
   it("renders the active-work dock with Today-specific logging guidance", () => {
     const markup = renderToday([], [], [], [touchedTicket]);
 
-    expect(markup).toContain("MY ACTIVE WORK");
-    expect(markup).toContain("select a card to log time today");
+    expect(markup).toContain("Active work");
+    expect(markup).toContain("Select a ticket to log time today");
     expect(markup).toContain("Log time for YLOG-401 today");
   });
 

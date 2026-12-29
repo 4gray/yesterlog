@@ -328,7 +328,7 @@ test("week switches between Summary and Timeline and remembers the choice", { ti
     await page.getByRole("radio", { name: "Timeline", exact: true }).click();
     await page.locator(".week-timeline").waitFor();
     assert.equal(await page.locator(".week-timeline .cal-track").count(), 4);
-    assert.ok(await page.getByText("drag a ticket onto the timeline to log time").isVisible());
+    assert.ok(await page.getByText("Drag a ticket onto the timeline").isVisible());
 
     await clickNav(page, "Today", "today");
     await clickNav(page, "Week", "week");

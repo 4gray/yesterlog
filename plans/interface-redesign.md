@@ -13,7 +13,7 @@ Goal: move the app to the approved mockups (design board, "Идея 4"): a compa
 ## Stages
 1. Done: Labs flag for Reports and focused defaults; sidebar; one-row week toolbar (replaces `WeekHeader` + `WeekViewStrip`); Archivo.
 2. Done: week Summary columns (`src/styles/week-cards.css`): one-line day head with the hours on the right, 5px composition bar, one card per ticket, note or event, row actions floating over the card corner on hover. Today is a tonal column with a paper chip on the date. Day actions (vacation, log time) show on hover or focus. Not done here: the Timeline layout and the pending-recurring cards keep their old look.
-3. Pending: active-work dock as ticket stubs.
+3. Done: active-work dock as one 96px row (`src/styles/active-dock.css`): label and hint on the left, a rail of ticket stubs (grip, perforation, two notches), hide button on the right. A stub shows the key, one trailing fact (missing time, logged hours, or the status) and the title; status and epic or project are in the tooltip.
 4. Pending: Today and Month on the compact toolbar; Month as a ruled grid.
 5. Pending: Log time dialog and Settings layout.
 
