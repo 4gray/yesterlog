@@ -46,6 +46,9 @@ const EPS = 0.01;
  * target, the layout toggle and the two actions. Sync lives in the sidebar and
  * Recap in the navigation, so neither repeats here.
  */
+const RING_RADIUS = 15;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
 export const WeekHeader = ({
   weekStart,
   currentWeekStart,
@@ -82,30 +85,43 @@ export const WeekHeader = ({
           onNextWeek={onNextWeek}
         />
         <span className="week-number">Week {weekNumber}</span>
-        <span className="week-toolbar-rule" aria-hidden="true" />
-        <div
-          className="week-meter"
-          role="img"
-          aria-label={`${formatHours(trackedWeekHours)} of ${formatHours(weeklyTargetHours)} logged, ${Math.round(pct)} percent of weekly target`}
-        >
-          <span className="week-figure">{formatHours(trackedWeekHours)}</span>
-          <span className="week-figure-sub">/ {formatHours(weeklyTargetHours)}</span>
-          <span className="week-meter-bar">
-            <span className="week-meter-fill" style={{ width: `${pct}%` }} />
-          </span>
+        <div className="week-summary">
+          <svg className="week-ring" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+            <circle className="week-ring-track" cx="17" cy="17" r={RING_RADIUS} />
+            <circle
+              className="week-ring-fill"
+              cx="17"
+              cy="17"
+              r={RING_RADIUS}
+              data-pct={Math.round(pct)}
+              strokeDasharray={`${(RING_LENGTH * pct) / 100} ${RING_LENGTH}`}
+            />
+          </svg>
+          <div className="week-summary-text">
+            <div
+              className="week-meter"
+              role="img"
+              aria-label={`${formatHours(trackedWeekHours)} of ${formatHours(weeklyTargetHours)} logged, ${Math.round(pct)} percent of weekly target`}
+            >
+              <span className="week-figure">{formatHours(trackedWeekHours)}</span>
+              <span className="week-figure-sub">of {formatHours(weeklyTargetHours)}</span>
+            </div>
+            <div className="week-summary-sub">
+              {weeklyTargetHours > 0 && (
+                <span className={`week-remaining${hasRemaining ? "" : " is-met"}`}>
+                  {hasRemaining ? `${formatHours(remainingWeekHours)} left` : "Target met"}
+                </span>
+              )}
+              {trackedWeekHours > EPS && (
+                <TimeSplit
+                  billableHours={billableWeekHours}
+                  localHours={Math.max(trackedWeekHours - billableWeekHours, 0)}
+                  className="week-split"
+                />
+              )}
+            </div>
+          </div>
         </div>
-        {weeklyTargetHours > 0 && (
-          <span className={`week-remaining${hasRemaining ? "" : " is-met"}`}>
-            {hasRemaining ? `${formatHours(remainingWeekHours)} left` : "Target met"}
-          </span>
-        )}
-        {trackedWeekHours > EPS && (
-          <TimeSplit
-            billableHours={billableWeekHours}
-            localHours={Math.max(trackedWeekHours - billableWeekHours, 0)}
-            className="week-split"
-          />
-        )}
       </div>
 
       <div className="week-actions">

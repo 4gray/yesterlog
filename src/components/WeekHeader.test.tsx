@@ -54,11 +54,11 @@ describe("WeekHeader", () => {
     expect(container.querySelector(".week-nav-range")?.textContent).toBe("Jun 15 – 21");
     expect(container.querySelector(".week-number")?.textContent).toBe("Week 25");
     expect(container.querySelector(".week-figure")?.textContent).toBe("12h");
-    expect(container.querySelector(".week-figure-sub")?.textContent).toBe("/ 40h");
+    expect(container.querySelector(".week-figure-sub")?.textContent).toBe("of 40h");
     expect(container.querySelector(".week-meter")?.getAttribute("aria-label")).toBe(
       "12h of 40h logged, 30 percent of weekly target"
     );
-    expect(container.querySelector<HTMLElement>(".week-meter-fill")?.style.width).toBe("30%");
+    expect(container.querySelector(".week-ring-fill")?.getAttribute("data-pct")).toBe("30");
     expect(container.querySelector(".week-remaining")?.textContent).toBe("28h left");
   });
 
@@ -66,7 +66,7 @@ describe("WeekHeader", () => {
     renderHeader({ trackedWeekHours: 41, billableWeekHours: 41, remainingWeekHours: 0 });
 
     expect(container.querySelector(".week-remaining.is-met")?.textContent).toBe("Target met");
-    expect(container.querySelector<HTMLElement>(".week-meter-fill")?.style.width).toBe("100%");
+    expect(container.querySelector(".week-ring-fill")?.getAttribute("data-pct")).toBe("100");
   });
 
   it("shows the billable / to-log split next to the total", () => {

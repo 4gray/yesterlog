@@ -374,14 +374,14 @@ const DayColumn = ({
               {day.issues.map((issue) => (
                 <span
                   key={issue.key}
-                  className="seg"
+                  className="seg is-ticket"
                   style={{ flexGrow: Math.max(issue.loggedSeconds / 3600, 0.001), background: colorOf(issue.key).seg }}
                 />
               ))}
               {noteHours > 0.01 && <span className="seg is-local-note" style={{ flexGrow: noteHours }} />}
               {recurringHours > 0.01 && <span className="seg is-recurring" style={{ flexGrow: recurringHours }} />}
-              {remaining > 0.01 && <span className="seg" style={{ flexGrow: remaining, background: emptyColor }} />}
-              {totalLogged < 0.01 && <span className="seg" style={{ flexGrow: day.targetHours || 8, background: emptyColor }} />}
+              {remaining > 0.01 && <span className="seg is-empty" style={{ flexGrow: remaining, background: emptyColor }} />}
+              {totalLogged < 0.01 && <span className="seg is-empty" style={{ flexGrow: day.targetHours || 8, background: emptyColor }} />}
             </div>
 
             {hasSplit && <TimeSplit billableHours={billableHours} localHours={localHours} className="day-split" />}

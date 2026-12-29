@@ -19,3 +19,10 @@ Goal: move the app to the approved mockups (design board, "Идея 4"): a compa
 
 ## Verification
 - Stage 1: see the PR for test, build and e2e results; checked in the demo at 1440, 1000 and 700px, dark and light, sidebar expanded and collapsed.
+
+## Calm workspace (chosen 2026-12-29)
+
+After stages 1 to 3 the direction changed from "pencil and ink" to "calm workspace" (Idea 5 on the ideas board), as the one style of the app in light and dark. The layout work of stages 1 to 3 stays; the look changes.
+
+- Done: tokens in `src/styles/base.css` (sage accent on the `--blue` token, `--bg-soft`, `--bg-wash`, `--accent-soft`, `--ring-card`, `--ring-sheet`, larger radius scale, warm `--owed`), and `src/styles/calm.css`: the sheet-on-window frame, the week toolbar with a progress ring, borderless day columns with a wash for today, ring-edged ticket cards, one-line note and ritual rows, the dock as a soft tray.
+- Pending: Today and Month headers and grids, the Log time dialog with a draggable day preview, Settings, suggestion cards, Timeline layout, and the drag state of the dock (lifted card, hole in the tray).

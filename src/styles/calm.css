@@ -1,0 +1,569 @@
+/* ============================ calm workspace ============================ */
+/*
+ * The frame of the app: every view is a rounded sheet lying on the window,
+ * with the sidebar on the window itself. Imported last, so it settles what
+ * the older view stylesheets leave open.
+ */
+.app-shell {
+  background: var(--bg-sidebar);
+}
+
+.sidebar {
+  background: none;
+  border-right: none;
+  padding: 46px 12px 12px;
+}
+
+.main-area {
+  margin: 8px 8px 8px 0;
+  border-radius: var(--radius-xl);
+  background: var(--bg);
+  box-shadow: var(--ring-sheet);
+  overflow: hidden;
+}
+
+.nav-item {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+}
+
+.nav-item:hover {
+  background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+}
+
+.nav-item.active {
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.nav-item.active svg {
+  color: var(--blue);
+}
+
+@media (max-width: 700px) {
+  .main-area {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .sidebar,
+  .sidebar.collapsed {
+    padding: 8px 10px;
+    border-bottom: none;
+  }
+}
+
+/* ---------------------------- week toolbar ---------------------------- */
+.week-header.week-toolbar {
+  min-height: 64px;
+  padding: 14px 20px 10px 22px;
+  border-bottom: none;
+}
+
+.week-toolbar .week-nav-range {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.week-toolbar .week-nav.is-strip .week-nav-arrow {
+  border-radius: 50%;
+}
+
+.week-number {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.week-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+
+.week-ring {
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.week-ring-track,
+.week-ring-fill {
+  fill: none;
+  stroke-width: 4;
+}
+
+.week-ring-track {
+  stroke: var(--accent-soft);
+}
+
+.week-ring-fill {
+  stroke: var(--blue);
+  stroke-linecap: round;
+}
+
+.week-summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.week-toolbar .week-figure,
+.week-toolbar .week-figure-sub {
+  font-size: 13.5px;
+  font-weight: 600;
+  font-stretch: 100%;
+  line-height: 1.2;
+  color: var(--text-bright);
+}
+
+.week-toolbar .week-meter {
+  gap: 4px;
+}
+
+.week-summary-sub {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.week-summary-sub .week-remaining,
+.week-summary-sub .week-remaining.is-met {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.week-summary-sub .week-split {
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.week-summary-sub .week-split .ts-local {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  color: var(--owed);
+}
+
+.week-summary-sub .week-split svg,
+.week-summary-sub .week-split .ts-dot {
+  display: none;
+}
+
+.week-summary-sub .week-remaining + .week-split:has(.ts-local)::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--dim);
+}
+
+.week-toolbar .segmented {
+  padding: 3px;
+  border: none;
+  border-radius: 11px;
+  background: var(--bg-soft);
+}
+
+.week-toolbar .command-bar {
+  height: 34px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 17px;
+  background: var(--bg-soft);
+}
+
+.week-toolbar .add-time-button {
+  --cta-accent: var(--blue);
+  --cta-on: var(--on-accent);
+  height: 34px;
+  padding: 0 16px 0 12px;
+  border-radius: 17px;
+  box-shadow: none;
+}
+
+@media (max-width: 1100px) {
+  .week-toolbar .command-bar {
+    width: 34px;
+    padding: 0;
+  }
+
+  .week-summary-sub .week-split {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .week-ring {
+    display: none;
+  }
+
+  .week-summary {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+/* ---------------------------- week columns ---------------------------- */
+.week-grid {
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+
+.week-grid .day-col,
+.week-grid.is-compact .day-col {
+  padding: 10px 8px 8px;
+  border-radius: var(--radius-xl);
+}
+
+.week-grid .day-col + .day-col {
+  border-left: none;
+}
+
+.week-grid .day-col.is-today {
+  background: var(--bg-wash);
+}
+
+/* Today is a soft chip beside the date, not a filled block. */
+.week-grid .day-col.is-today .day-title {
+  margin-left: 0;
+  padding: 0;
+  background: none;
+}
+
+.week-grid .day-col.is-today .day-name {
+  color: var(--blue);
+}
+
+.week-grid .day-col.is-today .day-date {
+  color: var(--text-bright);
+}
+
+.week-grid .day-col.is-today .day-title::after {
+  content: "Today";
+  align-self: center;
+  margin-left: 2px;
+  padding: 2px 8px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--blue);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.week-grid .day-date,
+.week-grid.is-compact .day-date {
+  font-size: 17px;
+  font-stretch: 100%;
+}
+
+.week-grid .day-hours .tracked,
+.week-grid.is-compact .day-hours .tracked {
+  font-size: 13px;
+  font-weight: 600;
+  font-stretch: 100%;
+}
+
+.week-grid .day-hours .target,
+.week-grid.is-compact .day-hours .target {
+  font-size: 13px;
+  font-stretch: 100%;
+  color: var(--dim);
+}
+
+/* One quiet progress line: logged time in the accent, local notes lighter. */
+.week-grid .seg-bar,
+.week-grid.is-compact .seg-bar {
+  height: 4px;
+  gap: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.week-grid .seg.is-ticket,
+.week-grid .seg.is-recurring {
+  background: var(--blue) !important;
+  border-radius: 0;
+}
+
+.week-grid .seg.is-local-note {
+  background: color-mix(in srgb, var(--blue) 45%, transparent) !important;
+  border-radius: 0;
+}
+
+.week-grid .seg.is-empty {
+  background: transparent !important;
+}
+
+.week-grid .day-split .ts-local {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--owed);
+}
+
+.week-grid .day-split .ts-local svg {
+  display: none;
+}
+
+/* ------------------------------- cards ------------------------------- */
+.week-grid .day-log {
+  padding: 10px 12px 11px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.week-grid .day-log:hover,
+.week-grid .day-log.is-popped,
+.week-grid .day-log:focus-visible {
+  background: var(--bg-card);
+  box-shadow: var(--ring-card), var(--shadow-card);
+}
+
+.week-grid .seg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.week-grid .day-log-dur {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-stretch: 100%;
+  color: var(--muted);
+}
+
+.week-grid .day-log-summary {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Notes and rituals are quiet one-line rows, so tickets carry the column. */
+.week-grid .day-note-row:not(.is-editing) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+  box-shadow: none;
+}
+
+.week-grid .day-note-row:not(.is-editing) > .day-log-head {
+  display: contents;
+}
+
+.week-grid .day-note-row:not(.is-editing) .local-note-label,
+.week-grid .day-note-row:not(.is-editing) .day-log-spacer {
+  display: none;
+}
+
+.week-grid .day-note-row:not(.is-editing) > .day-log-head > svg {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--dim);
+}
+
+.week-grid .day-note-row:not(.is-editing) .day-note-title,
+.week-grid .day-note-row:not(.is-editing):not(:has(.day-note-title)) .day-note-text {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* With a title, the note's text stays as one dim line under it. */
+.week-grid .day-note-row:not(.is-editing):has(.day-note-title) .day-note-text {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  margin: 1px 0 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.week-grid .day-note-row:not(.is-editing) .day-log-dur {
+  grid-column: 3;
+  grid-row: 1;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.week-grid .day-note-row:hover .day-log-action-slot,
+.week-grid .day-note-row:focus-within .day-log-action-slot {
+  background: var(--bg-soft);
+}
+
+/* ---------------------------- active work ---------------------------- */
+.active-dock {
+  height: auto;
+  margin: 0 14px 14px;
+  padding: 10px 8px 10px 18px;
+  border-top: none;
+  border-radius: var(--radius-xl);
+  background: var(--bg-soft);
+}
+
+.dock-rail {
+  padding: 2px 1px;
+  gap: 8px;
+}
+
+.dock-card {
+  width: 222px;
+  height: 54px;
+  align-items: center;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ring-card);
+}
+
+.dock-card::before,
+.dock-card::after {
+  display: none;
+}
+
+.dock-card:hover {
+  background: var(--bg-card);
+  box-shadow: var(--ring-card), var(--shadow-card);
+}
+
+.dock-card-grip {
+  width: 26px;
+  border-right: none;
+  padding-left: 4px;
+}
+
+.dock-card-body {
+  gap: 3px;
+  padding: 0 12px 0 2px;
+}
+
+.dock-card-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dock-card-title {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 400;
+}
+
+.dock-load-more {
+  height: 54px;
+  border: none;
+  border-radius: var(--radius-lg);
+}
+
+.dock-hide {
+  border-radius: 50%;
+}
+
+.dock-collapsed {
+  width: auto;
+  margin: 0 14px 14px;
+  border-top: none;
+  border-radius: var(--radius-xl);
+  background: var(--bg-soft);
+}
+
+.dock-ghost {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ring-card), var(--shadow-raised);
+  transform-origin: top left;
+}
+
+.drop-lanes {
+  border: 1.5px dashed var(--blue);
+  border-radius: var(--radius-xl);
+  background: var(--accent-soft);
+  box-shadow: none;
+  gap: 6px;
+  padding: 8px;
+}
+
+.drop-lane {
+  border-bottom: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.drop-lane.is-active {
+  box-shadow: none;
+}
+
+/* The card list scrolls without a visible bar, so cards run the full width
+   of their column; 1px of padding keeps their ring from being clipped. */
+.week-grid .day-logs,
+.week-grid.is-compact .day-logs {
+  margin-right: 0;
+  padding: 1px 1px 4px;
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+
+.week-grid .day-logs::-webkit-scrollbar {
+  display: none;
+}
+
+@container (max-width: 200px) {
+  .week-grid .day-hours .target {
+    display: none;
+  }
+
+  .week-grid .day-log-head > svg {
+    display: none;
+  }
+
+  .week-grid .day-col.is-today .day-title::after {
+    display: none;
+  }
+}
+
+@media (max-width: 1240px) {
+  .week-number {
+    display: none;
+  }
+}
+
+/* Narrow columns keep the hours whole: the date shrinks and the hover-only
+   day actions step aside (today keeps its Log time button). */
+@container (max-width: 200px) {
+  .week-grid .day-date,
+  .week-grid.is-compact .day-date {
+    font-size: 15px;
+  }
+
+  .week-grid .day-col:not(.is-today):not(.is-skipped) .day-head-actions {
+    display: none;
+  }
+}
+
+@container (max-width: 200px) {
+  .week-grid .day-col:not(.is-today):not(.is-skipped) .day-hours {
+    margin-left: auto;
+  }
+}

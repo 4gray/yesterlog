@@ -141,7 +141,7 @@
 
 /* destructive: fills on hover so the click is a deliberate one */
 :is(.secondary-button, .icon-button).tone-danger:hover:not(:disabled) {
-  color: var(--on-accent);
+  color: #fff;
   background: var(--red-strong);
   border-color: var(--red-strong);
 }

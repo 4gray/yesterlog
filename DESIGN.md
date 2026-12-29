@@ -294,13 +294,20 @@ One `Button` component (`src/components/Button.tsx`) with four variants, three s
 - **Switch:** 48×28 pill; on state tints the track and slides a blue knob.
 
 ### Compact toolbar (week)
-One 52px row (`src/styles/toolbar.css`): week arrows and range, week number, the total against the target in condensed figures with a 4px meter, what is left in `--owed`, the part not yet in Jira, then the layout switch, the ⌘K field and Add time. Add time is the only filled control and uses paper on ink (`text-bright` fill, canvas-colored text), not signal blue. Sync is in the sidebar; the Recap entry appears as an icon button only while Recap is on in Labs.
+One row (`src/styles/toolbar.css`, restyled in `src/styles/calm.css`) with no rule under it: week arrows and range, week number, a small progress ring with the total against the target and, on a second line, what is left and what is not in Jira yet. On the right: the Summary / Timeline switch on a soft track, Accept all while the week has suggestions, the search pill and the Log time pill in the accent.
+
+### Calm workspace
+The app has one style, calm workspace, in light and dark. Every view is a rounded sheet (`--bg`, `xl` radius, `--ring-sheet`) lying on the window (`--bg-sidebar`); the sidebar sits on the window with no border. Surfaces are separated by tone and air, not by rules. Resting cards get `--ring-card` instead of a border, and lift with `--shadow-card` on hover. `--bg-soft` is for quiet rows, trays and inset fields; `--bg-wash` is the accent diluted, used for today.
+
+There is one accent, a muted sage. It lives on the `--blue` token (the name is historical) with `--accent-soft` behind accent text and `--on-accent` on solid fills. It marks the primary action, progress, focus and today. `--owed` is a warm rust and is only for time that still has to be logged or sent to Jira. Ticket colors appear as small round dots and as the color of the ticket key, never as fills.
+
+Primary actions and the search field are pills (17px radius on a 34px control). Figures use the normal width with tabular numerals.
 
 ### Week columns
-The Summary layout is a Kanban board (`src/styles/week-cards.css`). Each day head is one line: weekday and date on the left, tracked hours over the target on the right in condensed figures, with a 5px composition bar underneath and one line for time that is not in Jira yet. Today is a tonal column whose date sits on a paper chip; it uses no accent color. Tickets, notes and events are cards on `card-sepia` with `sm` radius; edit and copy actions float over the card's top-right corner on hover or focus. Day-level actions (vacation, log time) appear on hover or focus, except on today.
+The Summary layout is a Kanban board (`src/styles/week-cards.css`, restyled in `src/styles/calm.css`). Columns have no rules between them. Each day head is one line: weekday and date on the left, tracked hours over the target on the right, with one 4px progress line underneath (logged time in the accent, local notes lighter) and one line in `--owed` for time not in Jira yet. Today lies on `--bg-wash` with a small "Today" chip. Tickets are cards with a round color dot; notes and rituals are quiet one-line rows on `--bg-soft`. Edit and copy actions float over the top-right corner on hover or focus. Day-level actions (vacation, log time) appear on hover or focus, except on today.
 
 ### Active work
-The panel under Today and Week is one 96px row on the sidebar surface: a label with the count and a one-line hint, a rail of ticket stubs, and a hide button. A stub is a 232×68 card with a grip, a dashed perforation and two notches cut out of its edge, so it reads as something to tear off and drop on a day. It carries the ticket key, one trailing fact (missing time in `--owed`, logged hours, or the status as plain text) and a two-line title. No status pills, borders or accent hover.
+The panel under Today and Week is a soft tray (`--bg-soft`, `xl` radius) inset in the sheet: a label with the count and a one-line hint, a rail of ticket cards, and a hide button. Each card has a dotted grip on the left to say it can be dragged, the ticket key, one trailing fact (missing time in `--owed`, logged hours, or the status as plain text) and a one-line title. No status pills or borders.
 
 ### Page Header (signature)
 `PageHeader` is the shared header for secondary views: mono eyebrow, one page figure with a muted unit and caption, an optional details row, right-aligned actions, and an optional full-width row below. Calendar views (Today, Week, Month) keep the hero figure with the progress ring instead.
