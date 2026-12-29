@@ -765,6 +765,7 @@ const searchCandidateIssues = async (settings: AppSettings, weekStart: Date, wee
 // sits in a neighbouring week. Keep this bounded: it is a read-only discovery
 // window, not an unbounded account-history import.
 const BULK_WORKLOG_SCAN_DAYS = 90;
+const WORKLOG_SCAN_CONCURRENCY = 4;
 
 const shiftDate = (date: Date, days: number) => {
   const shifted = new Date(date);
@@ -849,8 +850,16 @@ const scanWorklogRange = async (
   const sourceWorklogs: JiraWorklog[] = [];
   let requestCount = candidateSearch.pageCount;
 
-  for (const issue of candidateSearch.issues) {
-    const fetched = await fetchIssueWorklogs(settings, issue.key, scanStart, scanEndExclusive);
+  // One request per candidate issue dominates a full scan. A small pool keeps
+  // it far below Jira's per-endpoint burst limit; results keep issue order.
+  const fetchedByIssue = await mapWithConcurrency(
+    candidateSearch.issues,
+    WORKLOG_SCAN_CONCURRENCY,
+    (issue) => fetchIssueWorklogs(settings, issue.key, scanStart, scanEndExclusive)
+  );
+
+  candidateSearch.issues.forEach((issue, index) => {
+    const fetched = fetchedByIssue[index];
     requestCount += fetched.pageCount;
 
     for (const worklog of fetched.worklogs) {
@@ -865,7 +874,7 @@ const scanWorklogRange = async (
       }
       sourceWorklogs.push(normalizeWorklog(settings, issue, worklog, currentUser.accountId));
     }
-  }
+  });
 
   return {
     sourceWorklogs,

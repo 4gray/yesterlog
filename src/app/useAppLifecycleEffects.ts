@@ -57,13 +57,12 @@ export const useAppLifecycleEffects = ({
       return;
     }
 
-    void (async () => {
-      await runSync();
-      await runJiraActivitySync();
-      if (isBitbucketReady) {
-        await runReviewSync();
-      }
-    })();
+    // Independent reads: the week must not wait for activity or Bitbucket.
+    void runSync();
+    void runJiraActivitySync();
+    if (isBitbucketReady) {
+      void runReviewSync();
+    }
   }, [isBitbucketReady, isBooting, isConfigured, isDemo, runJiraActivitySync, runReviewSync, runSync]);
 
   useEffect(() => {
