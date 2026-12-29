@@ -33,8 +33,8 @@ vi.mock("../components/TodayView", () => ({
 }));
 
 vi.mock("../components/WeekView", () => ({
-  WeekView: ({ isSyncing }: { isSyncing: boolean }) => (
-    <section data-testid="week-view" data-syncing={String(isSyncing)} />
+  WeekView: () => (
+    <section data-testid="week-view" />
   )
 }));
 
@@ -275,12 +275,6 @@ describe("AppMainView", () => {
 
     expect(rendered("loading-view")).not.toBeNull();
     expect(rendered("month-view")).toBeNull();
-  });
-
-  it("combines Jira and review sync state for the week view", () => {
-    renderView({ view: "week", isSyncing: false, isSyncingReviews: true });
-
-    expect(rendered("week-view")?.dataset.syncing).toBe("true");
   });
 
   it("passes active-work dock data to the today view", () => {

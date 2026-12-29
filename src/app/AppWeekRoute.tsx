@@ -9,17 +9,12 @@ export interface AppWeekRouteProps {
   currentDate: WeekViewProps["currentDate"];
   timelineFocusTime?: WeekViewProps["timelineFocusTime"];
   timelineCenterOnNow?: WeekViewProps["timelineCenterOnNow"];
-  isSyncing: WeekViewProps["isSyncing"];
-  isSyncingReviews: WeekViewProps["isSyncing"];
-  isConfigured: WeekViewProps["isConfigured"];
-  syncState: WeekViewProps["syncState"];
   viewMode: WeekViewProps["viewMode"];
   onViewModeChange: WeekViewProps["onViewModeChange"];
   onOpenCommandPalette: WeekViewProps["onOpenCommandPalette"];
   dockTickets: WeekViewProps["dockTickets"];
   activeTicketCount: WeekViewProps["activeTicketCount"];
   isLogging: WeekViewProps["isLogging"];
-  handleSync: WeekViewProps["onSync"];
   goToPreviousWeek: WeekViewProps["onPreviousWeek"];
   goToCurrentWeek: WeekViewProps["onCurrentWeek"];
   goToNextWeek: WeekViewProps["onNextWeek"];
@@ -47,17 +42,12 @@ export const AppWeekRoute = ({
   currentDate,
   timelineFocusTime,
   timelineCenterOnNow,
-  isSyncing,
-  isSyncingReviews,
-  isConfigured,
-  syncState,
   viewMode,
   onViewModeChange,
   onOpenCommandPalette,
   dockTickets,
   activeTicketCount,
   isLogging,
-  handleSync,
   goToPreviousWeek,
   goToCurrentWeek,
   goToNextWeek,
@@ -84,16 +74,12 @@ export const AppWeekRoute = ({
     currentDate={currentDate}
     timelineFocusTime={timelineFocusTime}
     timelineCenterOnNow={timelineCenterOnNow}
-    isSyncing={isSyncing || isSyncingReviews}
-    isConfigured={isConfigured}
-    syncState={syncState}
     viewMode={viewMode}
     onViewModeChange={onViewModeChange}
     onOpenCommandPalette={onOpenCommandPalette}
     dockTickets={dockTickets}
     activeTicketCount={activeTicketCount}
     isLogging={isLogging}
-    onSync={handleSync}
     onPreviousWeek={goToPreviousWeek}
     onCurrentWeek={goToCurrentWeek}
     onNextWeek={goToNextWeek}

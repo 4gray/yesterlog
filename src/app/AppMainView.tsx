@@ -66,9 +66,9 @@ export interface AppMainViewProps {
   dockTickets: AppWeekRouteProps["dockTickets"];
   activeTicketCount: AppWeekRouteProps["activeTicketCount"];
   reviewTargetMode: AppReviewRouteProps["reviewTargetMode"];
-  isConfigured: AppWeekRouteProps["isConfigured"];
+  isConfigured: boolean;
   isBitbucketReady: AppReviewRouteProps["isBitbucketReady"];
-  isSyncing: AppWeekRouteProps["isSyncing"];
+  isSyncing: boolean;
   isSyncingReviews: AppReviewRouteProps["isSyncingReviews"];
   isLogging: AppWeekRouteProps["isLogging"];
   isLoggingReview: AppReviewRouteProps["isLoggingReview"];
@@ -89,7 +89,7 @@ export interface AppMainViewProps {
   weekBookRequest?: AppWeekRouteProps["bookRequest"];
   handleMoveWorklog: AppTodayRouteProps["handleMoveWorklog"];
   handleMoveRecurring: AppTodayRouteProps["handleMoveRecurring"];
-  handleSync: AppWeekRouteProps["handleSync"];
+  handleSync: () => void;
   goToPreviousWeek: AppWeekRouteProps["goToPreviousWeek"];
   goToCurrentWeek: AppWeekRouteProps["goToCurrentWeek"];
   goToNextWeek: AppWeekRouteProps["goToNextWeek"];
@@ -309,17 +309,12 @@ export const AppMainView = ({
         currentDate={currentDate}
         timelineFocusTime={settings.timelineFocusTime}
         timelineCenterOnNow={settings.timelineCenterOnNow}
-        isSyncing={isSyncing}
-        isSyncingReviews={isSyncingReviews}
-        isConfigured={isConfigured}
-        syncState={syncState}
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
         onOpenCommandPalette={onOpenCommandPalette}
         dockTickets={dockTickets}
         activeTicketCount={activeTicketCount}
         isLogging={isLogging}
-        handleSync={handleSync}
         goToPreviousWeek={goToPreviousWeek}
         goToCurrentWeek={goToCurrentWeek}
         goToNextWeek={goToNextWeek}
