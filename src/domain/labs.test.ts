@@ -10,7 +10,8 @@ describe("Labs", () => {
   it("starts a fresh install focused on time logging", () => {
     expect(DEFAULT_LABS).toEqual({
       reconstruct: true,
-      codeReview: true,
+      codeReview: false,
+      reports: false,
       recap: false,
       insightReports: false
     });
@@ -20,8 +21,15 @@ describe("Labs", () => {
     const labs = { ...ALL_LABS_ON, recap: false };
     expect(isViewEnabled("recap", labs, true)).toBe(false);
     expect(isViewEnabled("recon", labs, true)).toBe(true);
-    for (const view of ["today", "week", "month", "tickets", "reports", "settings"]) {
+    for (const view of ["today", "week", "month", "recon", "tickets", "settings"]) {
       expect(isViewEnabled(view, DEFAULT_LABS, false)).toBe(true);
+    }
+  });
+
+  it("keeps Reports, Review and Recap out of a fresh install's sidebar", () => {
+    for (const view of ["reports", "review", "recap"]) {
+      expect(isViewEnabled(view, DEFAULT_LABS, true)).toBe(false);
+      expect(isViewEnabled(view, ALL_LABS_ON, true)).toBe(true);
     }
   });
 
@@ -36,5 +44,7 @@ describe("Labs", () => {
     expect(isReportTabEnabled("focus", DEFAULT_LABS)).toBe(false);
     expect(isReportTabEnabled("summary", DEFAULT_LABS)).toBe(true);
     expect(isReportTabEnabled("trends", DEFAULT_LABS)).toBe(true);
+    expect(isReportTabEnabled("focus", ALL_LABS_ON)).toBe(true);
+    expect(isReportTabEnabled("focus", { ...ALL_LABS_ON, reports: false })).toBe(false);
   });
 });

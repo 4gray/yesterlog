@@ -222,10 +222,10 @@ after(async () => {
 test("demo shell navigates every primary view", { timeout: 60_000 }, async () => {
   await withDemoPage({ view: "week" }, async (page) => {
     await page.locator(".week-header").waitFor();
-    assert.ok(await page.getByText(/WEEK \d+/).first().isVisible());
+    assert.ok(await page.getByText(/Week \d+/).first().isVisible());
     assert.doesNotMatch(await page.locator("body").innerText(), /\bFTDM-\d+\b/);
-    // The week header carries the same billable / "to log" split as the Today hero.
-    assert.ok(await page.locator(".week-header .week-split .ts-billable").isVisible());
+    // The week toolbar shows the total plus the part that is not in Jira yet.
+    assert.ok(await page.locator(".week-header .week-split .ts-local").isVisible());
 
     await clickNav(page, "Today", "today");
     await page.locator(".cal-track").waitFor();

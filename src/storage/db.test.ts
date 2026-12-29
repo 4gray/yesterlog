@@ -439,7 +439,7 @@ describe("Labs settings migration", () => {
   });
 
   it("round-trips the Labs flags once the user changes them", async () => {
-    const labs = { reconstruct: false, codeReview: true, recap: false, insightReports: false };
+    const labs = { reconstruct: false, codeReview: true, reports: false, recap: false, insightReports: false };
     await saveSettings({ ...DEFAULT_SETTINGS, labs });
 
     expect((await getSettings()).labs).toEqual(labs);

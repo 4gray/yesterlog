@@ -1,41 +1,60 @@
-import { Bookmark, Loader2, Plus, RotateCw, Sparkles } from "lucide-react";
+import { Bookmark, FileText, Plus } from "lucide-react";
 import { Button } from "./Button";
-import { formatHours, formatWeekRangeCompact, getIsoWeekNumber } from "../utils/date";
+import { formatHours, formatWeekRangeShort, getIsoWeekNumber } from "../utils/date";
 import { formatShortcut } from "../utils/platform";
 import { CommandBar } from "./CommandBar";
-import { ProgressRing } from "./ProgressRing";
+import { Segmented } from "./Segmented";
 import { TimeSplit } from "./TimeSplit";
-import { SYNC_DOT_STATE, type AppSyncState } from "../app/syncStatus";
+import { Tooltip } from "./Tooltip";
+import type { WeekViewMode } from "./useWeekViewMode";
+import { WeekNavigator } from "./WeekNavigator";
 
 export interface WeekHeaderProps {
   weekStart: Date;
+  /** The week containing "now": drives whether Today is offered. */
+  currentWeekStart: Date;
   remainingWeekHours: number;
   trackedWeekHours: number;
   /** Jira-synced (billable) hours this week; the rest of `trackedWeekHours` is local. */
   billableWeekHours: number;
   weeklyTargetHours: number;
-  isConfigured: boolean;
-  syncState: AppSyncState;
-  /** Elapsed last-synced label, e.g. "SYNCED 2M AGO" — shown in the sync tooltip. */
-  syncLabel: string;
-  onSync: () => void;
+  viewMode: WeekViewMode;
+  onViewModeChange: (mode: WeekViewMode) => void;
+  onPreviousWeek: () => void;
+  onCurrentWeek: () => void;
+  onNextWeek: () => void;
   onAddTime: () => void;
   onOpenCommandPalette: () => void;
+  /** Present only while Recap is switched on in Labs. */
   onOpenRecap?: () => void;
   savedRecapCount?: number;
   onOpenSavedRecap?: () => void;
 }
 
+const VIEW_MODES: { mode: WeekViewMode; label: string; title: string }[] = [
+  { mode: "summary", label: "Summary", title: "Show compact day summaries" },
+  { mode: "timeline", label: "Timeline", title: "Show days on a shared timeline" }
+];
+
+const EPS = 0.01;
+
+/**
+ * The week toolbar: one row with the period, the week's total against its
+ * target, the layout toggle and the two actions. Sync lives in the sidebar and
+ * Recap in the navigation, so neither repeats here.
+ */
 export const WeekHeader = ({
   weekStart,
+  currentWeekStart,
   remainingWeekHours,
   trackedWeekHours,
   billableWeekHours,
   weeklyTargetHours,
-  isConfigured,
-  syncState,
-  syncLabel,
-  onSync,
+  viewMode,
+  onViewModeChange,
+  onPreviousWeek,
+  onCurrentWeek,
+  onNextWeek,
   onAddTime,
   onOpenCommandPalette,
   onOpenRecap,
@@ -43,55 +62,63 @@ export const WeekHeader = ({
   onOpenSavedRecap = () => undefined
 }: WeekHeaderProps) => {
   const weekNumber = getIsoWeekNumber(weekStart);
-  const rangeLabel = formatWeekRangeCompact(weekStart);
+  const isCurrentWeek = weekStart.getTime() === currentWeekStart.getTime();
   const pct = weeklyTargetHours > 0 ? Math.min((trackedWeekHours / weeklyTargetHours) * 100, 100) : 0;
-  // Derived from syncState, not a narrower isSyncing flag, so the icon can never
-  // sit idle while the strip two rows down reports SYNCING….
-  const isSyncing = syncState === "syncing";
-  const syncTitle = isConfigured ? `Sync now · ${syncLabel.toLowerCase()}` : "Connect Jira in settings to sync";
+  const hasRemaining = remainingWeekHours > EPS;
 
   return (
-    <div className="week-header">
+    <div className="week-header week-toolbar">
       <div className="week-headline">
-        <ProgressRing
-          pct={pct}
-          size={52}
-          radius={22}
-          stroke={4}
-          className="is-compact"
-          ariaLabel={`${Math.round(pct)} percent of weekly target`}
+        <WeekNavigator
+          rangeLabel={formatWeekRangeShort(weekStart)}
+          showToday={!isCurrentWeek}
+          onPreviousWeek={onPreviousWeek}
+          onCurrentWeek={onCurrentWeek}
+          onNextWeek={onNextWeek}
         />
-        <div>
-          <div className="eyebrow">
-            WEEK {weekNumber} — {rangeLabel}
-          </div>
-          <div className="week-figure">
-            {formatHours(remainingWeekHours)}
-            <span className="unit"> left</span>
-            <span className="week-figure-sub">
-              {" "}
-              · {formatHours(trackedWeekHours)} / {formatHours(weeklyTargetHours)}
-            </span>
-          </div>
-          {trackedWeekHours > 0.01 && (
-            <TimeSplit
-              billableHours={billableWeekHours}
-              localHours={Math.max(trackedWeekHours - billableWeekHours, 0)}
-              size="lg"
-              className="week-split"
-            />
-          )}
+        <span className="week-number">Week {weekNumber}</span>
+        <span className="week-toolbar-rule" aria-hidden="true" />
+        <div
+          className="week-meter"
+          role="img"
+          aria-label={`${formatHours(trackedWeekHours)} of ${formatHours(weeklyTargetHours)} logged, ${Math.round(pct)} percent of weekly target`}
+        >
+          <span className="week-figure">{formatHours(trackedWeekHours)}</span>
+          <span className="week-figure-sub">/ {formatHours(weeklyTargetHours)}</span>
+          <span className="week-meter-bar">
+            <span className="week-meter-fill" style={{ width: `${pct}%` }} />
+          </span>
         </div>
+        {weeklyTargetHours > 0 && (
+          <span className={`week-remaining${hasRemaining ? "" : " is-met"}`}>
+            {hasRemaining ? `${formatHours(remainingWeekHours)} left` : "Target met"}
+          </span>
+        )}
+        {trackedWeekHours > EPS && (
+          <TimeSplit
+            billableHours={billableWeekHours}
+            localHours={Math.max(trackedWeekHours - billableWeekHours, 0)}
+            className="week-split"
+          />
+        )}
       </div>
 
       <div className="week-actions">
+        <Segmented
+          label="Week view layout"
+          className="week-view-switch"
+          value={viewMode}
+          onChange={onViewModeChange}
+          options={VIEW_MODES.map(({ mode, label, title }) => ({ value: mode, label, title }))}
+        />
         {onOpenRecap && (
-          <Button type="button" variant="secondary" tone="accent" className="calendar-recap-link" onClick={onOpenRecap}>
-            <Sparkles size={14} />
-            Recap this week
-          </Button>
+          <Tooltip text="Recap this week">
+            <Button variant="icon" className="calendar-recap-link" onClick={onOpenRecap} aria-label="Recap this week">
+              <FileText size={14} />
+            </Button>
+          </Tooltip>
         )}
-        {savedRecapCount > 0 && (
+        {onOpenRecap && savedRecapCount > 0 && (
           <button
             type="button"
             className="calendar-recap-marker"
@@ -104,11 +131,7 @@ export const WeekHeader = ({
           </button>
         )}
         <CommandBar onOpen={onOpenCommandPalette} shortcutLabel={formatShortcut("K")} />
-        <Button variant="secondary" className="sync-button" onClick={onSync} disabled={isSyncing || !isConfigured} title={syncTitle} aria-label={syncTitle}>
-          {isSyncing ? <Loader2 className="spin" size={14} /> : <RotateCw size={14} strokeWidth={2} />}
-          <span className={`sync-dot ${SYNC_DOT_STATE[syncState]}`} />
-        </Button>
-        <Button variant="primary" className="add-time-button" onClick={() => onAddTime()}>
+        <Button variant="primary" size="sm" className="add-time-button" onClick={() => onAddTime()}>
           <Plus size={13} strokeWidth={2.4} />
           Add time
         </Button>

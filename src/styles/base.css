@@ -43,6 +43,8 @@
   --on-amber: #241c0e;
   --on-teal: #12201d;
   --on-green: #0f241b;
+  /* hours still missing against a target: the one colour that asks for action */
+  --owed: var(--red-soft);
   /* AI accent — used ONLY for optional local-AI affordances */
   --ai: #9c8cff;
 
@@ -60,10 +62,11 @@
   --ticket-6: #e87f9b;
   --ticket-6-text: #f3a8bd;
 
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Helvetica Neue",
-    sans-serif;
+  --font-display: "Archivo Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui,
+    "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, monospace;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  --font-sans: "Archivo Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue",
+    sans-serif;
 
   /* header design system */
   --header-pad-x: 48px;

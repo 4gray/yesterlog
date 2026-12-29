@@ -198,6 +198,7 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 - **Meeting Purple** (`meeting-purple`): meetings in the activity rings and the purple button tone. On a solid purple fill text uses `--on-purple` (dark in the dark theme, white in light).
 - **Fire Coral** (`fire-coral`): firefighting time in the activity rings.
 - **Danger Red** (`danger-red`, `danger-red-soft` text, `danger-red-strong` fill): destructive actions and errors only.
+- **Owed** (`--owed`, currently an alias of `danger-red-soft`): hours still missing against a target, e.g. "2.1h left" in the week toolbar.
 - **On-fill text** (`--on-accent`, `--on-purple`, `--on-amber`, `--on-teal`, `--on-green`): text and icons placed on a solid accent fill (buttons, checked boxes, chips). Never hard-code a dark or white color on a fill; palette themes pick the readable one per fill.
 
 ### Tertiary
@@ -219,11 +220,11 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 
 ## Typography
 
-**Display Font:** SF Pro Display (with `-apple-system`, `system-ui`, Helvetica Neue)
-**Body Font:** SF Pro Text (with `-apple-system`, `system-ui`, Helvetica Neue)
+**Display Font:** Archivo Variable (bundled; falls back to SF Pro Display, `system-ui`)
+**Body Font:** Archivo Variable (bundled; falls back to SF Pro Text, `system-ui`)
 **Label/Mono Font:** SF Mono (with `ui-monospace`, Menlo)
 
-**Character:** The native system pair keeps Yesterlog feeling like part of macOS; personality comes from weight contrast (800 figures against 400–500 text) and from mono used as a ledger voice for keys, durations and eyebrows.
+**Character:** One family in two widths. Archivo at normal width carries interface text; the same face condensed (`font-stretch: 75%`, tabular numerals) carries the figures in the compact toolbar, so numbers read like a timetable. Mono stays the ledger voice for ticket keys and machine values.
 
 ### Hierarchy
 - **Hero figure** (800, -0.05em, tight 0.82–0.9 line-height; sized by the header scale `--figure-hero` 60px, `--figure-standard` 48px, `--figure-compact` 40px): the hours figure at the top of calendar views. Its unit ("h") drops to 700 weight in `text-dim-2`.
@@ -241,7 +242,7 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 
 ## Layout
 
-A fixed 218px sidebar (`sidebar-sepia`, hairline right border, collapsible) beside a single scrolling main view. Each view opens with a header padded by `--header-pad-x` (48px, tightening to 28px under ~1200px on dense views) and separated from content by a `rule-line` border; header controls sit right-aligned and wrap under the figure when space runs out.
+A fixed 196px sidebar (`sidebar-sepia`, hairline right border, collapsing to a 53px icon rail) beside a single scrolling main view. The week view opens with the compact toolbar (see Components); the other views still use the taller headers described here until they are migrated. Each view opens with a header padded by `--header-pad-x` (48px, tightening to 28px under ~1200px on dense views) and separated from content by a `rule-line` border; header controls sit right-aligned and wrap under the figure when space runs out.
 
 Spacing follows the 4px-based scale `--space-1…8` (4, 8, 12, 16, 24, 32, 48, 64). New and edited rules use it; older literal values are not rewritten retroactively. Settings panels stack with 18px gaps and are separated by a 28px top pad plus a hairline.
 
@@ -285,12 +286,15 @@ One `Button` component (`src/components/Button.tsx`) with four variants, three s
 - **Settings fields autosave**; there is no Save button, only a quiet "Changes save automatically" / "Saving…" status.
 
 ### Navigation
-- **Sidebar:** 218px, items 9×11px padding, `md` radius, 13.5px/500 labels with a leading icon. Idle `text-muted`; hover `hover-sepia` + `text-strong`; active `active-sepia` + `text-bright`. No badges or dots.
+- **Sidebar:** 196px, 32px rows, `sm` radius, 13px/500 labels with a leading 16px icon and the row's ⌘-number in mono at the end. Idle `text-muted`; hover `hover-sepia` + `text-strong`; active `active-sepia` + `text-bright` at 600. Collapsed, only the icons remain, each with a side tooltip. The last row is the sync status and doubles as "Sync now". No badges or counters. Reports, Review and Recap are Labs features and stay out of a fresh install's sidebar.
 - **Tabs (`ViewTabs`):** text tabs with a 2px bottom border; idle `text-dim`, active `text-bright` with a signal-blue underline.
 
 ### Segmented control and Switch
 - **Segmented:** the one single-choice toggle. Sunken `sidebar-sepia` track, 2px inset, active segment raised to `active-sepia` (or tinted blue with `.is-accent`). Heights 24 / 28 / 32px.
 - **Switch:** 48×28 pill; on state tints the track and slides a blue knob.
+
+### Compact toolbar (week)
+One 52px row (`src/styles/toolbar.css`): week arrows and range, week number, the total against the target in condensed figures with a 4px meter, what is left in `--owed`, the part not yet in Jira, then the layout switch, the ⌘K field and Add time. Add time is the only filled control and uses paper on ink (`text-bright` fill, canvas-colored text), not signal blue. Sync is in the sidebar; the Recap entry appears as an icon button only while Recap is on in Labs.
 
 ### Page Header (signature)
 `PageHeader` is the shared header for secondary views: mono eyebrow, one page figure with a muted unit and caption, an optional details row, right-aligned actions, and an optional full-width row below. Calendar views (Today, Week, Month) keep the hero figure with the progress ring instead.

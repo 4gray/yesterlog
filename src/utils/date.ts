@@ -83,6 +83,19 @@ export const formatWeekRangeCompact = (weekStart: Date) => {
   return `${startMonth} ${weekStart.getDate()} – ${endMonth} ${weekEnd.getDate()}`;
 };
 
+/** Sentence-case week range for the toolbar: "Jun 15 – 21", or "Jun 29 – Jul 5" across months. */
+export const formatWeekRangeShort = (weekStart: Date) => {
+  const weekEnd = addDays(weekStart, 6);
+  const monthFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: "short" });
+  const startMonth = monthFormatter.format(weekStart);
+
+  if (weekStart.getMonth() === weekEnd.getMonth()) {
+    return `${startMonth} ${weekStart.getDate()} – ${weekEnd.getDate()}`;
+  }
+
+  return `${startMonth} ${weekStart.getDate()} – ${monthFormatter.format(weekEnd)} ${weekEnd.getDate()}`;
+};
+
 export const formatHours = (hours: number, maxFractions = 1) => {
   const safeHours = Number.isFinite(hours) ? hours : 0;
   return `${safeHours.toLocaleString(APP_LOCALE, {

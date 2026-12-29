@@ -48,7 +48,6 @@ import { useActiveWorkDrag, type DropTarget } from "./useActiveWorkDrag";
 import { useActiveWorkDock } from "./useActiveWorkDock";
 import { WeekHeader } from "./WeekHeader";
 import { WeekTimeline } from "./WeekTimeline";
-import { WeekViewStrip } from "./WeekViewStrip";
 import type { WeekViewMode } from "./useWeekViewMode";
 import type { RecurringMovePatch } from "../app/useRecurringActions";
 import { resolveRelativeSyncLabel, type AppSyncState } from "../app/syncStatus";
@@ -1070,33 +1069,21 @@ export const WeekView = ({
     <div className="view" onContextMenu={openContextMenu}>
       <WeekHeader
         weekStart={weekStart}
+        currentWeekStart={currentWeekStart}
         remainingWeekHours={weekState.remainingWeekHours}
         trackedWeekHours={weekState.trackedWeekHours}
         billableWeekHours={weekState.jiraTrackedWeekHours}
         weeklyTargetHours={weekState.weeklyTargetHours}
-        isConfigured={isConfigured}
-        syncState={syncState}
-        syncLabel={relativeSyncLabel}
-        onSync={onSync}
+        viewMode={viewMode}
+        onViewModeChange={onViewModeChange}
+        onPreviousWeek={onPreviousWeek}
+        onCurrentWeek={onCurrentWeek}
+        onNextWeek={onNextWeek}
         onAddTime={onAddTime}
         onOpenCommandPalette={onOpenCommandPalette}
         onOpenRecap={onOpenRecap}
         savedRecapCount={weekSavedRecaps.length}
         onOpenSavedRecap={() => weekSavedRecaps[0] && onOpenSavedRecap(weekSavedRecaps[0])}
-      />
-
-      <WeekViewStrip
-        weekStart={weekStart}
-        currentWeekStart={currentWeekStart}
-        syncState={syncState}
-        syncLabel={relativeSyncLabel}
-        isConfigured={isConfigured}
-        viewMode={viewMode}
-        onViewModeChange={onViewModeChange}
-        onSync={onSync}
-        onPreviousWeek={onPreviousWeek}
-        onCurrentWeek={onCurrentWeek}
-        onNextWeek={onNextWeek}
       />
 
       {viewMode === "summary" ? (
