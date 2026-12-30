@@ -448,6 +448,7 @@ export const App = () => {
     weekEndExclusiveISO: weekState.weekEndExclusiveISO,
     syncResult,
     demoSyncResult: demoScenario?.syncResult,
+    refreshOnReturn: !isBooting,
     onSyncResult: setSyncResult,
     showSuccess,
     showError

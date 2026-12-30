@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppSettings, SyncResult } from "../../shared/types";
 import { useJiraSync, type JiraSyncClient } from "./useJiraSync";
+import { RETURN_REFRESH_MS } from "./useReturnRefresh";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -64,11 +65,13 @@ function deferred<T>() {
 function Harness({
   currentSettings = settings,
   currentSyncResult,
-  demoSyncResult
+  demoSyncResult,
+  refreshOnReturn
 }: {
   currentSettings?: AppSettings;
   currentSyncResult?: SyncResult;
   demoSyncResult?: SyncResult;
+  refreshOnReturn?: boolean;
 }) {
   api = useJiraSync({
     settings: currentSettings,
@@ -77,6 +80,7 @@ function Harness({
     weekEndExclusiveISO: "2026-06-22T00:00:00.000Z",
     syncResult: currentSyncResult,
     demoSyncResult,
+    refreshOnReturn,
     client,
     saveSyncResult,
     onSyncResult,
@@ -324,5 +328,62 @@ describe("useJiraSync", () => {
     expect(saveSyncResult).toHaveBeenNthCalledWith(2, expect.objectContaining({ worklogCount: 113 }));
     expect(onSyncResult).toHaveBeenNthCalledWith(2, expect.objectContaining({ worklogCount: 113 }));
     expect(getApi().isSyncing).toBe(false);
+  });
+
+  describe("refresh on return to the window", () => {
+    const syncedAt = Date.parse("2026-06-17T10:00:00.000Z");
+    const returnAfter = async (ms: number) => {
+      vi.setSystemTime(syncedAt + ms);
+      await act(async () => void window.dispatchEvent(new Event("focus")));
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(syncedAt);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("rereads the week once it is stale, without a message", async () => {
+      const updated = syncResult({ syncedAt: "2026-06-17T10:02:01.000Z", worklogCount: 4 });
+      syncJiraWorklogs.mockResolvedValue(updated);
+      renderHarness({ currentSyncResult: syncResult(), refreshOnReturn: true });
+
+      await returnAfter(RETURN_REFRESH_MS - 1000);
+      expect(syncJiraWorklogs).not.toHaveBeenCalled();
+
+      await returnAfter(RETURN_REFRESH_MS + 1000);
+      expect(syncJiraWorklogs).toHaveBeenCalledTimes(1);
+      expect(onSyncResult).toHaveBeenCalledWith(updated);
+      expect(saveSyncResult).toHaveBeenCalledWith(updated);
+      expect(showSuccess).not.toHaveBeenCalled();
+    });
+
+    it("stays silent on failure and does not retry on every focus", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      syncJiraWorklogs.mockRejectedValue(new Error("Jira is unreachable"));
+      renderHarness({ currentSyncResult: syncResult(), refreshOnReturn: true });
+
+      await returnAfter(RETURN_REFRESH_MS + 1000);
+      await returnAfter(RETURN_REFRESH_MS + 2000);
+
+      expect(syncJiraWorklogs).toHaveBeenCalledTimes(1);
+      expect(showError).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalled();
+    });
+
+    it("does nothing while booting, in demo mode, or before Jira is connected", async () => {
+      renderHarness({ currentSyncResult: syncResult() });
+      await returnAfter(RETURN_REFRESH_MS * 2);
+      renderHarness({ demoSyncResult: syncResult(), refreshOnReturn: true });
+      await returnAfter(RETURN_REFRESH_MS * 3);
+      renderHarness({ currentSettings: { ...settings, jiraApiToken: "" }, refreshOnReturn: true });
+      await returnAfter(RETURN_REFRESH_MS * 4);
+
+      expect(syncJiraWorklogs).not.toHaveBeenCalled();
+      expect(showError).not.toHaveBeenCalled();
+    });
   });
 });

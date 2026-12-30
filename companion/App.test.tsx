@@ -1,0 +1,110 @@
+import { expect, open, test } from "nsh/test";
+
+// A Wednesday evening, on the way home.
+const evening = { clock: { time: new Date(2026, 5, 17, 18, 40) }, safeArea: { top: 47, bottom: 34 } };
+const start = async () => {
+  const app = await open("./App.tsx", evening);
+  await app.waitFor("text:Log 1h 45m");
+  return app;
+};
+
+test("a suggestion is logged in one tap and can be taken back", async () => {
+  const app = await start();
+  expect(app.texts("id:left")).toEqual(["4h 10m to log"]);
+  await app.press("text:Log 1h 45m");
+  await app.waitFor("text:Logged 1h 45m to WEB-88");
+  expect(app.texts("id:left")).toEqual(["2h 25m to log"]);
+  await app.clock!.runFor(2000);
+  await app.press("text:Undo");
+  await app.clock!.runFor(2000);
+  expect(app.texts("id:left")).toEqual(["4h 10m to log"]);
+});
+
+test("forgotten time is found by number and logged from the search", async () => {
+  const app = await start();
+  await app.press("text:Find a ticket");
+  await app.waitFor("text:Worked on, not logged");
+  await app.type("id:query", "45m 204");
+  await app.waitFor("id:log:YLOG-204");
+  expect(app.texts("id:hint")).toEqual(["45m goes to today, 16:30 – 17:15"]);
+  await app.press("id:log:YLOG-204");
+  await app.waitFor("text:Logged 45m to YLOG-204");
+});
+
+test("the rest of Jira follows my own tickets", async () => {
+  const app = await start();
+  await app.press("text:Find a ticket");
+  await app.type("id:query", "dash");
+  await app.waitFor("text:WEB-17");
+  expect(app.shows("text:Everything in Jira")).toBe(true);
+  await app.type("id:query", "zzz");
+  await app.waitFor("text:/^Nothing found/");
+});
+
+test("dragging the block moves it, dragging an edge changes its length", async () => {
+  const app = await start();
+  await app.press("text:Log time");
+  await app.waitFor("id:slot");
+  expect(app.texts("id:span")).toEqual(["12:45 – 14:30"]);
+  await app.drag("id:slot", { x: 0, y: -52 });
+  expect(app.texts("id:span")).toEqual(["11:45 – 13:30"]);
+  expect(app.texts("id:clash")).toEqual(["Overlaps YLOG-401"]);
+  await app.drag("id:slot", { x: 0, y: 26 });
+  await app.drag("id:grip:bottom", { x: 0, y: 26 });
+  expect(app.texts("id:span")).toEqual(["12:15 – 14:30"]);
+  await app.drag("id:grip:top", { x: 0, y: 26 });
+  expect(app.texts("id:span")).toEqual(["12:45 – 14:30"]);
+  await app.press("label:Previous day");
+  expect(app.texts("id:day")).toEqual(["Yesterday"]);
+});
+
+test("without a connection the entry waits, survives a restart and goes out once", async () => {
+  const app = await start();
+  await app.press("label:Settings");
+  await app.press("id:connection");
+  await app.press("label:Close");
+  await app.press("text:Log 1h 45m");
+  await app.clock!.runFor(1000);
+  await app.waitFor("text:1 entry is waiting for a connection");
+  const queue = app.storage()["demo:queue"];
+  expect(JSON.parse(queue).length).toBe(1);
+
+  const again = await open("./App.tsx", { ...evening, storage: { "demo:queue": queue } });
+  await again.clock!.runFor(3000);
+  expect(JSON.parse(again.storage()["demo:queue"])).toEqual([]);
+  expect(again.texts("id:left")).toEqual(["2h 25m to log"]);
+
+  await app.press("label:Settings");
+  await app.press("id:connection");
+  await app.press("label:Close");
+  await app.clock!.runFor(3000);
+  expect(app.shows("id:waiting")).toBe(false);
+  expect(app.count("text:WEB-88")).toBe(1);
+});
+
+test("a logged entry can be changed and deleted", async () => {
+  const app = await start();
+  await app.press("text:Rework weekly progress model");
+  await app.waitFor("text:Change entry");
+  await app.drag("id:grip:bottom", { x: 0, y: 26 });
+  await app.press("id:save");
+  await app.clock!.runFor(2000);
+  expect(app.texts("id:left")).toEqual(["3h 40m to log"]);
+  await app.press("text:Rework weekly progress model");
+  await app.press("text:Delete");
+  await app.clock!.runFor(2000);
+  expect(app.shows("text:Rework weekly progress model")).toBe(false);
+});
+
+test("a block held at the edge of the timeline keeps scrolling", async () => {
+  const app = await start();
+  await app.press("text:Log time");
+  await app.dragAndHold("id:slot", { x: 0, y: -190 });
+  const first = app.texts("id:span")[0];
+  await app.clock!.runFor(1000);
+  expect(app.texts("id:span")[0] === first).toBe(false);
+  await app.drop();
+  const last = app.texts("id:span")[0];
+  await app.clock!.runFor(1000);
+  expect(app.texts("id:span")[0]).toBe(last);
+});

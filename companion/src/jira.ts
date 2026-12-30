@@ -1,0 +1,204 @@
+import {
+  addWorklog,
+  deleteWorklog,
+  fetchAssignedTickets,
+  syncJiraActivity,
+  syncJiraWorklogs,
+  testJiraConnection,
+  updateWorklog
+} from "../../electron/jira";
+import { adfToPlainText } from "../../shared/adf";
+import type { AppSettings, JiraActivitySyncResult, JiraTicket, JiraWorklog, SyncRequest } from "../../shared/types";
+import { buildCommittedItems } from "../../src/domain/dayCalendar";
+import { buildDaySuggestions } from "../../src/domain/daySuggestions";
+import { buildDaySignals } from "../../src/domain/todaySignals";
+import { DEFAULT_SETTINGS } from "../../src/domain/week";
+import { addDays, startOfWeekMonday, toLocalDateKey } from "../../src/utils/date";
+import type { Client, Suggestion } from "./client";
+import type { Entry } from "./outbox";
+import { ticketJql, type Ticket } from "./search";
+import { minuteOf, previousDays } from "./time";
+
+export interface Login {
+  site: string;
+  email: string;
+  token: string;
+}
+
+interface RawWorklog {
+  id: string;
+  author?: { accountId?: string };
+  started: string;
+  timeSpentSeconds: number;
+  comment?: Parameters<typeof adfToPlainText>[0];
+  updated?: string;
+}
+
+const fail = (message: string, status?: number) => Object.assign(new Error(message), { status });
+
+const siteUrl = (site: string) => {
+  const trimmed = site.trim().replace(/\/+$/, "").replace(/^https?:\/\//, "");
+  return `https://${trimmed.includes(".") ? trimmed : `${trimmed}.atlassian.net`}`;
+};
+
+const toEntry = (worklog: JiraWorklog): Entry => ({
+  id: worklog.id,
+  key: worklog.issueKey,
+  title: worklog.issueSummary,
+  started: worklog.started,
+  seconds: worklog.timeSpentSeconds,
+  comment: worklog.comment,
+  updated: worklog.updated
+});
+
+const toTicket = (ticket: JiraTicket): Ticket => ({
+  key: ticket.key,
+  title: ticket.summary,
+  status: ticket.statusName,
+  mine: true
+});
+
+const weekRequest = (settings: AppSettings, weekStart: Date): SyncRequest => ({
+  settings,
+  weekKey: toLocalDateKey(weekStart),
+  weekStartISO: weekStart.toISOString(),
+  weekEndExclusiveISO: addDays(weekStart, 7).toISOString()
+});
+
+/** Jira over the desktop app's own client, plus the few reads only the phone needs. */
+export const connectJira = async (login: Login): Promise<Client> => {
+  const settings: AppSettings = {
+    ...DEFAULT_SETTINGS,
+    jiraBaseUrl: siteUrl(login.site),
+    jiraEmail: login.email.trim(),
+    jiraApiToken: login.token.trim()
+  };
+  const me = await testJiraConnection(settings);
+  if (!me.accountId) throw fail(me.message);
+
+  const read = async <T>(path: string): Promise<T> => {
+    const response = await fetch(`${settings.jiraBaseUrl}${path}`, {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Basic ${Buffer.from(`${settings.jiraEmail}:${settings.jiraApiToken}`).toString("base64")}`
+      },
+      signal: AbortSignal.timeout(20_000)
+    });
+    if (!response.ok) throw fail(`Jira answered ${response.status}.`, response.status);
+    return (await response.json()) as T;
+  };
+
+  let raw: JiraWorklog[] = [];
+
+  return {
+    name: siteUrl(login.site).replace("https://", ""),
+
+    async entries() {
+      const thisWeek = startOfWeekMonday(new Date());
+      const weeks = await Promise.all(
+        [addDays(thisWeek, -7), thisWeek].map((start) => syncJiraWorklogs(weekRequest(settings, start)))
+      );
+      raw = weeks.flatMap((week) => Object.values(week.daySummaries).flatMap((day) => day.worklogs));
+      return raw.map(toEntry);
+    },
+
+    async tickets() {
+      const { inProgress, recentlyClosed, touched = [] } = await fetchAssignedTickets({ settings });
+      return [...inProgress, ...touched, ...recentlyClosed].map(toTicket);
+    },
+
+    async suggestions() {
+      const now = new Date();
+      const todayKey = toLocalDateKey(now);
+      const activity: JiraActivitySyncResult = await syncJiraActivity(weekRequest(settings, startOfWeekMonday(now)));
+      return previousDays(todayKey, 2).flatMap((dateKey): Suggestion[] => {
+        const worklogs = raw.filter((worklog) => toLocalDateKey(new Date(worklog.started)) === dateKey);
+        return buildDaySuggestions(
+          buildDaySignals(dateKey, undefined, activity),
+          worklogs,
+          buildCommittedItems(worklogs, []),
+          dateKey === todayKey ? minuteOf(now) : undefined
+        ).flatMap((item) =>
+          item.signal?.key && !item.hasNoFreeSlot
+            ? [
+                {
+                  key: item.signal.key,
+                  title: item.signal.title,
+                  dateKey,
+                  start: item.startMin,
+                  length: item.endMin - item.startMin,
+                  reason: item.signal.sub,
+                  note: item.signal.naiveDescription
+                }
+              ]
+            : []
+        );
+      });
+    },
+
+    async find(words, projects) {
+      const jql = ticketJql(words, projects);
+      if (!jql) return [];
+      const params = new URLSearchParams({ jql, maxResults: "20", fields: "summary,status" });
+      const page = await read<{ issues?: { key: string; fields?: { summary?: string; status?: { name?: string } } }[] }>(
+        `/rest/api/3/search/jql?${params.toString()}`
+      );
+      return (page.issues ?? []).map((issue) => ({
+        key: issue.key,
+        title: issue.fields?.summary ?? "Untitled Jira issue",
+        status: issue.fields?.status?.name,
+        mine: false
+      }));
+    },
+
+    async onTicket(key, started) {
+      const from = new Date(started).getTime();
+      const params = new URLSearchParams({
+        startedAfter: String(from - 12 * 3_600_000),
+        startedBefore: String(from + 12 * 3_600_000),
+        maxResults: "1000"
+      });
+      const page = await read<{ worklogs?: RawWorklog[] }>(
+        `/rest/api/3/issue/${encodeURIComponent(key)}/worklog?${params.toString()}`
+      );
+      return (page.worklogs ?? [])
+        .filter((worklog) => worklog.author?.accountId === me.accountId)
+        .map((worklog) => ({
+          id: worklog.id,
+          key,
+          title: "",
+          started: worklog.started,
+          seconds: worklog.timeSpentSeconds,
+          comment: adfToPlainText(worklog.comment) || undefined,
+          updated: worklog.updated
+        }));
+    },
+
+    async add(entry) {
+      const result = await addWorklog({
+        settings,
+        issueKey: entry.key,
+        startedISO: entry.started,
+        timeSpentSeconds: entry.seconds,
+        comment: entry.comment
+      });
+      return result.worklogId;
+    },
+
+    async update(entry) {
+      await updateWorklog({
+        settings,
+        issueKey: entry.key,
+        worklogId: entry.id,
+        startedISO: entry.started,
+        timeSpentSeconds: entry.seconds,
+        comment: entry.comment
+      });
+    },
+
+    async remove(key, id) {
+      await deleteWorklog({ settings, issueKey: key, worklogId: id });
+    }
+  };
+};
+
