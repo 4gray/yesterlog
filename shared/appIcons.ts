@@ -11,6 +11,12 @@ export const APP_ICONS = [
   { id: "board", name: "Board" },
   { id: "planner", name: "Planner" },
   { id: "planner-dark", name: "Planner dark" },
+  { id: "clock-sage", name: "Clock sage" },
+  { id: "clock-paper", name: "Clock paper" },
+  { id: "clock-night", name: "Clock night" },
+  { id: "clock-tickets", name: "Clock tickets" },
+  { id: "dial-sage", name: "Dial sage" },
+  { id: "dial-clay", name: "Dial clay" },
   { id: "classic", name: "Classic" }
 ] as const;
 
