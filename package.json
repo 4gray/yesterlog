@@ -82,8 +82,8 @@
     ],
     "extraResources": [
       {
-        "from": "build/icon.png",
-        "to": "icon.png"
+        "from": "build/app-icons",
+        "to": "app-icons"
       }
     ],
     "directories": {

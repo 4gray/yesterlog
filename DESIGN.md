@@ -333,6 +333,9 @@ One `EmptyState` component: centered icon (`text-faint`), 13px/600 title, 12px `
 ### Theme picker
 Settings › Appearance lists all 18 themes as tiles (a mini preview drawn in the theme's own colors, its name, a mono LIGHT/DARK tag and six swatches), filtered by All / Dark / Light. Selected tiles get a signal-blue border and check. With "Follow system appearance" on, a tile fills the slot of its own mode, so one light and one dark tile are selected at once.
 
+### App icon
+The icon is the week timeline: vertical day tracks with blocks of hours, the last days still empty. Artwork is SVG on the 824px macOS grid in `src/assets/app-icons`, without text, glow or a green and orange pairing. Settings › Appearance offers every icon in `shared/appIcons.ts`; `DEFAULT_APP_ICON` is also the one in the installers. At 48px and below the default uses its three-day `-small` drawing.
+
 ### Focus
 One keyboard focus ring for every interactive control: a 2px signal-blue outline at 2px offset on `:focus-visible`, set at zero specificity so components can pull it inward (segments use -2px). Text fields use the border + halo instead.
 

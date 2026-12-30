@@ -82,7 +82,7 @@ describe("SettingsView", () => {
     });
 
     expect(markup.match(/class="theme-tile( is-selected)?"/g)).toHaveLength(18);
-    expect(markup.match(/aria-pressed="true"/g)).toHaveLength(2);
+    expect(markup.match(/class="theme-tile is-selected"/g)).toHaveLength(2);
     expect(markup).toContain("Light: Catppuccin Latte · Dark: Catppuccin Mocha");
     expect(markup).toContain('aria-checked="true"');
   });
@@ -99,7 +99,7 @@ describe("SettingsView", () => {
     });
 
     expect(markup).toContain("Nord is used everywhere.");
-    expect(markup.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(markup.match(/class="theme-tile is-selected"/g)).toHaveLength(1);
   });
 
   it("offers full-day timeline framing preferences under Tracking", () => {

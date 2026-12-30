@@ -37,8 +37,11 @@ import type {
   UpdateWorklogRequest,
   UpdateWorklogResult
 } from "../shared/types";
+import type { AppIconId } from "../shared/appIcons";
 
 interface YesterlogNativeApi {
+  getAppIcon?: () => Promise<AppIconId>;
+  setAppIcon?: (icon: AppIconId) => Promise<void>;
   testJiraConnection: (settings: AppSettings) => Promise<JiraConnectionResult>;
   testBitbucketConnection: (settings: AppSettings) => Promise<BitbucketConnectionResult>;
   syncJiraWorklogs: (request: SyncRequest) => Promise<SyncResult>;

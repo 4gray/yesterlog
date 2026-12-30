@@ -937,3 +937,37 @@ select.ai-model-select {
 div + .rail-label {
   margin-top: 16px;
 }
+
+/* --------------------------------- app icon --------------------------------- */
+.app-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+
+.app-icon-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 6px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--control);
+  color: var(--text-strong);
+  font-size: 12px;
+}
+
+.app-icon-tile:hover {
+  background: var(--control-hover);
+}
+
+.app-icon-tile.is-selected {
+  border-color: var(--blue);
+}
+
+.app-icon-tile .theme-tile-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
