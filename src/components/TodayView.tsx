@@ -16,7 +16,8 @@ import {
   buildCommittedItems,
   buildPendingRecurringItems,
   clockTimeToMinutes,
-  minutesFromMidnight
+  minutesFromMidnight,
+  startedISOForMinute
 } from "../domain/dayCalendar";
 import { buildDaySuggestions } from "../domain/daySuggestions";
 import type { ReconstructSignal } from "../domain/reconstruct";
@@ -120,6 +121,8 @@ export const TodayView = ({
         : [],
     [detectedSignals, nowMin, pendingRecurring, personalNotes, recurringEntries, suggestionsEnabled, todayWorklogs]
   );
+
+  const unplaced = ghosts.filter((item) => item.hasNoFreeSlot);
 
   const promoteGhost = (signal: ReconstructSignal, startedISO: string) =>
     onCreateAt(ghostPrefill(signal, startedISO, ticketOptions));
@@ -235,6 +238,29 @@ export const TodayView = ({
 
         <aside className="today-rail">
           <RecapCard daySummary={recapDaySummary} settings={settings} />
+          {unplaced.length > 0 && (
+            <>
+              <div className="rail-label">Suggested, no free time</div>
+              <div>
+                {unplaced.map(({ id, startMin, signal }) => (
+                  <div className="touched" key={id} title={signal!.sub}>
+                    <div className="touched-main">
+                      <span className="touched-key">{signal!.key || signal!.title}</span>
+                      <div className="touched-meta">~{formatClock(signal!.durationMinutes * 60)}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="touched-add"
+                      aria-label={`Log suggestion ${signal!.key || signal!.title}`}
+                      onClick={() => promoteGhost(signal!, startedISOForMinute(date, startMin))}
+                    >
+                      +
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
           <div className="rail-label">Touched today, not logged</div>
           <div>
             {touchedNotLogged.length === 0 ? (

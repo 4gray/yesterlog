@@ -174,6 +174,13 @@ describe("TodayView calendar", () => {
     expect(markup).toContain("Detected coding session");
   });
 
+  it("lists a suggestion with no free time in the rail instead of on the grid", () => {
+    // 8:00–9:00 is logged and it is 10:00: three hours of work cannot fit nearby.
+    const markup = renderToday([{ ...ghostSignal, startHour: 8, durationMinutes: 180 }]);
+    expect(markup).not.toContain("cal-block--ghost");
+    expect(markup).toContain("Log suggestion YLOG-500");
+  });
+
   it("hides suggestions when they are switched off", () => {
     const signals = [{ ...ghostSignal, startHour: 9, durationMinutes: 60 }];
     expect(renderToday(signals, [], [], [], { ...settings, suggestionsEnabled: false })).not.toContain("cal-block--ghost");

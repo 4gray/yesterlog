@@ -135,7 +135,10 @@ describe("WeekHeader", () => {
     renderHeader({ suggestionCount: 0, onAcceptAll });
     expect(container.querySelector(".week-accept-all")).toBeNull();
 
-    renderHeader({ suggestionCount: 6, onAcceptAll });
+    renderHeader({ suggestionCount: 0, blockedSuggestionCount: 2, onAcceptAll });
+    expect(container.querySelector(".week-accept-all")?.textContent).toBe("Review 2");
+
+    renderHeader({ suggestionCount: 6, blockedSuggestionCount: 2, onAcceptAll });
     const button = container.querySelector<HTMLButtonElement>(".week-accept-all");
     expect(button?.textContent).toBe("Accept all 6");
     act(() => button?.click());

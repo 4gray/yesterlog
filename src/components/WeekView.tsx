@@ -1132,6 +1132,7 @@ export const WeekView = ({
         savedRecapCount={weekSavedRecaps.length}
         onOpenSavedRecap={() => weekSavedRecaps[0] && onOpenSavedRecap(weekSavedRecaps[0])}
         suggestionCount={suggestionDays.reduce((sum, day) => sum + countAcceptable(day.items), 0)}
+        blockedSuggestionCount={suggestionDays.reduce((sum, day) => sum + day.items.length - countAcceptable(day.items), 0)}
         onAcceptAll={onAcceptSuggestions ? () => setAcceptScope("week") : undefined}
       />
 
@@ -1312,6 +1313,14 @@ export const WeekView = ({
           isLogging={isLogging}
           onCancel={() => setAcceptScope(null)}
           onConfirm={(entries) => void confirmSuggestions(entries)}
+          onReviewEntry={
+            onAcceptSuggestion &&
+            (({ dateKey, item }) => {
+              const date = fromLocalDateKey(dateKey);
+              setAcceptScope(null);
+              onAcceptSuggestion(date, item.signal!, startedISOForMinute(date, item.startMin));
+            })
+          }
         />
       )}
 

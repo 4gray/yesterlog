@@ -49,4 +49,23 @@ describe("AcceptSuggestionsSheet", () => {
 
     expect(onConfirm).toHaveBeenCalledWith([{ dateKey: "2026-06-15", item: items[1] }]);
   });
+
+  it("opens a blocked suggestion on its own", () => {
+    const onReviewEntry = vi.fn();
+    const blocked = { ...item("d", "YLOG-4"), hasNoFreeSlot: true };
+    act(() => {
+      root.render(
+        <AcceptSuggestionsSheet
+          days={[{ dateKey: "2026-06-15", label: "MON", items: [item("a", "YLOG-1"), blocked] }]}
+          isLogging={false}
+          onCancel={() => undefined}
+          onConfirm={() => undefined}
+          onReviewEntry={onReviewEntry}
+        />
+      );
+    });
+    expect(container.querySelector("[aria-label='Log YLOG-1 separately']")).toBeNull();
+    act(() => container.querySelector<HTMLButtonElement>("[aria-label='Log YLOG-4 separately']")!.click());
+    expect(onReviewEntry).toHaveBeenCalledWith({ dateKey: "2026-06-15", item: blocked });
+  });
 });

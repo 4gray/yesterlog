@@ -31,6 +31,8 @@ export interface WeekHeaderProps {
   onOpenSavedRecap?: () => void;
   /** Suggestions across the week; with none, the accept-all button is hidden. */
   suggestionCount?: number;
+  /** Suggestions that need a ticket or a time first: reviewable even when nothing can be accepted at once. */
+  blockedSuggestionCount?: number;
   onAcceptAll?: () => void;
 }
 
@@ -67,6 +69,7 @@ export const WeekHeader = ({
   savedRecapCount = 0,
   onOpenSavedRecap = () => undefined,
   suggestionCount = 0,
+  blockedSuggestionCount = 0,
   onAcceptAll
 }: WeekHeaderProps) => {
   const weekNumber = getIsoWeekNumber(weekStart);
@@ -151,10 +154,10 @@ export const WeekHeader = ({
             {savedRecapCount}
           </button>
         )}
-        {suggestionCount > 0 && onAcceptAll && (
+        {(suggestionCount > 0 || blockedSuggestionCount > 0) && onAcceptAll && (
           <Button size="sm" tone="accent" className="week-accept-all" onClick={onAcceptAll} title="Review every suggestion this week">
             <Sparkles size={13} strokeWidth={1.9} />
-            Accept all {suggestionCount}
+            {suggestionCount > 0 ? `Accept all ${suggestionCount}` : `Review ${blockedSuggestionCount}`}
           </Button>
         )}
         <CommandBar onOpen={onOpenCommandPalette} shortcutLabel={formatShortcut("K")} />

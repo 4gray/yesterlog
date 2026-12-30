@@ -12,7 +12,7 @@ Show detected activity (commits, PR reviews, Jira touches) as translucent sugges
 - Accepting opens the existing Add Time dialog, prefilled. Nothing is written to Jira until the user confirms there.
 - A suggestion disappears once its ticket is logged that day; one without a ticket disappears once a worklog carries its description.
 - One suggestion per ticket and day (per pull request without a ticket). Overlapping commits, PR activity, and Jira touches count once; durations are in quarter hours. A lone trace under 15 minutes is not offered.
-- A suggestion moves at most two hours from its activity, stays within the hours the day has traces for, and never passes "now". If only a smaller gap is free it shrinks, down to half its estimate; otherwise it stays off the timeline and is listed as "No free time". This replaced pushing leftovers into the evening and night.
+- A suggestion moves at most two hours from its activity, stays within the hours the day has traces for, and never passes "now". If only a smaller gap is free it shrinks, down to half its estimate; otherwise it stays off the timeline and is listed as "No free time": in Today's rail, and in Week's Summary and review sheet, where it can be logged on its own. This replaced pushing leftovers into the evening and night.
 - Settings → Tracking → Day timeline → "Suggest time entries" turns suggestions off in Today and Week. Reconstruct is unaffected.
 - Future, skipped, and non-working days get no suggestions.
 

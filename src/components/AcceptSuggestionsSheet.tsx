@@ -23,13 +23,15 @@ interface AcceptSuggestionsSheetProps {
   isLogging: boolean;
   onCancel: () => void;
   onConfirm: (entries: SuggestionEntry[]) => void;
+  /** Opens one suggestion in Add Time, for those that need a ticket or a time first. */
+  onReviewEntry?: (entry: SuggestionEntry) => void;
 }
 
 const entryId = ({ dateKey, item }: SuggestionEntry) => `${dateKey}:${item.id}`;
 const secondsOf = (item: CalendarItem) => Math.round((item.endMin - item.startMin) * 60);
 
 /** One review screen for a batch of suggestions: exactly the checked rows are written to Jira. */
-export const AcceptSuggestionsSheet = ({ days, isLogging, onCancel, onConfirm }: AcceptSuggestionsSheetProps) => {
+export const AcceptSuggestionsSheet = ({ days, isLogging, onCancel, onConfirm, onReviewEntry }: AcceptSuggestionsSheetProps) => {
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
   const selected = days
     .flatMap(({ dateKey, items }) => items.map((item) => ({ dateKey, item })))
@@ -89,7 +91,7 @@ export const AcceptSuggestionsSheet = ({ days, isLogging, onCancel, onConfirm }:
                     onChange={() => toggle(id)}
                   />
                   <span className="accept-main">
-                    <span className="quicklog-ticket-key">{[signal.key, blocked && `${blocked}: accept it separately`].filter(Boolean).join(" · ")}</span>
+                    <span className="quicklog-ticket-key">{[signal.key, blocked && blocked].filter(Boolean).join(" · ")}</span>
                     <span className="accept-description">{signal.naiveDescription}</span>
                   </span>
                   <span className="accept-meta">
@@ -98,6 +100,16 @@ export const AcceptSuggestionsSheet = ({ days, isLogging, onCancel, onConfirm }:
                       {minuteToLabel(item.startMin)}–{minuteToLabel(item.endMin)}
                     </span>
                     <span>{CONFIDENCE_LABEL[signal.confidence]}</span>
+                    {blocked && onReviewEntry && (
+                      <Button
+                        size="sm"
+                        onClick={() => onReviewEntry({ dateKey, item })}
+                        disabled={isLogging}
+                        aria-label={`Log ${signal.key || signal.title} separately`}
+                      >
+                        Log…
+                      </Button>
+                    )}
                   </span>
                 </label>
               );
