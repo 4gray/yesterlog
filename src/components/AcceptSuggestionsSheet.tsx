@@ -91,7 +91,10 @@ export const AcceptSuggestionsSheet = ({ days, isLogging, onCancel, onConfirm, o
                     onChange={() => toggle(id)}
                   />
                   <span className="accept-main">
-                    <span className="quicklog-ticket-key">{[signal.key, blocked && blocked].filter(Boolean).join(" · ")}</span>
+                    <span className="accept-title">
+                      {signal.key && <span className="quicklog-ticket-key">{signal.key}</span>}
+                      {blocked && <span className="accept-blocked">{blocked}</span>}
+                    </span>
                     <span className="accept-description">{signal.naiveDescription}</span>
                   </span>
                   <span className="accept-meta">

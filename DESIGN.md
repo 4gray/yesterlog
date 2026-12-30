@@ -303,7 +303,7 @@ There is one accent, a muted sage. It lives on the `--blue` token (the name is h
 Primary actions and the search field are pills (17px radius on a 34px control). Figures use the normal width with tabular numerals.
 
 ### Today and Month heads
-Same pattern as the week toolbar: a 44px ring, a 20px sentence-case title (weekday with the date beside it, or "June 2026"), and one 12.5px line of figures under it ("8h of 8h", then what is left; hours that still need a Jira ticket in `--owed`). No bottom border and no uppercase mono eyebrow. Month shows its two extra figures as small `--bg-soft` chips under the head. Month day cells are ring-edged cards: a gap day keeps a white card and shows its hours in `--owed`, today gets a 1.5px accent ring, upcoming days are flat `--bg-soft` cells, and weeks are separated by space, with a `--bg-wash` band behind the current week. Today timeline blocks are cards with a 3px colour bar on the left; the rail uses soft cards and a round add button on `--accent-soft`.
+Same pattern as the week toolbar: a 44px ring, a 20px sentence-case title (weekday with the date beside it, or "June 2026"), and one 12.5px line of figures under it ("8h of 8h", then what is left; hours that still need a Jira ticket in `--owed`). No bottom border and no uppercase mono eyebrow. Month shows its two extra figures as small `--bg-soft` chips under the head. Month day cells are ring-edged cards: a gap day keeps a white card and shows its hours in `--owed`, today gets a 1.5px accent ring, upcoming days are flat `--bg-soft` cells, and weeks are separated by space, with a `--bg-wash` band behind the current week. Today timeline blocks are cards tinted by the kind of time; the rail uses soft cards and a round add button on `--accent-soft`.
 
 ### Suggestions and drag
 The timelines show at most one suggestion per ticket and day, as a dashed block at its true height; a quarter hour gets one small row (`.is-tiny`) and never grows over its neighbour. A suggestion with no free time near its activity stays off the timeline.
@@ -353,4 +353,5 @@ One keyboard focus ring for every interactive control: a 2px signal-blue outline
 - **Don't** add badges, unread dots or counters to the sidebar.
 - **Don't** set prose, buttons or field captions in mono. Interface text is sentence case; only ticket keys and type badges stay in capitals.
 - **Don't** restyle a `Button` through its `className`; add a variant, size or tone instead.
+- **Don't** mark a card with a colored stripe on one edge. On the timeline the kind of time is the tint of the whole block: neutral for tickets, purple for meetings, amber for firefighting.
 - **Don't** introduce a radius that is not on the scale.

@@ -808,10 +808,17 @@
 
 .add-time-timeline-existing {
   border: none;
-  border-left: 3px solid var(--blue);
   border-radius: var(--radius-sm);
-  background: var(--bg-card);
+  background: color-mix(in srgb, white 7%, var(--bg-card));
   box-shadow: var(--ring-card);
+}
+
+.add-time-timeline-existing.is-meeting {
+  background: color-mix(in srgb, var(--purple) 16%, var(--bg-card));
+}
+
+.add-time-timeline-existing.is-fire {
+  background: color-mix(in srgb, var(--amber) 16%, var(--bg-card));
 }
 
 .add-time-timeline-existing strong {
@@ -1136,16 +1143,30 @@
 .cal-block {
   border: none;
   border-radius: var(--radius-md);
-  background: var(--bg-card);
-  box-shadow: var(--ring-card), inset 3px 0 0 var(--blue);
+  /* White lifts the block off the today wash in dark themes and leaves light ones as is. */
+  background: color-mix(in srgb, white 7%, var(--bg-card));
+  box-shadow: var(--ring-card);
 }
 
+/* The kind of time is the whole surface, never a stripe on one edge. */
 .cal-block--meeting {
-  box-shadow: var(--ring-card), inset 3px 0 0 var(--purple);
+  background: color-mix(in srgb, var(--purple) 16%, var(--bg-card));
 }
 
 .cal-block--fire {
-  box-shadow: var(--ring-card), inset 3px 0 0 var(--amber);
+  background: color-mix(in srgb, var(--amber) 16%, var(--bg-card));
+}
+
+.cal-block--accent:hover {
+  background: var(--bg-active);
+}
+
+.cal-block--meeting:hover {
+  background: color-mix(in srgb, var(--purple) 24%, var(--bg-card));
+}
+
+.cal-block--fire:hover {
+  background: color-mix(in srgb, var(--amber) 24%, var(--bg-card));
 }
 
 .cal-block--muted {

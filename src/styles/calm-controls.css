@@ -911,3 +911,29 @@ select.ai-model-select {
     flex-wrap: wrap;
   }
 }
+
+/* ---------------- suggestions that cannot be accepted as is ---------------- */
+.accept-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.accept-blocked {
+  font-size: 11.5px;
+  color: var(--owed);
+}
+
+.accept-row.is-blocked:has(input:not(:checked)) {
+  background: var(--bg-soft);
+  box-shadow: none;
+}
+
+.accept-row.is-blocked input[type="checkbox"] {
+  opacity: 0.45;
+}
+
+.touched + .rail-label,
+div + .rail-label {
+  margin-top: 16px;
+}
