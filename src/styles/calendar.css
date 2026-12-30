@@ -127,7 +127,6 @@
   gap: 2px;
   padding: 4px 9px;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--blue);
   border-radius: var(--radius-sm);
   background: var(--bg-raised);
   color: var(--text);
@@ -144,17 +143,7 @@
   background: var(--bg-active);
 }
 
-.cal-block--accent {
-  border-left-color: var(--blue);
-}
-.cal-block--meeting {
-  border-left-color: var(--purple);
-}
-.cal-block--fire {
-  border-left-color: var(--amber);
-}
 .cal-block--muted {
-  border-left-color: var(--faint);
   border-style: dashed;
   background: transparent;
 }
@@ -176,7 +165,6 @@
    click-to-confirms. The ↻ marks it as recurring; a corner ✗ skips it for the day. */
 .cal-block--recurring-pending {
   border: 1px dashed var(--purple);
-  border-left-width: 3px;
   /* Opaque tinted card: overlays the committed lane so it stays visible even when a
      worklog shares its slot, and reads as its own suggestion rather than jumbling with
      the block underneath. */

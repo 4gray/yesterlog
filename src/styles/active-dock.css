@@ -441,8 +441,6 @@
   pointer-events: none;
   overflow: hidden;
   border: 1.5px dashed var(--blue);
-  border-left-style: solid;
-  border-left-width: 3px;
   border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--blue) 17%, var(--bg-raised));
   box-shadow: var(--shadow-raised);

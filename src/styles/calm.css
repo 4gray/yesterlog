@@ -808,7 +808,6 @@
 
 .add-time-timeline-existing {
   border: none;
-  border-left: 3px solid var(--blue);
   border-radius: var(--radius-sm);
   background: var(--bg-card);
   box-shadow: var(--ring-card);
@@ -1137,15 +1136,18 @@
   border: none;
   border-radius: var(--radius-md);
   background: var(--bg-card);
-  box-shadow: var(--ring-card), inset 3px 0 0 var(--blue);
+  box-shadow: var(--ring-card);
 }
 
-.cal-block--meeting {
-  box-shadow: var(--ring-card), inset 3px 0 0 var(--purple);
+/* The kind is a soft fill over the whole block, never a stripe on its edge. */
+.cal-block--meeting,
+.add-time-timeline-existing.is-meeting {
+  background: color-mix(in srgb, var(--purple) 12%, var(--bg-card));
 }
 
-.cal-block--fire {
-  box-shadow: var(--ring-card), inset 3px 0 0 var(--amber);
+.cal-block--fire,
+.add-time-timeline-existing.is-fire {
+  background: color-mix(in srgb, var(--amber) 16%, var(--bg-card));
 }
 
 .cal-block--muted {
@@ -1155,6 +1157,7 @@
 
 .cal-block--recurring-pending {
   border: 1px dashed var(--purple);
+  background: var(--bg-card);
   box-shadow: none;
 }
 

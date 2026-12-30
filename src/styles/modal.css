@@ -650,20 +650,11 @@
   gap: 6px;
   padding: 3px 7px;
   border: 1px solid var(--border);
-  border-left: 2px solid var(--blue);
   border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--bg-raised) 78%, transparent);
   color: var(--muted);
   overflow: hidden;
   pointer-events: none;
-}
-
-.add-time-timeline-existing.is-meeting {
-  border-left-color: var(--purple);
-}
-
-.add-time-timeline-existing.is-fire {
-  border-left-color: var(--amber);
 }
 
 .add-time-timeline-existing strong,
@@ -704,7 +695,6 @@
   align-items: stretch;
   min-height: 24px;
   border: 1px solid color-mix(in srgb, var(--blue) 72%, var(--border));
-  border-left: 3px solid var(--blue);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--blue) 20%, var(--bg-raised));
   color: var(--blue-soft);
@@ -727,7 +717,6 @@
 
 .add-time-timeline-draft.is-conflict {
   border-color: var(--amber);
-  border-left-color: var(--amber);
   background: color-mix(in srgb, var(--amber) 17%, var(--bg-raised));
   color: var(--amber-soft);
 }
