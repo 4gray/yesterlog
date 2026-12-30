@@ -13,6 +13,8 @@ node companion/scanner/build.mjs            # after changing scanner/scanner.js
 nsh package companion/App.tsx --target web  # browser preview, sample data only
 ```
 
+`nsh run` does not register the `yesterlog://` link. To open a pairing link in a simulator, which has no camera, install the app with `nsh package companion/App.tsx --target ios-simulator --run`, then `xcrun simctl openurl booted '<link>'`.
+
 An iOS build also needs a [Rust toolchain](https://rustup.rs) with the `aarch64-apple-ios` and `aarch64-apple-ios-sim` targets: `ext/companion-vault` keeps the login in the Keychain.
 
 It opens with sample data. Settings connects a real Jira; entries are then really logged there.
@@ -40,4 +42,4 @@ Jira is the only shared state. The phone shows its last copy at once, reads Jira
 
 - The desktop's private notes and commit suggestions.
 - Keeping the login on Android.
-- Checks on an iPhone or Android device, including the camera and the Keychain, and against a real Jira site.
+- Checks on a real iPhone or Android device, including the camera, and against a real Jira site.

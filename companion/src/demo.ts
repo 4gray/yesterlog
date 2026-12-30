@@ -1,7 +1,7 @@
 import { toLocalDateKey } from "../../src/utils/date";
 import type { Client, Suggestion } from "./client";
 import type { Entry } from "./outbox";
-import { rankTickets, type Ticket } from "./search";
+import { rankTickets, type Ticket } from "./ticketSearch";
 import { at, shiftDay } from "./time";
 
 const TICKETS: Ticket[] = [

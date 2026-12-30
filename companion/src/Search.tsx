@@ -1,11 +1,11 @@
-import { effect, cleanup, Scroll, signal, Text, View } from "nsh";
+import { cleanup, computed, effect, linkedSignal, Scroll, signal, Text, View } from "nsh";
 import { Input } from "nsh/base";
 import checkIcon from "../assets/check.svg";
 import closeIcon from "../assets/close.svg";
 import plusIcon from "../assets/plus.svg";
 import searchIcon from "../assets/search.svg";
 import { draft, logNow, nav, selectedDay, store } from "./app";
-import { parseQuery, type Ticket } from "./search";
+import { parseQuery, type Ticket } from "./ticketSearch";
 import { dayName, duration, shiftDay, span } from "./time";
 import type { Slot } from "./timeline";
 import { color, Heading, Icon, IconButton, Notice, page, Pill, TextButton, TicketKey } from "./ui";
@@ -20,27 +20,27 @@ interface Row {
 
 export const Search = (props: { forDraft: boolean }) => {
   const text = signal("");
-  const far = signal<Ticket[]>([]);
-  const isAsking = signal(false);
-  const isUnreachable = signal(false);
-
   const query = () => parseQuery(text());
+  const asked = computed(() => {
+    const { words } = query();
+    return { words, client: store(), isLongEnough: words.some((word) => word.length > 1) };
+  });
+  // Each new question starts over.
+  const far = linkedSignal<Ticket[]>(() => (asked(), []));
+  const isUnreachable = linkedSignal(() => (asked(), false));
+  const isAsking = linkedSignal(() => asked().isLongEnough);
+
   const day = () => (query().yesterday ? shiftDay(store().todayKey(), -1) : props.forDraft ? draft()!.dateKey : selectedDay());
   const slot = () => (query().minutes ? store().slotFor(day(), query().minutes) : undefined);
 
   // My own tickets answer at once and offline; the rest of Jira follows after a short pause in typing.
   effect(() => {
-    const { words } = query();
-    const current = store();
-    far.set([]);
-    isUnreachable.set(false);
-    const isLongEnough = words.some((word) => word.length > 1);
-    isAsking.set(isLongEnough);
+    const { words, client, isLongEnough } = asked();
     if (!isLongEnough) return;
     let isStale = false;
     const timer = setTimeout(async () => {
       try {
-        const found = await current.findRemote(words);
+        const found = await client.findRemote(words);
         if (!isStale) far.set(found);
       } catch {
         if (!isStale) isUnreachable.set(true);

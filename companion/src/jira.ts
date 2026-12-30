@@ -17,7 +17,7 @@ import { DEFAULT_SETTINGS } from "../../src/domain/week";
 import { addDays, startOfWeekMonday, toLocalDateKey } from "../../src/utils/date";
 import type { Client, Suggestion } from "./client";
 import type { Entry } from "./outbox";
-import { ticketJql, type Ticket } from "./search";
+import { ticketJql, type Ticket } from "./ticketSearch";
 import { minuteOf, previousDays } from "./time";
 
 /** Typed by hand, a login has no week settings and gets the defaults. */
@@ -80,7 +80,9 @@ const settingsFor = (login: Login): AppSettings => ({
 /** Asks Jira whether the login works. */
 export const verifyLogin = async (login: Login): Promise<SavedLogin> => {
   const me = await testJiraConnection(settingsFor(login));
-  if (!me.accountId) throw fail(me.message, me.status);
+  if (!me.accountId) {
+    throw fail(me.status ? me.message : `${siteUrl(login.site).replace("https://", "")} did not answer. Check the address and your connection.`, me.status);
+  }
   return { ...login, accountId: me.accountId };
 };
 

@@ -30,6 +30,7 @@ const start = async () => {
       video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
     });
     await video.play();
+    post({ ready: true });
     look();
   } catch (error) {
     post({ problem: error?.name ?? "NotSupportedError" });

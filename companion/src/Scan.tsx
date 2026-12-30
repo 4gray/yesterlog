@@ -25,12 +25,15 @@ export const Scan = () => {
   const isOther = signal(false);
   const canOpenSettings = signal(false);
   void AppSettings.available().then(canOpenSettings.set);
+  /** Until then the web view is white. */
+  const isCameraOn = signal(false);
   let isDone = false;
 
   const onMessage = ({ data }: { data: string }) => {
     if (isDone) return;
-    const message = JSON.parse(data) as { text?: string; problem?: string };
+    const message = JSON.parse(data) as { text?: string; problem?: string; ready?: boolean };
     if (message.problem) return problem.set(message.problem);
+    if (message.ready) return isCameraOn.set(true);
     const code = parsePairingCode(message.text ?? "");
     if (!code) return isOther.set(true);
     isDone = true;
@@ -67,6 +70,11 @@ export const Scan = () => {
               onError={() => problem.set("NotSupportedError")}
               style={{ flex: 1, backgroundColor: dark.camera }}
             />
+            <If when={!isCameraOn()}>
+              <View style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, justifyContent: "center", backgroundColor: dark.camera }}>
+                <Text style={{ fontSize: 15, color: dark.muted, textAlign: "center" }}>Starting the camera…</Text>
+              </View>
+            </If>
           </If>
         </View>
         <If when={isOther()}>

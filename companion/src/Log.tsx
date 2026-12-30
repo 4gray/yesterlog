@@ -1,4 +1,4 @@
-import { PanResponder, Scroll, signal, Text, View, type ScrollRef, type ViewRef } from "nsh";
+import { keyboardFrame, PanResponder, Scroll, signal, Text, View, type ScrollRef, type ViewRef } from "nsh";
 import { Input } from "nsh/base";
 import { Haptics } from "nsh/mobile";
 import closeIcon from "../assets/close.svg";
@@ -87,7 +87,7 @@ const Timeline = (props: { value: Draft; onSlot: (slot: Slot) => void }) => {
   const slot = () => props.value.slot;
 
   return (
-    <View ref={(view) => (frame = view)} style={{ flex: 1, minHeight: 120, borderTopWidth: 1, borderColor: color.line }}>
+    <View ref={(view) => (frame = view)} style={{ flex: 1, borderTopWidth: 1, borderColor: color.line }}>
       <Scroll
         ref={(scroll) => (scroller = scroll)}
         testID="timeline"
@@ -213,9 +213,10 @@ export const Log = () => {
   };
 
   const isEdit = () => Boolean(value().editing);
+  const isWriting = () => keyboardFrame().height > 0;
   return (
     <View style={{ ...page, paddingBottom: "env(keyboard-inset-height)" }}>
-      <View style={{ flex: 1, paddingTop: 8, paddingHorizontal: 20, paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)" }}>
+      <View style={{ flex: 1, paddingTop: 8, paddingHorizontal: 20, paddingBottom: isWriting() ? 12 : "calc(env(safe-area-inset-bottom) + 12px)" }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginRight: -10 }}>
           <Text role="header" style={{ fontSize: 21, fontWeight: "600", color: color.strong }}>{isEdit() ? "Change entry" : "Log time"}</Text>
           <View style={{ flexDirection: "row" }}>
@@ -248,7 +249,8 @@ export const Log = () => {
           <Text testID="length" style={{ fontSize: 30, fontWeight: "600", letterSpacing: -0.3, color: color.strong, fontVariant: ["tabular-nums"] }}>{duration(value().slot.length)}</Text>
           <Text testID="span" style={{ fontSize: 17, fontWeight: "500", color: color.text, fontVariant: ["tabular-nums"] }}>{span(value().slot.start, value().slot.length)}</Text>
         </View>
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+        {/* Gives the timeline their room while the note is written. */}
+        <View style={{ display: isWriting() ? "none" : "flex", flexDirection: "row", gap: 8, marginTop: 8 }}>
           <Each of={CHOICES}>
             {(length) => {
               const isOn = () => value().slot.length === length();
