@@ -7,7 +7,6 @@ import { APP_ICONS, DEFAULT_APP_ICON } from "../shared/appIcons.ts";
 
 const pngToIco = pngToIcoModule.default ?? pngToIcoModule;
 const artworkDir = new URL("../src/assets/app-icons/", import.meta.url);
-const classicPath = fileURLToPath(new URL("../assets/app-icon.png", import.meta.url));
 const markSource = new URL(
   "../assets/app-icon-variants/legacy-flat/flat-cobalt-mark.png",
   import.meta.url
@@ -21,35 +20,11 @@ const appIconsDir = new URL("../build/app-icons/", import.meta.url);
 const iconsetDir = new URL("../build/icon.iconset/", import.meta.url);
 const icoPngDir = new URL("../build/ico-png/", import.meta.url);
 
-/** The previous artwork is full-bleed; it gets the same margin and corners as the drawn icons. */
-const renderClassic = async (size) => {
-  const inner = Math.round((size * 824) / 1024);
-  const radius = Math.round(inner * 0.2237);
-  const mask = Buffer.from(
-    `<svg width="${inner}" height="${inner}"><rect width="${inner}" height="${inner}" rx="${radius}" fill="#fff"/></svg>`
-  );
-  const artwork = await sharp(classicPath)
-    .resize(inner, inner)
-    .ensureAlpha()
-    .composite([{ input: mask, blend: "dest-in" }])
-    .png()
-    .toBuffer();
-  return sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([
-    { input: artwork, gravity: "centre" }
-  ]);
-};
-
 /** `edgeToEdge` drops the macOS margin for Windows, Linux and the web. */
 const renderIcon = async (id, size, outputUrl, edgeToEdge = false) => {
-  let image;
-  if (id === "classic") {
-    image = await renderClassic(1024);
-  } else {
-    const small = new URL(`${id}-small.svg`, artworkDir);
-    const file = size <= 48 && existsSync(small) ? small : new URL(`${id}.svg`, artworkDir);
-    image = sharp(fileURLToPath(file));
-  }
-  let pixels = sharp(await image.png().toBuffer());
+  const small = new URL(`${id}-small.svg`, artworkDir);
+  const file = size <= 48 && existsSync(small) ? small : new URL(`${id}.svg`, artworkDir);
+  let pixels = sharp(fileURLToPath(file));
   if (edgeToEdge) pixels = pixels.extract({ left: 80, top: 80, width: 864, height: 864 });
   await pixels.resize(size, size, { kernel: sharp.kernel.lanczos3 }).png({ compressionLevel: 9 }).toFile(fileURLToPath(outputUrl));
 };
@@ -87,6 +62,7 @@ const renderTransparentPng = async (inputPath, size, outputUrl) => {
 await mkdir(buildDir, { recursive: true });
 await mkdir(rendererAssetsDir, { recursive: true });
 await mkdir(docsAssetsDir, { recursive: true });
+await rm(appIconsDir, { recursive: true, force: true });
 await rm(linuxIconsDir, { recursive: true, force: true });
 await mkdir(linuxIconsDir, { recursive: true });
 await mkdir(appIconsDir, { recursive: true });
@@ -174,7 +150,6 @@ await writeIcns(
 for (const { id } of APP_ICONS) {
   await renderIcon(id, 512, new URL(`${id}.png`, appIconsDir));
 }
-await renderIcon("classic", 256, new URL("classic.png", artworkDir));
 
 const icoSizes = [16, 24, 32, 48, 64, 128, 256];
 const icoPngPaths = [];

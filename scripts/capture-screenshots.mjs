@@ -35,6 +35,8 @@ const parseArgs = (argv) => {
     themes: DEFAULT_THEMES,
     outDir: path.join(repoRoot, "screenshots", `v${packageJson.version}`),
     fullPage: false,
+    scale: 1,
+    clip: undefined,
     headed: false,
     baseUrl: undefined,
     reportTab: undefined,
@@ -74,6 +76,13 @@ const parseArgs = (argv) => {
       index += 1;
     } else if (arg === "--full-page") {
       options.fullPage = true;
+    } else if (arg === "--scale" && next) {
+      options.scale = Number(next);
+      if (![1, 2, 3].includes(options.scale)) throw new Error(`Invalid scale "${next}". Use 1, 2 or 3.`);
+      index += 1;
+    } else if (arg === "--clip" && next) {
+      options.clip = parseClip(next);
+      index += 1;
     } else if (arg === "--headed") {
       options.headed = true;
     } else if (arg === "--help" || arg === "-h") {
@@ -114,6 +123,15 @@ const parseViewport = (value) => {
   };
 };
 
+const parseClip = (value) => {
+  const parts = value.split(",").map(Number);
+  if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0)) {
+    throw new Error(`Invalid clip "${value}". Use X,Y,WIDTH,HEIGHT in CSS pixels.`);
+  }
+  const [x, y, width, height] = parts;
+  return { x, y, width, height };
+};
+
 const printHelp = () => {
   console.log(`Capture Yesterlog release screenshots.
 
@@ -131,6 +149,8 @@ Options:
   --out <dir>           Output directory. Default: screenshots/v${packageJson.version}
   --url <url>           Reuse an already running renderer URL instead of starting Vite
   --full-page           Capture full-page screenshots instead of the viewport
+  --scale <1|2|3>       Device pixel ratio. Default: 1
+  --clip <x,y,w,h>      Capture only this part of the viewport, in CSS pixels
   --headed              Show the browser while capturing
 `);
 };
@@ -256,7 +276,7 @@ const assertScreenshotLooksUseful = async (buffer, expectedViewport, fullPage, f
 const captureOne = async ({ browser, options, baseUrl, view, theme }) => {
   const context = await browser.newContext({
     colorScheme: theme,
-    deviceScaleFactor: 1,
+    deviceScaleFactor: options.scale,
     viewport: options.viewportSize
   });
   const page = await context.newPage();
@@ -311,8 +331,10 @@ const captureOne = async ({ browser, options, baseUrl, view, theme }) => {
     );
   }
 
-  const rawBuffer = await page.screenshot({ fullPage: options.fullPage });
-  await assertScreenshotLooksUseful(rawBuffer, options.viewportSize, options.fullPage, filePath);
+  const rawBuffer = await page.screenshot(options.clip ? { clip: options.clip } : { fullPage: options.fullPage });
+  const { width, height } = options.clip ?? options.viewportSize;
+  const expectedSize = { width: width * options.scale, height: height * options.scale };
+  await assertScreenshotLooksUseful(rawBuffer, expectedSize, options.fullPage, filePath);
   // Compress to a palette PNG (pngquant-style): flat UI screenshots quantize with no
   // visible loss, keeping the committed docs/release-notes images small.
   const compressed = await sharp(rawBuffer)

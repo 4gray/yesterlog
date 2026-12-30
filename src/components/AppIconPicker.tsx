@@ -2,10 +2,9 @@ import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { APP_ICONS, DEFAULT_APP_ICON, type AppIconId } from "../../shared/appIcons";
 import { nativeApi } from "../api/native";
-import classicIcon from "../assets/app-icons/classic.png";
 
 const artwork = import.meta.glob<string>("../assets/app-icons/*.svg", { eager: true, query: "?url", import: "default" });
-const artworkFor = (id: AppIconId) => (id === "classic" ? classicIcon : artwork[`../assets/app-icons/${id}.svg`]);
+const artworkFor = (id: AppIconId) => artwork[`../assets/app-icons/${id}.svg`];
 
 /** Settings › Appearance: the icon of the running app, kept by the main process. */
 export const AppIconPicker = () => {

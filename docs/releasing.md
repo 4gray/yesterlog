@@ -123,6 +123,15 @@ npm run screenshots -- --seed blog-1 --today 2026-06-17 --viewport 1600x1000
 npm run screenshots -- --views week,reports,recap --themes dark --out screenshots/blog-1
 ```
 
+The landing page (`docs/index.html`) has its own pictures and its own demo week, where only Tuesday is empty:
+
+```bash
+npm run screenshots -- --seed landing --today 2026-06-19 --views week --viewport 1360x780 --scale 2 --out docs/media/landing
+npm run screenshots -- --seed landing --today 2026-06-19 --views week --viewport 1360x780 --scale 2 --clip 204,78,452,462 --out docs/media/landing/phone
+```
+
+Keep `docs/screenshots/v<version>/` as published: release notes link to those files.
+
 The script uses in-memory demo data and writes PNGs to the configured output
 directory.
 

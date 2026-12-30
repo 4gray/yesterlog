@@ -3,271 +3,293 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yesterlog — fill the Jira worklog for the days you forgot</title>
+<title>Yesterlog: fill the Jira worklog for the days you forgot</title>
 <meta name="description" content="Yesterlog is a free, open-source desktop app that fills your Jira worklog for the days you forgot, rebuilt from your Jira history, commits and pull-request reviews. Everything stays on your laptop.">
-<meta name="theme-color" content="#131210">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ecebe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181715" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="app-icon.png" type="image/png">
-<meta property="og:title" content="Yesterlog — It’s Friday. Tuesday is still empty.">
+<meta property="og:title" content="Yesterlog: It’s Friday. Tuesday is still empty.">
 <meta property="og:description" content="Rebuild the days you forgot from Jira, commits and pull-request reviews, then log them. Free, open source, no server.">
 <meta property="og:type" content="website">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-html{color-scheme:dark;background:#131210}
-body{margin:0;background:#131210}
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+/* Same values as src/styles/base.css; light and dark follow the system. */
+:root{
+  color-scheme:light dark;
+  --window:#ecebe6;--sheet:#f8f7f4;--card:#fff;--soft:#efeee9;--track:#e6e4de;--wash:#e3ebe2;
+  --bright:#1f1e1b;--text:#45433d;--muted:#65635c;--line:#e0ddd6;
+  --accent:#4f6b55;--accent-hover:#435c49;--on-accent:#fff;--accent-light:#b9cdbd;--on-light:#28352b;
+  --review:#ece6f7;--review-text:#6a45c0;--amber:#8f5f10;
+  --shadow:0 1px 2px rgba(40,38,30,.05),0 12px 32px -16px rgba(40,38,30,.18);
+}
+@media (prefers-color-scheme:dark){:root{
+  --window:#181715;--sheet:#201f1c;--card:#2a2926;--soft:#262522;--track:#2e2d29;--wash:#232a24;
+  --bright:#f3f1ec;--text:#cfccc6;--muted:#a8a59d;--line:#33312d;
+  --accent:#a9c4ad;--accent-hover:#bbd2be;--on-accent:#18201a;--accent-light:#4f6b55;--on-light:#eef3ee;
+  --review:#322c40;--review-text:#bda6f5;--amber:#edc488;
+  --shadow:0 1px 2px rgba(0,0,0,.2),0 16px 40px -20px rgba(0,0,0,.6);
+}}
 *{box-sizing:border-box}
-a{color:#e9e7e3}a:hover{color:#f5f3f0}
-::selection{background:#4f7cff;color:#0e0d09}
-a:focus-visible{outline:2px solid #8fb0ff;outline-offset:3px;border-radius:6px}
-.hatch{background:repeating-linear-gradient(135deg,#e0a44a 0 3px,transparent 3px 7px)}
-.timesheet{background-image:linear-gradient(to right,rgba(245,243,240,.06) 1px,transparent 1px),linear-gradient(to bottom,rgba(245,243,240,.045) 1px,transparent 1px);background-size:20% 100%,100% 64px;background-position:-1px 0,0 -1px;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%)}
-.timesheet-up{background-image:linear-gradient(to right,rgba(143,176,255,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(143,176,255,.05) 1px,transparent 1px);background-size:20% 100%,100% 64px;background-position:-1px 0,0 -1px;-webkit-mask-image:linear-gradient(to top,#000 0%,#000 40%,transparent 100%);mask-image:linear-gradient(to top,#000 0%,#000 40%,transparent 100%)}
-#download a:hover{border-color:#4a5578 !important}
-.hatch-soft{background:repeating-linear-gradient(135deg,rgba(224,164,74,.55) 0 3px,transparent 3px 7px)}
-@media (max-width:480px){.nav-links{gap:14px!important}.nav-label{display:none}}
-.mobile-only{display:none!important}
+html{background:var(--window);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--window);color:var(--text);font:17px/1.6 Archivo,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2,h3,strong{color:var(--bright)}
+h1,h2{font-weight:640;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(42px,5.4vw,66px);line-height:1.04}
+h2{font-size:clamp(31px,3.5vw,44px);line-height:1.1}
+h3{font-size:18px;font-weight:620;letter-spacing:-.01em;line-height:1.35}
+p{text-wrap:pretty}
+a{color:inherit}
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:.93em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.muted{color:var(--muted)}
+.brand{flex:none}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:64px;align-items:center}
+
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 18px;border:0;border-radius:999px;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;background:var(--accent);color:var(--on-accent);transition:background-color .15s}
+.pill:hover{background:var(--accent-hover)}
+.pill.is-quiet{background:var(--track);color:var(--bright)}
+.pill.is-large{min-height:52px;padding:0 26px;font-size:17px}
+
+.nav{display:flex;align-items:center;gap:12px;padding-top:20px;padding-bottom:20px}
+.logo{display:flex;align-items:center;gap:11px;margin-right:auto;text-decoration:none;color:var(--bright);font-size:18px;font-weight:640;letter-spacing:-.015em}
+.logo img{display:block;width:32px;height:32px}
+.nav-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;font-size:15px;text-decoration:none}
+.nav-link:hover{background:var(--track);color:var(--bright)}
+
+.hero{padding-top:72px;padding-bottom:104px}
+.hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:26px}
+.lead{font-size:20px;line-height:1.5;max-width:32em}
+.cta{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.cta .muted{font-size:15px}
+.note{gap:12px;align-items:flex-start;padding:16px 18px;border-radius:16px;background:var(--sheet);font-size:16px;line-height:1.5}
+
+.sheet{background:var(--sheet);border-radius:24px;box-shadow:var(--shadow)}
+.week{padding:24px}
+.week-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:0 4px 18px;font-size:15px}
+.week-head strong{font-size:19px;font-weight:640;letter-spacing:-.015em}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.day{display:flex;flex-direction:column;padding:10px 6px 6px;border-radius:16px;font-size:14px;line-height:1.4;min-width:0}
+.day.is-today{background:var(--wash)}
+.day-name,.day-total{padding:0 4px}
+.day-name{color:var(--muted);white-space:nowrap}
+.day-name b{color:var(--bright);font-weight:620}
+.day-total{font-weight:600;color:var(--bright);font-variant-numeric:tabular-nums}
+.is-gap:not(.is-filled) .day-total{color:var(--amber)}
+.track{--hour:29px;display:flex;flex-direction:column;gap:3px;height:calc(var(--hour)*8);margin-top:10px;border-radius:11px;background:var(--track)}
+.block{display:block;height:calc(var(--hour)*var(--h) - 1.5px);padding:6px 8px;border-radius:11px;overflow:hidden;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11px;line-height:1.5;white-space:nowrap;}
+.b-solid{background:var(--accent);color:var(--on-accent)}
+.b-light{background:var(--accent-light);color:var(--on-light)}
+.b-found{background:var(--accent);color:var(--on-accent);opacity:0;transform:scaleY(.6);transform-origin:top;transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.is-filled .b-found{opacity:1;transform:none}
+.b-found:nth-child(2){background:var(--accent-light);color:var(--on-light)}
+.is-filled .b-found:nth-child(2){transition-delay:.12s}
+.is-filled .b-found:nth-child(3){transition-delay:.24s}
+.week-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:10px 10px 10px 18px;border-radius:18px;background:var(--soft);font-size:15px;line-height:1.4;min-height:60px}
+.week-foot .pill{flex:none;min-width:118px}
+
+.rebuild{padding:80px 72px;border-radius:32px}
+.copy{display:flex;flex-direction:column;gap:20px;max-width:30em}
+.copy .muted{font-size:16px}
+.timeline{display:flex;flex-direction:column;gap:8px}
+.timeline-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:10px;font-size:15px}
+.slot{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px}
+.slot time{padding-top:14px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-content:start;padding:14px 18px;border-radius:16px;background:var(--card);box-shadow:0 1px 2px rgba(40,38,30,.07);font-size:16px;line-height:1.45;color:var(--bright)}
+.entry .code{color:var(--accent);font-size:14px}
+.entry .length{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.entry .wide{grid-column:1/-1}
+.entry .muted{font-size:15px}
+.entry.is-review{background:var(--review);box-shadow:none}
+.entry.is-review .code{color:var(--review-text)}
+.entry.is-gap-slot{background:var(--soft);box-shadow:none;color:var(--muted)}
+
+.every-week{padding-top:112px;padding-bottom:112px}
+.every-week h2{margin-bottom:40px}
+.shot{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 0 0 1px var(--line),var(--shadow)}
+.points{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:32px 48px;margin-top:44px}
+.points p{margin-top:8px;font-size:16px;color:var(--muted)}
+
+.private{padding-bottom:112px}
+.private dl{padding:10px}
+.private dl div{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:15px 18px;border-radius:14px}
+.private dl div:nth-child(odd){background:var(--soft)}
+.private dt{color:var(--bright);font-weight:560}
+.private dd{color:var(--muted);font-size:16px;text-align:right}
+
+.get{padding:72px;border-radius:32px;background:var(--wash)}
+.get>p{margin-top:12px}
+.os-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin:32px 0 28px}
+.os{display:flex;align-items:center;gap:14px;min-height:72px;padding:0 22px;border-radius:18px;background:var(--card);color:var(--bright);text-decoration:none;transition:background-color .15s}
+.os:hover{background:var(--sheet)}
+.os-name{font-size:18px;font-weight:620}
+.os-file{margin-left:auto;font-size:15px;color:var(--muted)}
+.foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:32px;padding-bottom:56px;font-size:15px;color:var(--muted)}
+.foot .nav-link{margin-left:auto;margin-right:-14px}
+
 /* Phones can't install a desktop app: swap the download buttons for a plain note. */
-@media (max-width:640px){.desktop-only{display:none!important}.mobile-only{display:flex!important}}
+.mobile-only{display:none!important}
+@media (max-width:640px){
+  .desktop-only{display:none!important}
+  .mobile-only{display:flex!important}
+  .wrap{padding-left:20px;padding-right:20px}
+  .bleed{padding-left:8px;padding-right:8px}
+  .hero{padding-top:36px;padding-bottom:72px}
+  .split{gap:44px}
+  .lead{font-size:18px}
+  .week{margin:0 -8px;padding:18px 12px 12px}
+  .days{gap:2px}
+  .day{padding:8px 4px 4px;font-size:13px}
+  .day-name,.day-total{padding:0 2px}
+  .track{--hour:24px}
+  .block span{display:none}
+  .rebuild,.get{padding:44px 20px 28px;border-radius:26px}
+  .slot{grid-template-columns:44px minmax(0,1fr);gap:6px}
+  .entry{padding:13px 15px}
+  .every-week,.private{padding-top:80px;padding-bottom:80px}
+  .private{padding-top:0}
+  .private dl{margin:0 -8px}
+  .shot{border-radius:22px}
+}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div style="background: #131210; color: #e9e7e3; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; -webkit-font-smoothing: antialiased; min-height: 100%">
+<header class="wrap nav">
+  <a class="logo" href="#top"><img src="app-icon.png" alt="" width="32" height="32">Yesterlog</a>
+  <a class="nav-link" href="https://github.com/4gray/yesterlog"><svg class="brand" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a>
+  <a class="pill desktop-only" href="#download">Download</a>
+</header>
 
-  <!-- NAV + HERO sit on a faint timesheet: five day columns, hour rows -->
-  <div style="position: relative; isolation: isolate">
-  <div class="timesheet" aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; pointer-events: none"></div>
-  <!-- NAV -->
-  <header style="max-width: 1160px; margin: 0 auto; padding: 22px 32px; display: flex; align-items: center; gap: 24px">
-    <a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none">
-      <img src="app-icon.png" alt="" width="28" height="28" style="width: 28px; height: 28px; border-radius: 7px; display: block">
-      <span style="font-family: 'Schibsted Grotesk', -apple-system, system-ui, sans-serif; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; color: #f5f3f0">Yesterlog</span>
-    </a>
-    <nav aria-label="Primary" class="nav-links" style="margin-left: auto; display: flex; align-items: center; gap: 22px">
-      <a aria-label="GitHub" href="https://github.com/4gray/yesterlog" style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #9d9b95; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="flex: none; color: #cfccc6"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg><span class="nav-label">GitHub</span></a>
-      <a href="#download" class="desktop-only" style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: #0e0d09; background: #f5f3f0; text-decoration: none; padding: 9px 16px; border-radius: 9px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"></path></svg>Download</a>
-    </nav>
-  </header>
-
-  <!-- HERO: the empty Tuesday -->
-  <section id="top" style="max-width: 1160px; margin: 0 auto; padding: 72px 32px 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 64px; align-items: center">
-    <div style="display: flex; flex-direction: column; gap: 28px; min-width: 0">
-      <h1 style="margin: 0; font-family: 'Schibsted Grotesk', -apple-system, system-ui, sans-serif; font-weight: 800; font-size: clamp(42px, 5.6vw, 68px); line-height: 1.02; letter-spacing: -0.035em; color: #f5f3f0; text-wrap: balance">It’s Friday. Tuesday is still empty.</h1>
-      <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #cfccc6; max-width: 34em; text-wrap: pretty">Yesterlog fills your Jira worklog for the days you forgot, rebuilt from your Jira history, commits and pull‑request reviews. Everything stays on your laptop.</p>
-      <div style="display: flex; align-items: center; gap: 22px; flex-wrap: wrap">
-        <a href="#download" class="desktop-only" style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 11px; background: #4f7cff; color: #0e0d09; font-weight: 650; font-size: 16px; text-decoration: none">
-          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"></path></svg>
-          Download free
-        </a>
-        <span class="desktop-only" style="font-size: 14px; color: #9d9b95">macOS, Windows, Linux. Open source, no account.</span>
-        <p class="mobile-only" style="margin: 0; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid #2c2a26; border-radius: 12px; background: #191816; font-size: 15px; line-height: 1.5; color: #cfccc6">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8fb0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M2 20h20"></path></svg>
-          <span><strong style="color: #f5f3f0; font-weight: 650">Desktop app.</strong> Open this page on your Mac, Windows or Linux computer to download it. Free, open source, no account.</span>
-        </p>
+<main>
+  <section id="top" class="wrap hero split">
+    <div class="hero-copy">
+      <h1>It’s Friday. Tuesday is still empty.</h1>
+      <p class="lead">Yesterlog fills your Jira worklog for the days you forgot, rebuilt from your Jira history, commits and pull-request reviews. Everything stays on your laptop.</p>
+      <div class="cta desktop-only">
+        <a class="pill is-large" href="#download"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"/></svg>Download free</a>
+        <span class="muted">macOS, Windows, Linux. Open source, no account.</span>
       </div>
+      <p class="note mobile-only"><span><strong>Desktop app.</strong> Open this page on your Mac, Windows or Linux computer to download it. Free, open source, no account.</span></p>
     </div>
 
-    <!-- The week, drawn in the app's own language -->
-    <figure aria-label="A week in Yesterlog with Tuesday not logged" style="margin: 0; min-width: 0; background: #191816; border: 1px solid #2c2a26; border-radius: 16px; padding: 22px 22px 20px">
-      <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 16px; border-bottom: 1px solid #2c2a26">
-        <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #9d9b95">Jun 15–19</span>
-        <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #edc488">15h 30m to log</span>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding-top: 18px">
-        <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-          <span style="font-size: 12px; color: #9d9b95">Mon</span>
-          <span style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; color: #f5f3f0">15</span>
-          <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #7fe3b6">8h 0m</span>
-          <div style="display: flex; gap: 3px; height: 8px">
-            <span style="flex: 3; background: #5b8cff; border-radius: 3px"></span>
-            <span style="flex: 2; background: #3bb7a8; border-radius: 3px"></span>
-            <span style="flex: 3; background: #9d7bf0; border-radius: 3px"></span>
-          </div>
+    <!-- The week as the app icon draws it: a column per day, a block per ticket. -->
+    <figure class="sheet week" id="week" aria-label="A week in Yesterlog where Tuesday has nothing logged">
+      <div class="week-head"><strong>Jun 15 – 19</strong><span class="muted"><span id="week-total">26h</span> of 40h</span></div>
+      <div class="days">
+        <div class="day">
+          <span class="day-name">Mon <b>15</b></span>
+          <span class="day-total">8h</span>
+          <div class="track"><span class="block b-solid" style="--h:3"><span>YLOG-204</span></span><span class="block b-light" style="--h:2"><span>OPS-77</span></span><span class="block b-solid" style="--h:3"><span>UX-31</span></span></div>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-          <span style="font-size: 12px; color: #edc488">Tue</span>
-          <span style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; color: #f5f3f0">16</span>
-          <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #edc488">0h 0m</span>
-          <div class="hatch" style="height: 8px; border-radius: 3px"></div>
+        <div class="day is-gap">
+          <span class="day-name">Tue <b>16</b></span>
+          <span class="day-total" id="tue-total">0h</span>
+          <div class="track"><span class="block b-found" style="--h:2.5"><span>YLOG-204</span></span><span class="block b-found" style="--h:1.25"><span>WEB-88</span></span><span class="block b-found" style="--h:2.75"><span>PAY-142</span></span></div>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-          <span style="font-size: 12px; color: #9d9b95">Wed</span>
-          <span style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; color: #f5f3f0">17</span>
-          <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #cfccc6">5h 30m</span>
-          <div style="display: flex; gap: 3px; height: 8px">
-            <span style="flex: 3; background: #e87f9b; border-radius: 3px"></span>
-            <span style="flex: 2.5; background: #5b8cff; border-radius: 3px"></span>
-            <span class="hatch-soft" style="flex: 2.5; border-radius: 3px"></span>
-          </div>
+        <div class="day">
+          <span class="day-name">Wed <b>17</b></span>
+          <span class="day-total">8h</span>
+          <div class="track"><span class="block b-light" style="--h:3.5"><span>YLOG-401</span></span><span class="block b-solid" style="--h:4.5"><span>WEB-88</span></span></div>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-          <span style="font-size: 12px; color: #9d9b95">Thu</span>
-          <span style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; color: #f5f3f0">18</span>
-          <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #7fe3b6">8h 0m</span>
-          <div style="display: flex; gap: 3px; height: 8px">
-            <span style="flex: 4; background: #3ecf8e; border-radius: 3px"></span>
-            <span style="flex: 4; background: #5b8cff; border-radius: 3px"></span>
-          </div>
+        <div class="day">
+          <span class="day-name">Thu <b>18</b></span>
+          <span class="day-total">8h</span>
+          <div class="track"><span class="block b-solid" style="--h:4"><span>YLOG-204</span></span><span class="block b-light" style="--h:1.5"><span>DOC-19</span></span><span class="block b-solid" style="--h:2.5"><span>OPS-77</span></span></div>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-          <span style="font-size: 12px; color: #8fb0ff">Today</span>
-          <span style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; color: #8fb0ff">19</span>
-          <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #cfccc6">2h 0m</span>
-          <div style="display: flex; gap: 3px; height: 8px">
-            <span style="flex: 2; background: #5b8cff; border-radius: 3px"></span>
-            <span style="flex: 6; background: #2c2a26; border-radius: 3px"></span>
-          </div>
+        <div class="day is-today">
+          <span class="day-name">Fri <b>19</b></span>
+          <span class="day-total">2h</span>
+          <div class="track"><span class="block b-light" style="--h:2"><span>YLOG-401</span></span></div>
         </div>
       </div>
-      <figcaption style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #2c2a26; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #cfccc6">
-        <span class="hatch" aria-hidden="true" style="width: 22px; height: 8px; border-radius: 3px; flex: none"></span>
-        Hatched time is time you worked but never logged.
-      </figcaption>
+      <figcaption class="week-foot"><span id="week-note" aria-live="polite">Your commits and reviews hold 6.5h for Tuesday.</span><button class="pill" id="fill" type="button" hidden>Log Tuesday</button></figcaption>
     </figure>
   </section>
+
+  <div class="wrap bleed">
+    <section class="sheet rebuild split">
+      <div class="copy">
+        <h2>Rebuild Tuesday from what you already did.</h2>
+        <p>Your commits, the pull requests you reviewed and the time already in Jira land on a 09:00 to 18:00 timeline. Drag them into place, fix a duration, log the day.</p>
+        <p class="muted">It works without AI. If you want written descriptions, Ollama drafts them on your machine, or the Claude and Codex CLIs do it with your own login.</p>
+      </div>
+      <figure class="timeline" aria-label="Tuesday rebuilt on a timeline">
+        <div class="timeline-head"><strong>Tue, Jun 16</strong><span class="muted">6h 30m of 8h placed</span></div>
+        <div class="slot"><time>09:30</time><div class="entry" style="min-height:112px"><span class="code">YLOG-204</span><span class="length">2h 30m</span><span class="wide">Rework weekly progress</span><span class="wide muted">5 commits in explorer-web</span></div></div>
+        <div class="slot"><time>12:00</time><div class="entry is-gap-slot"><span>No signals for an hour</span><span class="muted">Add by hand</span></div></div>
+        <div class="slot"><time>13:00</time><div class="entry is-review"><span class="code">WEB-88</span><span class="length">1h 15m</span><span class="wide">Reviewed PR #221, 12 comments</span></div></div>
+        <div class="slot"><time>14:30</time><div class="entry" style="min-height:120px"><span class="code">PAY-142</span><span class="length">2h 45m</span><span class="wide">Replace token copy</span><span class="wide muted">4 commits in explorer-web</span></div></div>
+      </figure>
+    </section>
   </div>
 
-  <!-- RECONSTRUCT: the signature -->
-  <section style="border-top: 1px solid #2c2a26; background: #191816">
-    <div style="max-width: 1160px; margin: 0 auto; padding: 96px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 64px; align-items: start">
-      <div style="display: flex; flex-direction: column; gap: 22px; min-width: 0; max-width: 30em">
-        <h2 style="margin: 0; font-family: 'Schibsted Grotesk', -apple-system, system-ui, sans-serif; font-weight: 800; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.06; letter-spacing: -0.03em; color: #f5f3f0; text-wrap: balance">Rebuild Tuesday from what you already did.</h2>
-        <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #cfccc6; text-wrap: pretty">Your commits, the pull requests you reviewed and the time already in Jira land on a 09:00–18:00 timeline. Drag them into place, fix a duration, log the day.</p>
-        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9d9b95; text-wrap: pretty">It works without AI. If you want written descriptions, Ollama drafts them on your machine, or the Claude and Codex CLIs do it with your own login.</p>
-      </div>
-
-      <figure aria-label="Reconstructed Tuesday on a timeline" style="margin: 0; min-width: 0; background: #131210; border: 1px solid #2c2a26; border-radius: 16px; padding: 20px">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px 16px">
-          <span style="font-size: 15px; font-weight: 600; color: #f5f3f0">Tue, Jun 16</span>
-          <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #9d9b95">6h 45m of 8h placed</span>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 8px">
-          <div style="display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px; align-items: stretch">
-            <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: #9d9b95; padding-top: 12px">09:30</span>
-            <div style="border: 1px solid #2c2a26; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; gap: 12px; background: #191816">
-              <span style="font-size: 14px; color: #cfccc6">Daily standup</span>
-              <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: #9d9b95; white-space: nowrap">15m · local event</span>
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px">
-            <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: #9d9b95; padding-top: 14px">10:00</span>
-            <div style="border: 1px solid #2c2a26; border-radius: 10px; padding: 14px; min-height: 96px; display: flex; flex-direction: column; gap: 6px; background: rgba(91,140,255,.1)">
-              <div style="display: flex; justify-content: space-between; gap: 12px">
-                <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #8fb0ff">YLOG‑204</span>
-                <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #e9e7e3">2h 30m</span>
-              </div>
-              <span style="font-size: 14px; color: #e9e7e3">Rework weekly progress for skipped days</span>
-              <span style="font-size: 13px; color: #9d9b95">3 commits in explorer‑web</span>
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px">
-            <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: #9d9b95; padding-top: 14px">13:30</span>
-            <div style="border: 1px solid #2c2a26; border-radius: 10px; padding: 14px; min-height: 64px; display: flex; flex-direction: column; gap: 6px; background: rgba(157,123,240,.1)">
-              <div style="display: flex; justify-content: space-between; gap: 12px">
-                <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #bda6f5">WEB‑88</span>
-                <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #e9e7e3">1h 15m</span>
-              </div>
-              <span style="font-size: 14px; color: #e9e7e3">Reviewed PR #221 · 12 comments</span>
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px">
-            <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: #9d9b95; padding-top: 14px">14:45</span>
-            <div style="border: 1px solid #2c2a26; border-radius: 10px; padding: 14px; min-height: 76px; display: flex; flex-direction: column; gap: 6px; background: rgba(62,207,142,.08)">
-              <div style="display: flex; justify-content: space-between; gap: 12px">
-                <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #7fe3b6">OPS‑77</span>
-                <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #e9e7e3">2h 45m</span>
-              </div>
-              <span style="font-size: 14px; color: #e9e7e3">Already logged in Jira, kept as is</span>
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px">
-            <span style="font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12px; color: #9d9b95; padding-top: 14px">17:30</span>
-            <div style="border: 1px dashed #5a574f; border-radius: 10px; padding: 14px; display: flex; justify-content: space-between; gap: 12px; align-items: center">
-              <span style="font-size: 14px; color: #edc488">No signals for 30 minutes</span>
-              <span style="font-size: 13px; color: #9d9b95">add by hand</span>
-            </div>
-          </div>
-        </div>
-      </figure>
+  <section class="wrap every-week">
+    <h2>Then keep every week honest.</h2>
+    <picture>
+      <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="media/landing/phone/dark-week.png" width="904" height="924">
+      <source media="(max-width: 640px)" srcset="media/landing/phone/light-week.png" width="904" height="924">
+      <source media="(prefers-color-scheme: dark)" srcset="media/landing/dark-week.png">
+      <img class="shot" src="media/landing/light-week.png" width="2720" height="1560" loading="lazy" alt="The Yesterlog week view: Monday, Wednesday and Thursday are logged in full, Tuesday shows 0h with three suggested entries ready to accept">
+    </picture>
+    <div class="points">
+      <div><h3>Accept what it found</h3><p>Suggestions from your commits and reviews wait at the top of the day. Take them one by one, or all at once.</p></div>
+      <div><h3>Drag a ticket onto a day</h3><p>Your active tickets sit under the week. Drop one on a day, set the time, and it becomes a Jira worklog with your note.</p></div>
+      <div><h3>See every short day</h3><p>Week and Month mark the days under target, so nothing is left to find at the end of the month.</p></div>
     </div>
   </section>
 
-  <!-- THE WEEK: real product -->
-  <section style="max-width: 1160px; margin: 0 auto; padding: 104px 32px 96px; display: flex; flex-direction: column; gap: 48px">
-    <h2 style="margin: 0; max-width: 18em; font-family: 'Schibsted Grotesk', -apple-system, system-ui, sans-serif; font-weight: 800; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.06; letter-spacing: -0.03em; color: #f5f3f0; text-wrap: balance">Then keep every week honest.</h2>
-    <img src="screenshots/v4.0.0/dark-week.png" width="1440" height="1000" loading="lazy" alt="Yesterlog week view: five days with logged hours per ticket, a hatched bar on days with time left to log, and the active tickets underneath" style="display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid #2c2a26">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 40px">
-      <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid #2c2a26">
-        <h3 style="margin: 0; font-size: 18px; font-weight: 650; color: #f5f3f0">Log in two clicks</h3>
-        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9d9b95">Pick the ticket, pick 30m, 1h or 2h. It becomes a Jira worklog with your note.</p>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid #2c2a26">
-        <h3 style="margin: 0; font-size: 18px; font-weight: 650; color: #f5f3f0">See every short day</h3>
-        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9d9b95">Week and Month mark the days under target and jump you to the next one.</p>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid #2c2a26">
-        <h3 style="margin: 0; font-size: 18px; font-weight: 650; color: #f5f3f0">Recap without rereading Jira</h3>
-        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9d9b95">Turn a week or a quarter into a standup, a manager update or review notes, with every source attached.</p>
-      </div>
-    </div>
+  <section class="wrap private split">
+    <h2>There is no Yesterlog server.</h2>
+    <dl class="sheet">
+      <div><dt>Your Jira site</dt><dd>direct, with your API token</dd></div>
+      <div><dt>Bitbucket</dt><dd>optional, read-only</dd></div>
+      <div><dt>An AI provider</dt><dd>optional, off by default</dd></div>
+      <div><dt>Analytics, accounts</dt><dd>none</dd></div>
+    </dl>
   </section>
 
-  <!-- PRIVACY: one statement -->
-  <section style="border-top: 1px solid #2c2a26">
-    <div style="max-width: 1160px; margin: 0 auto; padding: 96px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 56px; align-items: start">
-      <h2 style="margin: 0; font-family: 'Schibsted Grotesk', -apple-system, system-ui, sans-serif; font-weight: 800; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.06; letter-spacing: -0.03em; color: #f5f3f0; text-wrap: balance">There is no Yesterlog server.</h2>
-      <dl style="margin: 0; display: flex; flex-direction: column; gap: 0">
-        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 14px 0; border-bottom: 1px solid #2c2a26">
-          <dt style="font-size: 15px; color: #e9e7e3">Your Jira site</dt>
-          <dd style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #9d9b95">direct, with your API token</dd>
-        </div>
-        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 14px 0; border-bottom: 1px solid #2c2a26">
-          <dt style="font-size: 15px; color: #e9e7e3">Bitbucket</dt>
-          <dd style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #9d9b95">optional, read‑only</dd>
-        </div>
-        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 14px 0; border-bottom: 1px solid #2c2a26">
-          <dt style="font-size: 15px; color: #e9e7e3">An AI provider</dt>
-          <dd style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #9d9b95">optional, off by default</dd>
-        </div>
-        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 14px 0">
-          <dt style="font-size: 15px; color: #e9e7e3">Analytics, accounts</dt>
-          <dd style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #9d9b95">none</dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
-  <!-- DOWNLOAD + FOOTER: the page closes the way it opens, on the timesheet, now rising from the bottom -->
-  <section id="download" style="position: relative; isolation: isolate; background: linear-gradient(to bottom, #131210 0%, #141721 45%, #161b28 100%)">
-    <div class="timesheet-up" aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; pointer-events: none"></div>
-    <div style="max-width: 1160px; margin: 0 auto; padding: 112px 32px 72px; display: flex; flex-direction: column; gap: 32px">
-      <h2 style="margin: 0; font-family: 'Schibsted Grotesk', -apple-system, system-ui, sans-serif; font-weight: 800; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.06; letter-spacing: -0.03em; color: #f5f3f0">Download Yesterlog</h2>
-      <p class="mobile-only" style="margin: -12px 0 0; font-size: 15px; line-height: 1.6; color: #a3a9b8">On a phone? Yesterlog runs on your computer. Open this page there to install it.</p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px">
-        <a href="https://github.com/4gray/yesterlog/releases/latest" style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 20px; border: 1px solid #2b3245; border-radius: 12px; text-decoration: none; background: #12151d">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="flex: none; color: #e9e7e3"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04c-2.04.027-3.91 1.183-4.961 3.014c-2.117 3.675-.546 9.103 1.519 12.09c1.013 1.454 2.208 3.09 3.792 3.039c1.52-.065 2.09-.987 3.935-.987c1.831 0 2.35.987 3.96.948c1.637-.026 2.676-1.48 3.676-2.948c1.156-1.688 1.636-3.325 1.662-3.415c-.039-.013-3.182-1.221-3.22-4.857c-.026-3.04 2.48-4.494 2.597-4.559c-1.429-2.09-3.623-2.324-4.39-2.376c-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83c-1.207.052-2.662.805-3.532 1.818c-.78.896-1.454 2.338-1.273 3.714c1.338.104 2.715-.688 3.559-1.701"></path></svg>
-          <span style="font-size: 17px; font-weight: 650; color: #f5f3f0">macOS</span>
-          <span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #9d9b95">.dmg, notarized</span>
-        </a>
-        <a href="https://github.com/4gray/yesterlog/releases/latest" style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 20px; border: 1px solid #2b3245; border-radius: 12px; text-decoration: none; background: #12151d">
-          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" style="flex: none; color: #e9e7e3"><path fill="currentColor" d="M0 0h11.377v11.372H0Zm12.623 0H24v11.372H12.623ZM0 12.623h11.377V24H0Zm12.623 0H24V24H12.623"></path></svg>
-          <span style="font-size: 17px; font-weight: 650; color: #f5f3f0">Windows</span>
-          <span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #9d9b95">.exe or .zip</span>
-        </a>
-        <a href="https://github.com/4gray/yesterlog/releases/latest" style="display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 20px; border: 1px solid #2b3245; border-radius: 12px; text-decoration: none; background: #12151d">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="flex: none; color: #e9e7e3"><path fill="currentColor" d="M12.504 0q-.232 0-.48.021c-4.226.333-3.105 4.807-3.17 6.298c-.076 1.092-.3 1.953-1.05 3.02c-.885 1.051-2.127 2.75-2.716 4.521c-.278.832-.41 1.684-.287 2.489a.4.4 0 0 0-.11.135c-.26.268-.45.6-.663.839c-.199.199-.485.267-.797.4c-.313.136-.658.269-.864.68c-.09.189-.136.394-.132.602c0 .199.027.4.055.536c.058.399.116.728.04.97c-.249.68-.28 1.145-.106 1.484c.174.334.535.47.94.601c.81.2 1.91.135 2.774.6c.926.466 1.866.67 2.616.47c.526-.116.97-.464 1.208-.946c.587-.003 1.23-.269 2.26-.334c.699-.058 1.574.267 2.577.2c.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071s1.592-.536 2.257-1.306c.631-.765 1.683-1.084 2.378-1.503c.348-.199.629-.469.649-.853c.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926c-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.36.36 0 0 0-.19-.064c.431-1.278.264-2.55-.173-3.694c-.533-1.41-1.465-2.638-2.175-3.483c-.796-1.005-1.576-1.957-1.56-3.368c.026-2.152.236-6.133-3.544-6.139m.529 3.405h.013c.213 0 .396.062.584.198c.19.135.33.332.438.533c.105.259.158.459.166.724c0-.02.006-.04.006-.06v.105l-.004-.021l-.004-.024a1.8 1.8 0 0 1-.15.706a.95.95 0 0 1-.213.335a1 1 0 0 0-.088-.042c-.104-.045-.198-.064-.284-.133a1.3 1.3 0 0 0-.22-.066c.05-.06.146-.133.183-.198q.08-.193.088-.402v-.02a1.2 1.2 0 0 0-.061-.4c-.045-.134-.101-.2-.183-.333c-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 0 0-.205.334a1.2 1.2 0 0 0-.09.4v.019q.002.134.02.267c-.193-.067-.438-.135-.607-.202a2 2 0 0 1-.018-.2v-.02a1.8 1.8 0 0 1 .15-.768a1.08 1.08 0 0 1 .43-.533a1 1 0 0 1 .594-.2zm-2.962.059h.036c.142 0 .27.048.399.135c.146.129.264.288.344.465c.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024c-.152.055-.274.135-.393.2q.018-.136.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.6.6 0 0 0-.166-.267a.25.25 0 0 0-.183-.064h-.021c-.071.006-.13.04-.186.132a.55.55 0 0 0-.12.27a1 1 0 0 0-.023.33v.015c.012.135.037.2.08.334c.046.134.098.2.166.268q.014.014.034.024c-.07.057-.117.07-.176.136a.3.3 0 0 1-.131.068a2.6 2.6 0 0 1-.275-.402a1.8 1.8 0 0 1-.155-.667a1.8 1.8 0 0 1 .08-.668a1.4 1.4 0 0 1 .283-.535c.128-.133.26-.2.418-.2m1.37 1.706c.332 0 .733.065 1.216.399c.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.57.57 0 0 1 .016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465c-.276.135-.588.292-1.012.267a1.1 1.1 0 0 1-.448-.067a4 4 0 0 1-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71q-.104-.403.193-.6c.224-.135.38-.271.483-.336c.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601c.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473c.286.534.855 1.659 1.102 3.024c.156-.005.33.018.513.064c.646-1.671-.546-3.467-1.089-3.966c-.22-.2-.232-.335-.123-.335c.59.534 1.365 1.572 1.646 2.757c.13.535.16 1.104.021 1.67c.067.028.135.06.205.067c1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224c-.915-.4-1.646-.336-1.77.465c-.008.043-.013.066-.018.135c-.068.023-.139.053-.209.064c-.43.268-.662.669-.793 1.187c-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35c-1.5 1.072-3.58 1.538-5.348.334a2.7 2.7 0 0 0-.402-.533a1.5 1.5 0 0 0-.275-.333c.182 0 .338-.03.465-.067a.62.62 0 0 0 .314-.334c.108-.267 0-.697-.345-1.163s-.931-.995-1.788-1.521c-.63-.4-.986-.87-1.15-1.396c-.165-.534-.143-1.085-.015-1.645c.245-1.07.873-2.11 1.274-2.763c.107-.065.037.135-.408.974c-.396.751-1.14 2.497-.122 3.854a8.1 8.1 0 0 1 .647-2.876c.564-1.278 1.743-3.504 1.836-5.268c.048.036.217.135.289.202c.218.133.38.333.59.465c.21.201.477.335.876.335q.058.005.11.006c.412 0 .73-.134.997-.268c.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377c.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876c.085.4.154.78.409 1.066c.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595c-.63.401-1.746.712-2.457 1.57c-.618.737-1.37 1.14-2.036 1.191c-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69c.176-.668.428-1.344.463-1.897c.037-.714.076-1.335.195-1.814c.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01q.08 0 .157.014c.376.055.706.333 1.023.752l.91 1.664l.003.003c.243.533.754 1.064 1.189 1.637c.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294c-.645.135-1.52.002-2.395-.464c-.968-.536-2.118-.469-2.857-.602q-.553-.1-.723-.4c-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118c-.055-.401-.083-.71.043-.94c.16-.334.396-.4.69-.533c.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838c.19-.201.38-.336.663-.336m7.159-9.074c-.435.201-.945.535-1.488.535c-.542 0-.97-.267-1.28-.466c-.154-.134-.28-.268-.373-.335c-.164-.134-.144-.333-.074-.333c.109.016.129.134.199.2c.096.066.215.2.36.333c.292.2.68.467 1.167.467c.485 0 1.053-.267 1.398-.466c.195-.135.445-.334.648-.467c.156-.136.149-.267.279-.267c.128.016.034.134-.147.332a8 8 0 0 1-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05c.074-.043.18-.027.26.004c.063 0 .16.067.15.135c-.006.049-.085.066-.135.066c-.055 0-.092-.043-.141-.068c-.052-.018-.146-.008-.163-.065m-.551 0c-.02.058-.113.049-.166.066c-.047.025-.086.068-.14.068c-.05 0-.13-.02-.136-.068c-.01-.066.088-.133.15-.133c.08-.031.184-.047.259-.005c.019.009.036.03.03.05v.02h.003z"></path></svg>
-          <span style="font-size: 17px; font-weight: 650; color: #f5f3f0">Linux</span>
-          <span style="margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; color: #9d9b95">AppImage, .deb</span>
-        </a>
+  <div class="wrap bleed">
+    <section id="download" class="get">
+      <h2>Download Yesterlog</h2>
+      <p class="mobile-only">On a phone? Yesterlog runs on your computer. Open this page there to install it.</p>
+      <div class="os-list">
+        <a class="os" href="https://github.com/4gray/yesterlog/releases/latest"><svg class="brand" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04c-2.04.027-3.91 1.183-4.961 3.014c-2.117 3.675-.546 9.103 1.519 12.09c1.013 1.454 2.208 3.09 3.792 3.039c1.52-.065 2.09-.987 3.935-.987c1.831 0 2.35.987 3.96.948c1.637-.026 2.676-1.48 3.676-2.948c1.156-1.688 1.636-3.325 1.662-3.415c-.039-.013-3.182-1.221-3.22-4.857c-.026-3.04 2.48-4.494 2.597-4.559c-1.429-2.09-3.623-2.324-4.39-2.376c-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83c-1.207.052-2.662.805-3.532 1.818c-.78.896-1.454 2.338-1.273 3.714c1.338.104 2.715-.688 3.559-1.701"/></svg><span class="os-name">macOS</span><span class="os-file">.dmg, notarized</span></a>
+        <a class="os" href="https://github.com/4gray/yesterlog/releases/latest"><svg class="brand" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path fill="currentColor" d="M0 0h11.377v11.372H0Zm12.623 0H24v11.372H12.623ZM0 12.623h11.377V24H0Zm12.623 0H24V24H12.623"/></svg><span class="os-name">Windows</span><span class="os-file">.exe or .zip</span></a>
+        <a class="os" href="https://github.com/4gray/yesterlog/releases/latest"><svg class="brand" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M12.504 0q-.232 0-.48.021c-4.226.333-3.105 4.807-3.17 6.298c-.076 1.092-.3 1.953-1.05 3.02c-.885 1.051-2.127 2.75-2.716 4.521c-.278.832-.41 1.684-.287 2.489a.4.4 0 0 0-.11.135c-.26.268-.45.6-.663.839c-.199.199-.485.267-.797.4c-.313.136-.658.269-.864.68c-.09.189-.136.394-.132.602c0 .199.027.4.055.536c.058.399.116.728.04.97c-.249.68-.28 1.145-.106 1.484c.174.334.535.47.94.601c.81.2 1.91.135 2.774.6c.926.466 1.866.67 2.616.47c.526-.116.97-.464 1.208-.946c.587-.003 1.23-.269 2.26-.334c.699-.058 1.574.267 2.577.2c.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071s1.592-.536 2.257-1.306c.631-.765 1.683-1.084 2.378-1.503c.348-.199.629-.469.649-.853c.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926c-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.36.36 0 0 0-.19-.064c.431-1.278.264-2.55-.173-3.694c-.533-1.41-1.465-2.638-2.175-3.483c-.796-1.005-1.576-1.957-1.56-3.368c.026-2.152.236-6.133-3.544-6.139m.529 3.405h.013c.213 0 .396.062.584.198c.19.135.33.332.438.533c.105.259.158.459.166.724c0-.02.006-.04.006-.06v.105l-.004-.021l-.004-.024a1.8 1.8 0 0 1-.15.706a.95.95 0 0 1-.213.335a1 1 0 0 0-.088-.042c-.104-.045-.198-.064-.284-.133a1.3 1.3 0 0 0-.22-.066c.05-.06.146-.133.183-.198q.08-.193.088-.402v-.02a1.2 1.2 0 0 0-.061-.4c-.045-.134-.101-.2-.183-.333c-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 0 0-.205.334a1.2 1.2 0 0 0-.09.4v.019q.002.134.02.267c-.193-.067-.438-.135-.607-.202a2 2 0 0 1-.018-.2v-.02a1.8 1.8 0 0 1 .15-.768a1.08 1.08 0 0 1 .43-.533a1 1 0 0 1 .594-.2zm-2.962.059h.036c.142 0 .27.048.399.135c.146.129.264.288.344.465c.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024c-.152.055-.274.135-.393.2q.018-.136.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.6.6 0 0 0-.166-.267a.25.25 0 0 0-.183-.064h-.021c-.071.006-.13.04-.186.132a.55.55 0 0 0-.12.27a1 1 0 0 0-.023.33v.015c.012.135.037.2.08.334c.046.134.098.2.166.268q.014.014.034.024c-.07.057-.117.07-.176.136a.3.3 0 0 1-.131.068a2.6 2.6 0 0 1-.275-.402a1.8 1.8 0 0 1-.155-.667a1.8 1.8 0 0 1 .08-.668a1.4 1.4 0 0 1 .283-.535c.128-.133.26-.2.418-.2m1.37 1.706c.332 0 .733.065 1.216.399c.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.57.57 0 0 1 .016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465c-.276.135-.588.292-1.012.267a1.1 1.1 0 0 1-.448-.067a4 4 0 0 1-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71q-.104-.403.193-.6c.224-.135.38-.271.483-.336c.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601c.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473c.286.534.855 1.659 1.102 3.024c.156-.005.33.018.513.064c.646-1.671-.546-3.467-1.089-3.966c-.22-.2-.232-.335-.123-.335c.59.534 1.365 1.572 1.646 2.757c.13.535.16 1.104.021 1.67c.067.028.135.06.205.067c1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224c-.915-.4-1.646-.336-1.77.465c-.008.043-.013.066-.018.135c-.068.023-.139.053-.209.064c-.43.268-.662.669-.793 1.187c-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35c-1.5 1.072-3.58 1.538-5.348.334a2.7 2.7 0 0 0-.402-.533a1.5 1.5 0 0 0-.275-.333c.182 0 .338-.03.465-.067a.62.62 0 0 0 .314-.334c.108-.267 0-.697-.345-1.163s-.931-.995-1.788-1.521c-.63-.4-.986-.87-1.15-1.396c-.165-.534-.143-1.085-.015-1.645c.245-1.07.873-2.11 1.274-2.763c.107-.065.037.135-.408.974c-.396.751-1.14 2.497-.122 3.854a8.1 8.1 0 0 1 .647-2.876c.564-1.278 1.743-3.504 1.836-5.268c.048.036.217.135.289.202c.218.133.38.333.59.465c.21.201.477.335.876.335q.058.005.11.006c.412 0 .73-.134.997-.268c.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377c.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876c.085.4.154.78.409 1.066c.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595c-.63.401-1.746.712-2.457 1.57c-.618.737-1.37 1.14-2.036 1.191c-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69c.176-.668.428-1.344.463-1.897c.037-.714.076-1.335.195-1.814c.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01q.08 0 .157.014c.376.055.706.333 1.023.752l.91 1.664l.003.003c.243.533.754 1.064 1.189 1.637c.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294c-.645.135-1.52.002-2.395-.464c-.968-.536-2.118-.469-2.857-.602q-.553-.1-.723-.4c-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118c-.055-.401-.083-.71.043-.94c.16-.334.396-.4.69-.533c.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838c.19-.201.38-.336.663-.336m7.159-9.074c-.435.201-.945.535-1.488.535c-.542 0-.97-.267-1.28-.466c-.154-.134-.28-.268-.373-.335c-.164-.134-.144-.333-.074-.333c.109.016.129.134.199.2c.096.066.215.2.36.333c.292.2.68.467 1.167.467c.485 0 1.053-.267 1.398-.466c.195-.135.445-.334.648-.467c.156-.136.149-.267.279-.267c.128.016.034.134-.147.332a8 8 0 0 1-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05c.074-.043.18-.027.26.004c.063 0 .16.067.15.135c-.006.049-.085.066-.135.066c-.055 0-.092-.043-.141-.068c-.052-.018-.146-.008-.163-.065m-.551 0c-.02.058-.113.049-.166.066c-.047.025-.086.068-.14.068c-.05 0-.13-.02-.136-.068c-.01-.066.088-.133.15-.133c.08-.031.184-.047.259-.005c.019.009.036.03.03.05v.02h.003z"/></svg><span class="os-name">Linux</span><span class="os-file">AppImage, .deb</span></a>
       </div>
-      <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #a3a9b8">Then open Settings, paste your Jira site, email and API token. That is the whole setup.</p>
-    </div>
-    <footer style="max-width: 1160px; margin: 0 auto; padding: 28px 32px 80px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid #252b3b">
-      <span style="font-size: 14px; color: #a3a9b8">Yesterlog is free and open source.</span>
-      <a href="https://github.com/4gray/yesterlog" style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #cfccc6; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" style="flex: none; color: #cfccc6"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>Source on GitHub</a>
-    </footer>
-  </section>
-</div>
+      <p>Then open Settings, paste your Jira site, email and API token. That is the whole setup.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <span>Yesterlog is free and open source.</span>
+  <a class="nav-link" href="https://github.com/4gray/yesterlog"><svg class="brand" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Source on GitHub</a>
+</footer>
+
+<script>
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const button = byId("fill");
+  const tuesday = document.querySelector(".is-gap");
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    const filled = tuesday.classList.toggle("is-filled");
+    byId("tue-total").textContent = filled ? "6.5h" : "0h";
+    byId("week-total").textContent = filled ? "32.5h" : "26h";
+    byId("week-note").textContent = filled
+      ? "Three entries logged. 1.5h left to add by hand."
+      : "Your commits and reviews hold 6.5h for Tuesday.";
+    button.classList.toggle("is-quiet", filled);
+    button.textContent = filled ? "Undo" : "Log Tuesday";
+  });
+})();
+</script>
 </body>
 </html>
