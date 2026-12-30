@@ -36,6 +36,7 @@ import type {
   UpdateWorklogResult
 } from "../shared/types";
 import type { AppIconId } from "../shared/appIcons";
+import type { PhoneLogin, PhonePairingStart, PhonePairingState } from "../shared/phonePairing";
 
 const yesterlogApi = {
   getAppIcon: (): Promise<AppIconId> => {
@@ -105,6 +106,17 @@ const yesterlogApi = {
     const listener = (_event: IpcRendererEvent, state: AppAutoUpdateState) => callback(state);
     ipcRenderer.on("app:auto-update-state", listener);
     return () => ipcRenderer.removeListener("app:auto-update-state", listener);
+  },
+  startPhonePairing: (login: PhoneLogin): Promise<PhonePairingStart> => {
+    return ipcRenderer.invoke("phone:start-pairing", login);
+  },
+  stopPhonePairing: (): Promise<void> => {
+    return ipcRenderer.invoke("phone:stop-pairing");
+  },
+  onPhonePairingState: (callback: (state: PhonePairingState) => void): (() => void) => {
+    const listener = (_event: IpcRendererEvent, state: PhonePairingState) => callback(state);
+    ipcRenderer.on("phone:pairing-state", listener);
+    return () => ipcRenderer.removeListener("phone:pairing-state", listener);
   },
   openReleasePage: (url?: string): Promise<OpenReleasePageResult> => {
     return ipcRenderer.invoke("app:open-release-page", url);

@@ -38,6 +38,7 @@ import type {
   UpdateWorklogResult
 } from "../shared/types";
 import type { AppIconId } from "../shared/appIcons";
+import type { PhoneLogin, PhonePairingStart, PhonePairingState } from "../shared/phonePairing";
 
 interface YesterlogNativeApi {
   getAppIcon?: () => Promise<AppIconId>;
@@ -62,6 +63,9 @@ interface YesterlogNativeApi {
   downloadUpdate: () => Promise<AppAutoUpdateActionResult>;
   installUpdate: () => Promise<AppAutoUpdateActionResult>;
   onAutoUpdateState?: (callback: (state: AppAutoUpdateState) => void) => () => void;
+  startPhonePairing?: (login: PhoneLogin) => Promise<PhonePairingStart>;
+  stopPhonePairing?: () => Promise<void>;
+  onPhonePairingState?: (callback: (state: PhonePairingState) => void) => () => void;
   openReleasePage: (url?: string) => Promise<OpenReleasePageResult>;
   openCursorPrompt?: (url: string) => Promise<OpenCursorPromptResult>;
 }

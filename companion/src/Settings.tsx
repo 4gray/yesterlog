@@ -1,9 +1,8 @@
 import { platform, Scroll, signal, Text, View } from "nsh";
 import { Input } from "nsh/base";
 import closeIcon from "../assets/close.svg";
-import { demoOnline, isDemo, leaveJira, nav, openStore, store } from "./app";
-import { connectJira } from "./jira";
-import { color, Heading, IconButton, Notice, page, Pill } from "./ui";
+import { demoOnline, isDemo, isLoginKept, leaveJira, nav, signIn, store } from "./app";
+import { color, Heading, IconButton, Notice, page, Pill, TextButton } from "./ui";
 
 const field = {
   height: 48,
@@ -22,15 +21,14 @@ export const Settings = () => {
   const token = signal("");
   const isBusy = signal(false);
   const problem = signal("");
+  const isTyping = signal(false);
 
   const connect = async () => {
     isBusy.set(true);
     problem.set("");
     try {
-      const client = await connectJira({ site: site(), email: email(), token: token() });
+      await signIn({ site: site(), email: email(), token: token() });
       token.set("");
-      nav.popToRoot();
-      await openStore(client);
     } catch (error) {
       problem.set(error instanceof Error ? error.message : String(error));
     } finally {
@@ -49,8 +47,8 @@ export const Settings = () => {
         <If
           when={isDemo()}
           else={
-            <Notice title={store().clientName} detail="Connected until the app is closed.">
-              <Pill label="Disconnect" onPress={leaveJira} />
+            <Notice title={store().clientName} detail={isLoginKept() ? "Signed in on this phone." : "Connected until the app is closed."}>
+              <Pill label="Disconnect" onPress={() => void leaveJira()} />
             </Notice>
           }
         >
@@ -75,11 +73,25 @@ export const Settings = () => {
         >
           <View style={{ gap: 10 }}>
             <Heading>Your Jira</Heading>
+            <Text style={{ fontSize: 15, color: color.text, paddingHorizontal: 2 }}>
+              In Yesterlog on your computer, open Settings, then Phone, and scan the code it shows.
+            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+              <Pill strong label="Scan the code" onPress={() => nav.push({ name: "scan" })} />
+              <If when={!isTyping()}>
+                <TextButton label="Enter Jira details by hand" onPress={() => isTyping.set(true)} />
+              </If>
+            </View>
+          </View>
+          <If when={isTyping()}>
+          <View style={{ gap: 10 }}>
             <Input accessibilityLabel="Jira site" value={site()} onChange={({ value }) => site.set(value)} placeholder="company.atlassian.net" keyboardType="url" autoCapitalize="none" autoCorrect={false} style={field} />
             <Input accessibilityLabel="Email" value={email()} onChange={({ value }) => email.set(value)} placeholder="Email" keyboardType="email-address" autoComplete="email" autoCapitalize="none" autoCorrect={false} style={field} />
             <Input accessibilityLabel="API token" value={token()} onChange={({ value }) => token.set(value)} placeholder="API token" masked autoCapitalize="none" autoCorrect={false} style={field} />
             <Text style={{ fontSize: 13.5, color: color.muted, paddingHorizontal: 2 }}>
-              This trial keeps the token in memory only, so it asks again after a restart. Pairing with the computer will replace this form.
+              {platform.os === "ios"
+                ? "The token is kept in this phone's Keychain and goes only to your Jira."
+                : "The token goes only to your Jira. It is not stored, so the app asks again after a restart."}
             </Text>
             <If when={problem()}>
               <Text style={{ fontSize: 13.5, color: color.owed, paddingHorizontal: 2 }}>{problem()}</Text>
@@ -88,6 +100,7 @@ export const Settings = () => {
               <Pill strong label={isBusy() ? "Connecting…" : "Connect"} disabled={isBusy() || !site() || !email() || !token()} onPress={() => void connect()} />
             </View>
           </View>
+          </If>
         </If>
       </Scroll>
     </View>

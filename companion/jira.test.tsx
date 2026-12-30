@@ -42,6 +42,7 @@ const fakeJira = () => {
 const connect = async (jira: ReturnType<typeof fakeJira>) => {
   const app = await open("./App.tsx", { clock: { time: now }, network: jira.network });
   await app.press("label:Settings");
+  await app.press("text:Enter Jira details by hand");
   await app.type("label:Jira site", "example.atlassian.net");
   await app.type("label:Email", "me@example.com");
   await app.type("label:API token", "secret-token");

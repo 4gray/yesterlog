@@ -8,6 +8,7 @@ import {
   updateWorklog
 } from "../../electron/jira";
 import { adfToPlainText } from "../../shared/adf";
+import type { PhoneLogin } from "../../shared/phonePairing";
 import type { AppSettings, JiraActivitySyncResult, JiraTicket, JiraWorklog, SyncRequest } from "../../shared/types";
 import { buildCommittedItems } from "../../src/domain/dayCalendar";
 import { buildDaySuggestions } from "../../src/domain/daySuggestions";
@@ -19,10 +20,12 @@ import type { Entry } from "./outbox";
 import { ticketJql, type Ticket } from "./search";
 import { minuteOf, previousDays } from "./time";
 
-export interface Login {
-  site: string;
-  email: string;
-  token: string;
+/** Typed by hand, a login has no week settings and gets the defaults. */
+export type Login = Pick<PhoneLogin, "site" | "email" | "token"> & Partial<PhoneLogin>;
+
+/** What the phone keeps: with the account known, it opens without asking Jira first. */
+export interface SavedLogin extends Login {
+  accountId: string;
 }
 
 interface RawWorklog {
@@ -65,16 +68,25 @@ const weekRequest = (settings: AppSettings, weekStart: Date): SyncRequest => ({
   weekEndExclusiveISO: addDays(weekStart, 7).toISOString()
 });
 
+const settingsFor = (login: Login): AppSettings => ({
+  ...DEFAULT_SETTINGS,
+  jiraBaseUrl: siteUrl(login.site),
+  jiraEmail: login.email.trim(),
+  jiraApiToken: login.token.trim(),
+  weeklyTargetHours: login.weeklyTargetHours ?? DEFAULT_SETTINGS.weeklyTargetHours,
+  workingDays: login.workingDays?.length ? login.workingDays : DEFAULT_SETTINGS.workingDays
+});
+
+/** Asks Jira whether the login works. */
+export const verifyLogin = async (login: Login): Promise<SavedLogin> => {
+  const me = await testJiraConnection(settingsFor(login));
+  if (!me.accountId) throw fail(me.message, me.status);
+  return { ...login, accountId: me.accountId };
+};
+
 /** Jira over the desktop app's own client, plus the few reads only the phone needs. */
-export const connectJira = async (login: Login): Promise<Client> => {
-  const settings: AppSettings = {
-    ...DEFAULT_SETTINGS,
-    jiraBaseUrl: siteUrl(login.site),
-    jiraEmail: login.email.trim(),
-    jiraApiToken: login.token.trim()
-  };
-  const me = await testJiraConnection(settings);
-  if (!me.accountId) throw fail(me.message);
+export const createJira = (login: SavedLogin): Client => {
+  const settings = settingsFor(login);
 
   const read = async <T>(path: string): Promise<T> => {
     const response = await fetch(`${settings.jiraBaseUrl}${path}`, {
@@ -92,6 +104,7 @@ export const connectJira = async (login: Login): Promise<Client> => {
 
   return {
     name: siteUrl(login.site).replace("https://", ""),
+    dayTarget: Math.round((settings.weeklyTargetHours * 60) / settings.workingDays.length),
 
     async entries() {
       const thisWeek = startOfWeekMonday(new Date());
@@ -162,7 +175,7 @@ export const connectJira = async (login: Login): Promise<Client> => {
         `/rest/api/3/issue/${encodeURIComponent(key)}/worklog?${params.toString()}`
       );
       return (page.worklogs ?? [])
-        .filter((worklog) => worklog.author?.accountId === me.accountId)
+        .filter((worklog) => worklog.author?.accountId === login.accountId)
         .map((worklog) => ({
           id: worklog.id,
           key,

@@ -1,4 +1,5 @@
 import { DEFAULT_APP_ICON, type AppIconId } from "../../shared/appIcons";
+import type { PhoneLogin, PhonePairingStart, PhonePairingState } from "../../shared/phonePairing";
 import { trackDataOperation } from "../storage/dataTransfer";
 import type {
   AddWorklogRequest,
@@ -333,6 +334,20 @@ const nativeClient = {
   onAutoUpdateState(callback: (state: AppAutoUpdateState) => void): (() => void) {
     const bridge = getNativeBridgeWithMethod("onAutoUpdateState");
     return bridge?.onAutoUpdateState?.(callback) ?? (() => undefined);
+  },
+
+  startPhonePairing(login: PhoneLogin): Promise<PhonePairingStart> {
+    const bridge = getNativeBridgeWithMethod("startPhonePairing");
+    return bridge?.startPhonePairing?.(login) ?? Promise.reject(new Error("Connecting a phone works in the desktop app."));
+  },
+
+  stopPhonePairing(): Promise<void> {
+    return getNativeBridgeWithMethod("stopPhonePairing")?.stopPhonePairing?.() ?? Promise.resolve();
+  },
+
+  onPhonePairingState(callback: (state: PhonePairingState) => void): (() => void) {
+    const bridge = getNativeBridgeWithMethod("onPhonePairingState");
+    return bridge?.onPhonePairingState?.(callback) ?? (() => undefined);
   },
 
   openReleasePage(url?: string): Promise<OpenReleasePageResult> {

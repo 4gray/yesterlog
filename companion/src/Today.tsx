@@ -1,5 +1,4 @@
 import { Scroll, Text, View } from "nsh";
-import { DEFAULT_SETTINGS } from "../../src/domain/week";
 import { addDays, fromLocalDateKey, SHORT_WEEKDAY_LABELS, startOfWeekMonday, toLocalDateKey } from "../../src/utils/date";
 import checkIcon from "../assets/check.svg";
 import cloudIcon from "../assets/cloud.svg";
@@ -11,7 +10,7 @@ import type { Block } from "./store";
 import { dayName, duration, span } from "./time";
 import { color, Heading, Icon, IconButton, Notice, page, Pill, TextButton, TicketKey } from "./ui";
 
-const TARGET = (DEFAULT_SETTINGS.weeklyTargetHours / 5) * 60;
+const target = () => store().dayTarget;
 const BAR = 56;
 
 const minutesOn = (dateKey: string) => store().dayBlocks(dateKey).reduce((sum, block) => sum + block.length, 0);
@@ -37,7 +36,7 @@ const DayBar = (props: { dateKey: string }) => {
       style={{ flex: 1, alignItems: "center", gap: 7, paddingTop: 10, paddingBottom: 8, borderRadius: 16, backgroundColor: isOn() ? color.accentSoft : "transparent" }}
     >
       <View style={{ width: 26, height: BAR, justifyContent: "flex-end", borderRadius: 7, overflow: "hidden", backgroundColor: isOn() ? color.card : color.line }}>
-        <View style={{ height: Math.min(BAR, (minutesOn(props.dateKey) / TARGET) * BAR), borderRadius: 7, backgroundColor: color.accent }} />
+        <View style={{ height: Math.min(BAR, (minutesOn(props.dateKey) / target()) * BAR), borderRadius: 7, backgroundColor: color.accent }} />
       </View>
       <Text style={{ fontSize: 13, fontWeight: isOn() ? "600" : "500", color: isOn() ? color.strong : color.muted, fontVariant: ["tabular-nums"] }}>{label}</Text>
     </View>
@@ -103,7 +102,7 @@ const syncedText = () => {
 export const Today = () => {
   const day = () => selectedDay();
   const logged = () => minutesOn(day());
-  const left = () => Math.max(0, TARGET - logged());
+  const left = () => Math.max(0, target() - logged());
   const suggestions = () => store().open().filter((item) => item.dateKey === day());
   return (
     <View style={page}>
@@ -132,7 +131,7 @@ export const Today = () => {
         <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 12, paddingHorizontal: 2 }}>
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: 5 }}>
             <Text testID="logged" style={{ fontSize: 16, fontWeight: "600", color: color.strong, fontVariant: ["tabular-nums"] }}>{duration(logged())}</Text>
-            <Text style={{ fontSize: 16, color: color.muted }}>of {duration(TARGET)}</Text>
+            <Text style={{ fontSize: 16, color: color.muted }}>of {duration(target())}</Text>
           </View>
           <Text testID="left" style={{ fontSize: 16, fontWeight: "600", color: left() ? color.owed : color.accent, fontVariant: ["tabular-nums"] }}>
             {left() ? `${duration(left())} to log` : "All logged"}

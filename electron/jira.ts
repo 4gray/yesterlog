@@ -713,7 +713,8 @@ export const testJiraConnection = async (settings: AppSettings): Promise<JiraCon
   } catch (error) {
     return {
       ok: false,
-      message: error instanceof Error ? error.message : "Unable to connect to Jira."
+      message: error instanceof Error ? error.message : "Unable to connect to Jira.",
+      status: error instanceof JiraApiError ? error.status : undefined
     };
   }
 };
