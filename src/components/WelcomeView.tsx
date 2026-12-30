@@ -162,7 +162,7 @@ export const WelcomeView = ({
                   <strong>{siteShort(connectedSettings.jiraBaseUrl)}</strong>
                   <span>{connectedSettings.jiraEmail}</span>
                 </div>
-                <em>LINKED</em>
+                <em>Linked</em>
               </div>
 
               <Button variant="primary" size="lg" className="welcome-primary" onClick={onEnterApp}>

@@ -104,7 +104,7 @@ const TicketRow = ({
       </div>
       <span className={`ticket-hours ${!hours ? "is-dim" : ""}`}>{hours ? formatHours(hours) : "—"}</span>
       <button type="button" className={`ticket-log ${closed ? "ghost" : ""}`} onClick={() => onLog(ticket)}>
-        LOG
+        Log
       </button>
     </div>
   );
@@ -167,14 +167,14 @@ export const TicketsView = ({
     <div className="view view-scroll">
       <PageHeader
         className="tickets-header"
-        eyebrow="TICKETS"
+        eyebrow="Tickets"
         figure={visibleTicketCount}
         unit={filters.query.trim() ? (visibleTicketCount === 1 ? "match" : "matches") : visibleTicketCount === 1 ? "issue" : "issues"}
         caption={`${filters.assignedOnly ? "Assigned to you" : "Visible across Jira"} · ${formatHours(weekHoursLogged)} logged this week`}
       >
         <div className="ticket-filter-rail" aria-label="Ticket filters">
           <div className="ticket-filter-group">
-            <span className="ticket-filter-label">ASSIGNEE</span>
+            <span className="ticket-filter-label">Assignee</span>
             <button
               type="button"
               className={`filter-chip filter-chip-assignee ${filters.assignedOnly ? "active" : ""}`}
@@ -194,7 +194,7 @@ export const TicketsView = ({
           <div className="ticket-filter-divider" aria-hidden="true" />
 
           <div className="ticket-filter-group ticket-status-filters">
-            <span className="ticket-filter-label">STATUS</span>
+            <span className="ticket-filter-label">Status</span>
             <div className="ticket-status-options">
               {STATUS_FILTERS.map((option) => {
                 const isSelected = filters.statusCategories.includes(option.value);
@@ -241,7 +241,7 @@ export const TicketsView = ({
 
           <label className="ticket-sort-control">
             <ArrowDownUp size={13} aria-hidden="true" />
-            <span>SORT</span>
+            <span>Sort</span>
             <select
               value={filters.sortMode}
               aria-label="Sort tickets"
@@ -270,7 +270,7 @@ export const TicketsView = ({
           <>
             {favorites.length > 0 && (
               <>
-                <div className="group-label">★ FAVORITES · {favorites.length}</div>
+                <div className="group-label">Favorites · {favorites.length}</div>
                 {favorites.map(renderRow)}
               </>
             )}
@@ -290,7 +290,7 @@ export const TicketsView = ({
 
             {toDoTickets.length > 0 && (
               <>
-                <div className={`group-label ${favorites.length > 0 ? "spaced" : ""}`}>TO DO · {toDoTickets.length}</div>
+                <div className={`group-label ${favorites.length > 0 ? "spaced" : ""}`}>To do · {toDoTickets.length}</div>
                 {toDoTickets.map(renderRow)}
               </>
             )}
@@ -298,7 +298,7 @@ export const TicketsView = ({
             {activeTickets.length > 0 && (
               <>
                 <div className={`group-label ${favorites.length > 0 || toDoTickets.length > 0 ? "spaced" : ""}`}>
-                  IN PROGRESS · {activeTickets.length}
+                  In progress · {activeTickets.length}
                 </div>
                 {activeTickets.map(renderRow)}
               </>
@@ -306,7 +306,7 @@ export const TicketsView = ({
 
             {doneTickets.length > 0 && (
               <>
-                <div className="group-label spaced">DONE · LAST 14 DAYS · {doneTickets.length}</div>
+                <div className="group-label spaced">Done · Last 14 days · {doneTickets.length}</div>
                 {doneTickets.map(renderRow)}
               </>
             )}

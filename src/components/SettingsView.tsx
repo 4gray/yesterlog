@@ -211,19 +211,19 @@ const BITBUCKET_REQUIRED_SCOPES = [
 
 const formatReleaseVersion = (version?: string) => {
   const trimmed = version?.trim();
-  return trimmed ? `v${trimmed.replace(/^v/i, "")}` : "UNKNOWN";
+  return trimmed ? `v${trimmed.replace(/^v/i, "")}` : "Unknown";
 };
 
 const formatCheckedAt = (checkedAt?: string) => {
   if (!checkedAt) {
-    return "NOT CHECKED YET";
+    return "Not checked yet";
   }
 
-  return `CHECKED ${new Intl.DateTimeFormat(APP_LOCALE, {
+  return `Checked ${new Intl.DateTimeFormat(APP_LOCALE, {
     hour: "2-digit",
     hourCycle: "h23",
     minute: "2-digit"
-  }).format(new Date(checkedAt)).toUpperCase()}`;
+  }).format(new Date(checkedAt))}`;
 };
 
 const getUpdateStatus = (updateInfo: AppUpdateInfo | undefined, isCheckingUpdates: boolean) => {
@@ -673,7 +673,7 @@ export const SettingsView = ({
     const cloudVendor = provider === "codex-cli" ? "OpenAI" : "Anthropic";
     const cloudLogin = provider === "codex-cli" ? "Codex" : "Claude";
     const headTitle =
-      provider === "codex-cli" ? "CODEX · CLI" : provider === "claude-cli" ? "CLAUDE · CLI" : "OLLAMA · ON-DEVICE";
+      provider === "codex-cli" ? "Codex CLI" : provider === "claude-cli" ? "Claude CLI" : "Ollama, on-device";
     const privacyBody = `Yesterlog runs the ${cliName} CLI on your machine, but your commits, diffs and ticket text are sent to ${cloudVendor}'s cloud under your existing ${cloudLogin} login. Standard ${cloudVendor} terms and costs apply — Yesterlog itself stores nothing extra.`;
     const cliPathHint =
       ollamaStatus?.message ?? `Leave this as “${cliName}” to resolve it on your PATH, or paste an absolute path.`;
@@ -686,12 +686,12 @@ export const SettingsView = ({
     return (
       <div className="ai-card">
         <div className="ai-card-head">
-          <span className="ai-card-title">AI · {headTitle}</span>
+          <span className="ai-card-title">{headTitle}</span>
           <span className="ai-card-spacer" />
-          <span className="ai-pill-opt">OPTIONAL</span>
+          <span className="ai-pill-opt">Optional</span>
           <span className={`ai-pill-status ${aiActive ? "is-active" : ""}`}>
             <span className="ai-pill-dot" />
-            {aiActive ? "ACTIVE" : "OFF"}
+            {aiActive ? "Active" : "Off"}
           </span>
         </div>
 
@@ -756,7 +756,7 @@ export const SettingsView = ({
                 {ollamaStatus && (
                   <span className={`ai-reach ${reachable ? "is-ok" : "is-bad"}`}>
                     <span className="ai-reach-dot" />
-                    {reachable ? "REACHABLE" : "UNREACHABLE"}
+                    {reachable ? "Reachable" : "Unreachable"}
                   </span>
                 )}
               </div>
@@ -802,7 +802,7 @@ export const SettingsView = ({
                 {ollamaStatus && (
                   <span className={`ai-reach ${reachable ? "is-ok" : "is-bad"}`}>
                     <span className="ai-reach-dot" />
-                    {reachable ? "FOUND" : "NOT FOUND"}
+                    {reachable ? "Found" : "Not found"}
                   </span>
                 )}
               </div>
@@ -1101,10 +1101,10 @@ export const SettingsView = ({
           <span>Recurring local time</span>
           <span className="recurring-count">{recurringEvents.length}</span>
           <span className="settings-panel-spacer" />
-          <button type="button" className="recurring-new" onClick={openNewRecurring}>
+          <Button variant="primary" tone="purple" size="sm" onClick={openNewRecurring}>
             <Plus size={14} strokeWidth={2.4} />
-            NEW EVENT
-          </button>
+            New event
+          </Button>
         </div>
 
         <p className="recurring-intro">
@@ -1137,7 +1137,7 @@ export const SettingsView = ({
             </div>
 
             <div className="recurring-field-block">
-              <span className="recurring-field-label">DAYS OF WEEK</span>
+              <span className="recurring-field-label">Days of week</span>
               <div className="recurring-day-picker">
                 {WEEKDAY_OPTIONS.map((day) => (
                   <button
@@ -1172,7 +1172,7 @@ export const SettingsView = ({
             </div>
 
             <label className="recurring-field-block">
-              <span className="recurring-field-label">DEFAULT NOTE</span>
+              <span className="recurring-field-label">Default note</span>
               <textarea
                 className="note-textarea"
                 placeholder="Pre-filled note for each logged occurrence…"

@@ -1,0 +1,913 @@
+/* Calm workspace, part two: small controls, sheets and the secondary views.
+   Imported last. One rule for all of it: a control is a soft fill, not an
+   outline; the accent marks only what is on or what comes next. */
+
+/* ---------------------------- week toolbar ---------------------------- */
+.week-toolbar .calendar-recap-link {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.week-toolbar .week-accept-all {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.week-toolbar .week-nav-today,
+.pill,
+.month-actions .pill {
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: none;
+  border-radius: 17px;
+  background: var(--control);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.week-toolbar .week-nav-today:hover,
+.pill:hover {
+  background: var(--control-hover);
+  color: var(--text-bright);
+}
+
+.week-nav-arrow {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.week-nav-arrow:hover {
+  background: var(--control);
+  color: var(--text-bright);
+}
+
+.calendar-recap-marker,
+.month-week-recap-marker {
+  border-color: transparent;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+
+/* ------------------------- timeline day heads ------------------------- */
+.week-tl-day-actions {
+  top: 7px;
+  right: 10px;
+  align-items: center;
+  gap: 4px;
+}
+
+.week-tl-icon-button {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 13px;
+  background: var(--control);
+  color: var(--muted);
+}
+
+.week-tl-icon-button:hover {
+  background: var(--control-hover);
+  color: var(--text-bright);
+}
+
+/* Always visible, so it sits at the edge and the hover actions open beside it. */
+.week-tl-icon-button.is-accept-all {
+  order: 3;
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  background: var(--accent-soft);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-tl-icon-button.is-accept-all:hover,
+.week-tl-icon-button.is-today:hover {
+  background: color-mix(in srgb, var(--blue) 30%, transparent);
+  color: var(--text-bright);
+}
+
+.week-tl-icon-button.is-vacation:hover,
+.week-tl-day-head.is-skipped .week-tl-icon-button.is-vacation {
+  color: var(--text-strong);
+}
+
+/* ------------------------ small row actions ------------------------ */
+.day-log-edit {
+  border: none;
+  border-radius: 50%;
+  background: var(--control);
+  color: var(--muted);
+}
+
+.day-log-edit:hover {
+  background: var(--accent-soft);
+  color: var(--blue);
+}
+
+/* ------------------------------ fields ------------------------------ */
+.settings-content :is(input, select, textarea):not([type="checkbox"], [type="range"]),
+.review-duration-custom input,
+.recap-generation-row select {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background: var(--control);
+}
+
+.settings-content :is(input, select, textarea):focus {
+  border-color: var(--blue);
+}
+
+.exact-duration-control {
+  min-height: 32px;
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: var(--control);
+  font-size: 12.5px;
+}
+
+.exact-duration-control input {
+  border: none;
+  background: transparent;
+  font-size: 12.5px;
+}
+
+/* ------------------------- sheets and popovers ------------------------- */
+.menu,
+.popover,
+.hover-card,
+.copy-pop,
+.quicklog-sheet {
+  border-color: transparent;
+}
+
+.menu,
+.copy-pop {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--ring-card), var(--shadow-modal);
+}
+
+.menu-item {
+  border-radius: var(--radius-md);
+}
+
+.quicklog-sheet {
+  background: var(--bg);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--ring-card), var(--shadow-modal);
+}
+
+.quicklog-head {
+  padding: 16px 18px 12px 22px;
+  border-bottom: none;
+}
+
+.quicklog-title {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.quicklog-day {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.quicklog-foot {
+  border-top: none;
+  background: none;
+}
+
+.quicklog-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.quicklog-chip {
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: var(--control);
+  font-size: 12.5px;
+}
+
+.accept-list {
+  padding: 0 16px 10px;
+}
+
+.accept-day {
+  margin: 14px 6px 6px;
+}
+
+.accept-row {
+  margin-bottom: 6px;
+  padding: 10px 12px;
+  border-bottom: none;
+  border-radius: var(--radius-lg);
+  background: var(--control);
+  cursor: pointer;
+}
+
+.accept-row:hover {
+  background: var(--control-hover);
+}
+
+.accept-row:has(input:not(:checked)) {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.accept-meta span {
+  font-size: 11.5px;
+}
+
+.copy-pop-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.copy-pop-day {
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: var(--control);
+}
+
+.copy-pop-day:disabled {
+  border-color: transparent;
+  background: none;
+}
+
+.copy-pop-day.has-same-issue .copy-pop-day-same {
+  color: var(--owed);
+}
+
+.copy-pop-foot {
+  border-top: none;
+}
+
+/* checkboxes everywhere: soft box, accent when on */
+input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: var(--control-hover);
+  cursor: pointer;
+}
+
+input[type="checkbox"]:checked {
+  background: var(--blue);
+}
+
+input[type="checkbox"]:checked::after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 9px;
+  margin: 3px auto 0;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.accept-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+/* ------------------------- secondary views ------------------------- */
+.page-header {
+  padding: 14px 24px 12px;
+}
+
+.page-header-row {
+  align-items: center;
+}
+
+.eyebrow {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.page-figure-row {
+  margin-top: 1px;
+}
+
+.page-figure {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.page-figure .unit {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.page-caption {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.page-details {
+  margin-top: 5px;
+}
+
+.report-tabs {
+  gap: 2px;
+  margin: 12px 24px 0;
+  padding: 3px;
+  width: fit-content;
+  border-bottom: none;
+  border-radius: var(--radius-lg);
+  background: var(--control);
+}
+
+.report-tab {
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+}
+
+.report-tab.active {
+  background: var(--segment-on);
+  color: var(--text-bright);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.report-tab::after {
+  display: none;
+}
+
+.kpi-row:not(.month-view .kpi-row),
+.review-kpis {
+  gap: 10px;
+  padding: 4px 24px 12px;
+  border-bottom: none;
+}
+
+.kpi-row:not(.month-view .kpi-row) .kpi,
+.review-kpi {
+  padding: 12px 16px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.kpi-value {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.kpi-value .unit {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.kpi-note {
+  font-size: 12px;
+}
+
+/* Review */
+.review-filter-row,
+.review-target-row {
+  padding: 6px 24px;
+  border-bottom: none;
+}
+
+.review-day-head {
+  border-bottom: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Reconstruct */
+.recon-step,
+.recon-refresh {
+  width: 34px;
+  height: 34px;
+  border-color: transparent;
+  border-radius: 50%;
+  background: var(--control);
+}
+
+.recon-step:hover:not(:disabled),
+.recon-refresh:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+
+.recon-day-pill,
+.recon-ai-pill,
+.recon-ai-pill.is-off,
+.recon-ai-pill.is-on {
+  height: 34px;
+  padding: 0 14px;
+  border-color: transparent;
+  border-radius: 17px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.recon-day-pill,
+.recon-ai-pill.is-off {
+  background: var(--control);
+}
+
+.recon-day-tag,
+.recon-day-tag.is-today,
+.ai-pill-opt,
+.ai-pill-status,
+.ai-pill-status.is-active {
+  padding: 2px 9px;
+  border-color: transparent;
+  border-radius: 10px;
+  background: var(--control);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.recon-day-tag.is-today {
+  background: var(--accent-soft);
+}
+
+.recon-divider,
+.week-divider {
+  display: none;
+}
+
+.recon-banner,
+.recon-banner.is-off,
+.recon-banner.is-rest,
+.recon-banner.is-ai,
+.recon-banner.is-ai.is-cloud,
+.recon-banner.is-complete,
+.recon-logged-note {
+  border-color: transparent;
+}
+
+.recon-rail-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.recon-sig,
+.recon-tl-cell.is-filled {
+  border-color: transparent;
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.recon-tl-cell.is-locked {
+  border-color: transparent;
+  background: var(--bg-soft);
+}
+
+.recon-sig-place {
+  border-color: transparent;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--blue);
+}
+
+.recon-foot {
+  border-top: none;
+}
+
+/* Tickets */
+.ticket-filter-rail {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.ticket-filter-label {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.filter-chip {
+  height: 30px;
+  padding: 0 12px;
+  border-color: transparent;
+  border-radius: 15px;
+  background: var(--control);
+  font-size: 12.5px;
+}
+
+.filter-chip:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--control-hover);
+}
+
+.filter-chip.active {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--filter-accent) 20%, transparent);
+}
+
+.ticket-search-control,
+.ticket-sort-control {
+  border-color: transparent;
+  border-radius: 17px;
+  background: var(--control);
+}
+
+.ticket-search-control input,
+.ticket-sort-control select,
+.ticket-sort-control > span {
+  font-size: 12.5px;
+}
+
+.ticket-log,
+.ticket-log.ghost {
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--blue);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ticket-log.ghost {
+  background: var(--control);
+  color: var(--muted);
+}
+
+.ticket-log:hover {
+  background: var(--blue);
+  color: var(--on-accent);
+}
+
+.group-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Reports */
+.report-panel,
+.report-columns > .report-panel {
+  border: none;
+}
+
+.report-panel-title,
+.label-mono {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.review-summary-teaser {
+  margin: 0 16px 16px;
+  padding: 16px 20px;
+  border-top: none;
+  border-radius: var(--radius-xl);
+  background: var(--bg-soft);
+}
+
+.review-summary-link {
+  border-bottom: none;
+}
+
+/* Settings */
+.weekday-selector button,
+.recurring-day-picker button,
+.recurring-duration-picker button,
+.recurring-row-days span {
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: var(--control);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.recurring-row-days span {
+  background: none;
+  font-size: 11.5px;
+}
+
+.weekday-selector button.active,
+.recurring-day-picker button.active,
+.recurring-duration-picker button.active,
+.recurring-row-days span.active {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--blue);
+}
+
+.version-stat,
+.update-status,
+.update-status.current,
+.update-status.available {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+}
+
+/* Recap */
+.recap-stepper,
+.recap-saved-card,
+.recap-draft-card,
+.recap-format-list button.active {
+  border-color: transparent;
+}
+
+.recap-stepper {
+  background: var(--control);
+  border-radius: var(--radius-lg);
+}
+
+.recap-stepper button {
+  border-radius: 50%;
+  background: none;
+}
+
+.recap-saved-card {
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.recap-saved-card.active {
+  box-shadow: 0 0 0 1.5px var(--blue);
+}
+
+.recap-controls section > h2 {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ----------------------- badges: a tint, no outline ----------------------- */
+.issue-type-badge,
+.ticket-status-badge,
+.review-state,
+.review-confidence,
+.recon-conf,
+.personal-note-title em,
+:root.theme-light .issue-type-badge,
+:root.theme-light .issue-type-badge.is-sub {
+  border-color: transparent;
+}
+
+.ticket-row-status.ticket-status-badge {
+  height: 20px;
+  font-size: 11px;
+}
+
+.recon-conf {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ------------------------------- leftovers ------------------------------- */
+.week-grid .day-add,
+.week-grid .day-skip,
+.recurring-row-actions button {
+  border: none;
+  border-radius: 50%;
+}
+
+.week-grid .day-add.is-today,
+.week-grid .day-add.is-today:hover {
+  border: none;
+  background: var(--accent-soft);
+  color: var(--blue);
+}
+
+.recurring-row-actions button {
+  background: var(--control);
+}
+
+.recurring-row-actions button:hover {
+  background: var(--control-hover);
+}
+
+/* A full day is one more step of the same accent, as in Summary. */
+.week-tl-progress span.is-complete {
+  background: var(--blue);
+}
+
+.hover-card {
+  box-shadow: var(--ring-card), var(--shadow-modal);
+}
+
+.local-note-callout {
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--control);
+  font-size: 12px;
+}
+
+.personal-note-type,
+.personal-note-form .segmented {
+  margin-left: 8px;
+}
+
+.callout {
+  margin: 10px 24px 0;
+}
+
+.tickets-body,
+.review-list {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.recon-banner {
+  margin: 4px 24px 0;
+}
+
+.recon-body {
+  padding: 16px 24px 0;
+}
+
+.recon-timeline {
+  border-left: none;
+}
+
+.recon-rail-title,
+.panel-head .label-mono {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.ticket-row {
+  border-top-color: var(--line-soft);
+}
+
+.group-label {
+  border-bottom: none;
+}
+
+.review-summary-teaser {
+  box-shadow: 0 0 0 16px var(--bg);
+}
+
+.recap-detail-buttons {
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--control);
+}
+
+.recap-detail-buttons button,
+.recap-detail-buttons button.active {
+  border-color: transparent;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.recap-detail-buttons button.active {
+  background: var(--segment-on);
+}
+
+.recap-voice {
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--control);
+}
+
+.recap-coverage-warning {
+  border: none;
+  border-radius: var(--radius-lg);
+}
+
+.report-columns > .report-panel + .report-panel,
+.ticket-panel {
+  border-left: none;
+}
+
+.chart-bar.is-complete {
+  background: var(--blue);
+}
+
+.ai-privacy,
+.ai-privacy.is-cloud {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+}
+
+.personal-note-title em.is-purple {
+  border-color: transparent;
+}
+
+select.ai-model-select {
+  font-family: var(--font-sans);
+}
+
+/* The ticket field is one control: key and picker share a single fill. */
+.modal-ticket-row {
+  overflow: hidden;
+  padding-left: 13px;
+  border-radius: var(--radius-lg);
+  background: var(--control);
+}
+
+.modal-ticket-row .modal-ticket {
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+.modal-ticket-row:has(.modal-ticket:not(.is-locked):hover) {
+  background: var(--control-hover);
+}
+
+.ticket-picker-search,
+.ticket-picker-filter,
+.ticket-picker-filter.active {
+  border-color: transparent;
+}
+
+.ticket-picker-search,
+.ticket-picker-filter {
+  background: var(--control);
+}
+
+.ticket-picker-filter.active {
+  background: var(--accent-soft);
+}
+
+.issue-type-badge.is-sub {
+  border-color: transparent;
+}
+
+.ticket-picker-search input {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+}
+
+.theme-tile {
+  border-color: transparent;
+  background: var(--control);
+}
+
+.theme-tile:hover {
+  background: var(--control-hover);
+}
+
+.theme-tile.is-selected {
+  border-color: var(--blue);
+}
+
+.reports-main,
+.report-body {
+  flex: none;
+}
+
+/* ------------------------------ narrow window ------------------------------ */
+@container (max-width: 170px) {
+  .week-suggestion .rec-pending-icon {
+    display: none;
+  }
+}
+
+@media (max-width: 1180px) {
+  .week-tl-day-chip {
+    display: none;
+  }
+
+  .recon-header .page-header-row {
+    flex-wrap: wrap;
+  }
+}

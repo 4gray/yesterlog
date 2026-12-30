@@ -71,7 +71,7 @@ interface WindowDay {
 }
 
 const upper = (date: Date, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(APP_LOCALE, options).format(date).toUpperCase();
+  new Intl.DateTimeFormat(APP_LOCALE, options).format(date);
 
 const buildDateLabels = (date: Date): ReconstructDateLabels => ({
   longLabel: `${upper(date, { weekday: "long" })} ${date.getDate()} ${upper(date, { month: "long" })}`,

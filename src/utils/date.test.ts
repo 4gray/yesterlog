@@ -33,11 +33,11 @@ describe("getIsoWeekNumber", () => {
 
 describe("formatWeekRangeCompact", () => {
   it("collapses the month when the week stays within one", () => {
-    expect(formatWeekRangeCompact(new Date(2026, 5, 15))).toBe("JUN 15–21");
+    expect(formatWeekRangeCompact(new Date(2026, 5, 15))).toBe("Jun 15–21");
   });
 
   it("shows both months when the week spans a boundary", () => {
-    expect(formatWeekRangeCompact(new Date(2026, 5, 29))).toBe("JUN 29 – JUL 5");
+    expect(formatWeekRangeCompact(new Date(2026, 5, 29))).toBe("Jun 29 – Jul 5");
   });
 });
 

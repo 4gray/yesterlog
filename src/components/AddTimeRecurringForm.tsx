@@ -35,10 +35,10 @@ export const AddTimeRecurringForm = ({
   <div className="recurring-form">
     <div className="personal-note-title recurring-title">
       <Repeat2 size={14} />
-      <span>RECURRING EVENT</span>
+      <span>Recurring event</span>
       <em className="is-purple">
         <LockKeyhole size={9} />
-        LOCAL
+        Local
       </em>
     </div>
 

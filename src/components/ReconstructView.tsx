@@ -1,3 +1,4 @@
+import { sentenceCase } from "../utils/text";
 import {
   Activity,
   AlertTriangle,
@@ -115,9 +116,9 @@ const SIGNAL_ICON: Record<SignalKind, LucideIcon> = {
 };
 
 const CONFIDENCE: Record<ReconstructConfidence, { label: string; color: string }> = {
-  high: { label: "HIGH", color: "var(--teal)" },
-  med: { label: "MED", color: "var(--amber-soft)" },
-  low: { label: "LOW", color: "var(--muted)" }
+  high: { label: "High", color: "var(--teal)" },
+  med: { label: "Medium", color: "var(--amber-soft)" },
+  low: { label: "Low", color: "var(--muted)" }
 };
 
 const accentStyle = (kind: SignalKind | undefined): CSSProperties =>
@@ -197,7 +198,7 @@ export const ReconstructView = ({
       {/* The stepper's day pill already carries the date, so the eyebrow stays short. */}
       <PageHeader
         className="recon-header"
-        eyebrow="RECONSTRUCT"
+        eyebrow="Reconstruct"
         figure={summary.bigLabel}
         unit={summary.bigWord}
         caption={summary.sub.replace(/^·\s*/, "")}
@@ -228,7 +229,7 @@ export const ReconstructView = ({
             >
               <ChevronRight size={15} strokeWidth={2} />
             </button>
-            <span className={`recon-day-tag ${summary.dayTag === "TODAY" ? "is-today" : ""}`}>{summary.dayTag}</span>
+            <span className={`recon-day-tag ${summary.dayTag === "TODAY" ? "is-today" : ""}`}>{sentenceCase(summary.dayTag)}</span>
           </div>
 
           <div className="recon-divider" />
@@ -257,7 +258,7 @@ export const ReconstructView = ({
             title="AI status — open Settings"
           >
             <Sparkles size={13} strokeWidth={1.9} />
-            <span>{aiOn ? `AI · ${modelShort}` : "AI OFF"}</span>
+            <span>{aiOn ? `AI · ${modelShort}` : "AI off"}</span>
           </button>
 
           {isActive && isEnhancing ? (
@@ -349,7 +350,7 @@ export const ReconstructView = ({
           onDrop={dropOnRail}
         >
           <div className="recon-rail-head">
-            <span className="recon-rail-title">SIGNALS FROM API</span>
+            <span className="recon-rail-title">Signals from API</span>
             <span className="recon-rail-count">{summary.unplacedLabel}</span>
           </div>
           <p className="recon-rail-help">
@@ -447,7 +448,7 @@ export const ReconstructView = ({
         {/* timeline */}
         <section className="recon-timeline">
           <div className="recon-tl-head">
-            <span className="recon-rail-title">WORKING DAY · 09:00 → 18:00</span>
+            <span className="recon-rail-title">Working day · 09:00 → 18:00</span>
             <div className="recon-legend">
               <span style={accentStyle("commit")}>
                 <i className="recon-swatch" />
@@ -615,7 +616,7 @@ const TimelineRowView = ({
                 {showAiDraft && (
                   <span className="recon-drafted-tag">
                     <Sparkles size={10} strokeWidth={2} />
-                    DRAFTED · {modelShort}
+                    Drafted · {modelShort}
                   </span>
                 )}
               </div>

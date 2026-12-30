@@ -197,7 +197,7 @@ describe("WeekView copy to another day", () => {
     const sheet = document.body.querySelector<HTMLElement>(".quicklog-sheet");
     expect(sheet).not.toBeNull();
     expect(sheet!.textContent).toContain("Book time");
-    expect(sheet!.textContent).toContain("TUE · 16 JUN");
+    expect(sheet!.textContent).toContain("Tue · 16 Jun");
     expect(sheet!.textContent).toContain("14:00–16:00 · same time as Monday");
     expect(sheet!.querySelector<HTMLTextAreaElement>(".quicklog-comment")?.value).toBe("Investigated redirect loop");
 
@@ -336,7 +336,7 @@ describe("WeekView copy to another day", () => {
     act(() => confirmMany!.click());
 
     const sheet = document.body.querySelector<HTMLElement>(".quicklog-sheet")!;
-    expect(sheet.textContent).toContain("TUE, THU · 2 DAYS");
+    expect(sheet.textContent).toContain("Tue, Thu · 2 days");
     expect(sheet.textContent).toContain("Tue 14:00 · Thu 14:00");
     expect(sheet.querySelector(".add-time-timeline-track")).toBeNull();
     const confirm = sheet.querySelector<HTMLButtonElement>(".quicklog-actions .primary-button");

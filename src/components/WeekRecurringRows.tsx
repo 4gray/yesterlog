@@ -156,7 +156,7 @@ export const RecurringEntryRow = ({ entry, onSave, onDelete }: RecurringEntryRow
       <div className="day-note-row day-rec-entry is-editing">
         <div className="day-log-head">
           <Repeat2 size={12} stroke="var(--dim)" strokeWidth={1.9} />
-          <span className="local-note-label">EVENT</span>
+          <span className="local-note-label">Event</span>
         </div>
         <div className="rec-pending-chips">
           {RECURRING_PRESET_MINUTES.map((value) => (
@@ -201,7 +201,7 @@ export const RecurringEntryRow = ({ entry, onSave, onDelete }: RecurringEntryRow
     <div className="day-note-row day-rec-entry">
       <div className="day-log-head">
         <Repeat2 size={12} stroke="var(--dim)" strokeWidth={1.9} />
-        <span className="local-note-label">EVENT</span>
+        <span className="local-note-label">Event</span>
         <span className="day-log-spacer" />
         <span className="day-log-dur">{formatWeekRecurringMinutes(initialMinutes)}</span>
         <span className="day-log-action-slot">

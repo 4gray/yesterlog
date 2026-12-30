@@ -8,10 +8,10 @@ import { Button } from "./Button";
 /** Minutes → "1h 50m" / "45m", reusing the app's duration formatter. */
 export const formatMinutes = (minutes: number) => formatDuration(minutes / 60);
 
-/** Eyebrow shared by every week-based Reports tab: "REPORTS · WEEK 25 · JUN 15–21". */
-export const reportWeekEyebrow = (weekKey: string, section = "REPORTS") => {
+/** Eyebrow shared by every week-based Reports tab: "Reports · Week 25 · Jun 15–21". */
+export const reportWeekEyebrow = (weekKey: string, section = "Reports") => {
   const weekStart = fromLocalDateKey(weekKey);
-  return `${section} · WEEK ${getIsoWeekNumber(weekStart)} · ${formatWeekRangeCompact(weekStart)}`;
+  return `${section} · Week ${getIsoWeekNumber(weekStart)} · ${formatWeekRangeCompact(weekStart)}`;
 };
 
 /**

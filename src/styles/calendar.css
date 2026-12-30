@@ -37,8 +37,9 @@
   position: absolute;
   right: 12px;
   transform: translateY(-50%);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim);
 }
 
@@ -312,10 +313,11 @@
   border: 1px solid color-mix(in srgb, var(--blue) 42%, transparent);
   border-radius: var(--radius-xs);
   color: var(--blue-soft);
-  font-family: var(--font-mono);
-  font-size: 8px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   line-height: 1;
 }
 
@@ -326,8 +328,9 @@
 }
 
 .cal-block-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim);
   white-space: nowrap;
 }

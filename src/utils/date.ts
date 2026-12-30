@@ -73,13 +73,13 @@ export const getIsoWeekNumber = (date: Date) => {
 export const formatWeekRangeCompact = (weekStart: Date) => {
   const weekEnd = addDays(weekStart, 6);
   const monthFormatter = new Intl.DateTimeFormat(APP_LOCALE, { month: "short" });
-  const startMonth = monthFormatter.format(weekStart).toUpperCase();
+  const startMonth = monthFormatter.format(weekStart);
 
   if (weekStart.getMonth() === weekEnd.getMonth()) {
     return `${startMonth} ${weekStart.getDate()}–${weekEnd.getDate()}`;
   }
 
-  const endMonth = monthFormatter.format(weekEnd).toUpperCase();
+  const endMonth = monthFormatter.format(weekEnd);
   return `${startMonth} ${weekStart.getDate()} – ${endMonth} ${weekEnd.getDate()}`;
 };
 

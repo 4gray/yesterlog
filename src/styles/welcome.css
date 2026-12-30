@@ -50,10 +50,11 @@
   background: var(--blue);
   box-shadow: 0 8px 20px color-mix(in srgb, var(--blue) 32%, transparent);
   color: var(--on-accent);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .welcome-brand > span {
@@ -75,11 +76,11 @@
 
 .welcome-kicker,
 .welcome-form-title > span {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--dim-2);
 }
 

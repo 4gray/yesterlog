@@ -34,7 +34,8 @@
 }
 
 .ring.is-compact .ring-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
@@ -93,7 +94,8 @@
 }
 
 .week-header .week-figure {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 30px;
   line-height: 1;
   letter-spacing: 0;
@@ -117,10 +119,11 @@
 }
 
 .week-figure-sub {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -252,9 +255,10 @@
   background: none;
   border: none;
   padding: 0;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.02em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim);
   white-space: nowrap;
   transition: color 150ms ease;
@@ -286,7 +290,8 @@
 }
 
 .meter-text {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   color: var(--muted);
 }
@@ -299,7 +304,8 @@
 }
 
 .week-nav-arrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
   color: var(--dim-2);
   background: none;
@@ -336,10 +342,11 @@
 
 .week-nav-range {
   padding: 0 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
   color: var(--text);
   white-space: nowrap;
 }
@@ -475,9 +482,10 @@
 }
 
 .day-name {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim-2);
 }
 
@@ -763,30 +771,27 @@
   border-radius: var(--radius-sm);
   background: rgba(117, 114, 108, 0.1);
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   line-height: 1;
-  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
 }
 
 .ticket-status-badge.is-new {
-  border-color: color-mix(in srgb, var(--blue) 42%, transparent);
   background: color-mix(in srgb, var(--blue) 10%, transparent);
   color: var(--blue-soft);
 }
 
 .ticket-status-badge.is-indeterminate {
-  border-color: rgba(224, 164, 74, 0.48);
   background: rgba(224, 164, 74, 0.1);
   color: var(--amber-soft);
 }
 
 .ticket-status-badge.is-done {
-  border-color: rgba(62, 207, 142, 0.44);
   background: rgba(62, 207, 142, 0.1);
   color: var(--green);
 }
@@ -842,7 +847,6 @@
 }
 
 :root.theme-light .ticket-status-badge.is-done {
-  border-color: color-mix(in srgb, var(--green) 45%, #fff);
   background: color-mix(in srgb, var(--green) 8%, #fff);
   color: var(--ticket-5-text);
 }
@@ -878,10 +882,11 @@
   border: 1px dashed color-mix(in srgb, var(--amber) 48%, transparent);
   border-radius: var(--radius-xs);
   color: var(--amber-soft);
-  font-family: var(--font-mono);
-  font-size: 8px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   line-height: 1;
 }
 
@@ -890,7 +895,8 @@
 }
 
 .day-log-dur {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--muted);
   flex: none;
@@ -944,9 +950,10 @@
 }
 
 .local-note-label {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim);
 }
 
@@ -1036,8 +1043,9 @@
 }
 
 .split-pop-total {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
@@ -1066,7 +1074,8 @@
 
 .split-pop-val {
   margin-left: auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 500;
   color: var(--text-bright);
@@ -1104,8 +1113,9 @@
   flex-wrap: wrap;
   gap: 6px 14px;
   margin: 7px 0 0 18px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
@@ -1151,8 +1161,9 @@
 }
 
 .wl-pop-dur {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--text-strong);
 }
 
@@ -1164,9 +1175,10 @@
 }
 
 .wl-pop-range {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim-2);
   margin-top: 7px;
 }
@@ -1207,8 +1219,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim);
 }
 
@@ -1284,9 +1297,10 @@
 
 .day-upcoming {
   margin-top: 20px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   color: var(--faint);
 }
 
@@ -1327,9 +1341,10 @@
 }
 
 .day-vacation-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0;
   color: var(--amber);
 }
 
@@ -1415,9 +1430,10 @@
   justify-content: flex-end;
   padding: 0 10px 13px 0;
   color: var(--faint);
-  font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
 }
 
 .week-tl-day-head {
@@ -1450,9 +1466,10 @@
 
 .week-tl-day-name {
   color: var(--dim);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
 }
 
 .week-tl-day-date {
@@ -1539,8 +1556,9 @@
 
 .week-tl-day-total span {
   color: var(--faint);
-  font-family: var(--font-mono);
-  font-size: 9px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
 }
 
 .week-tl-day-head.is-future .week-tl-day-total strong,
@@ -1582,8 +1600,9 @@
   right: 10px;
   transform: translateY(-50%);
   color: var(--dim);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
 }
 
 .week-tl-day {
@@ -1629,9 +1648,10 @@
 }
 
 .week-tl-vacation span {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
 }
 
 .week-tl-readonly {
@@ -1642,9 +1662,10 @@
 
 .week-tl-readonly span {
   color: var(--dim);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
 }
 
 .week-tl-readonly small {
@@ -1687,15 +1708,15 @@
 
 .copy-pop-title {
   font-family: var(--font-sans);
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
 .copy-pop-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim);
   white-space: nowrap;
 }
@@ -1749,8 +1770,9 @@
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   letter-spacing: 0;
   line-height: 1.2;
   color: var(--dim);
@@ -1804,7 +1826,8 @@
 }
 
 .copy-pop-foot-hint {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim);
 }

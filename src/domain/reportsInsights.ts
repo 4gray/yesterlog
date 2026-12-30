@@ -194,7 +194,7 @@ export const buildComposition = (week: WeekState): CompositionReport => {
     const dayInvisible = Math.max(0, dayTotal - dayVisible);
     return {
       dateKey: day.dateKey,
-      label: day.weekdayName.slice(0, 3).toUpperCase(),
+      label: day.weekdayName.slice(0, 3),
       weekday: day.weekdayName,
       isToday: day.isToday,
       visibleHours: dayVisible,
@@ -331,7 +331,7 @@ export const buildFocus = (week: WeekState, previousWeek?: WeekState): FocusRepo
 
     days.push({
       dateKey: day.dateKey,
-      label: day.weekdayName.slice(0, 3).toUpperCase(),
+      label: day.weekdayName.slice(0, 3),
       weekday: day.weekdayName,
       isToday: day.isToday,
       activeMinutes,
@@ -507,7 +507,7 @@ export const buildTrends = (
   // overlay (this Tuesday drawn against last Monday, etc.).
   const lastByWeekday = new Map(lastWeek?.days.map((day) => [day.weekdayName, day.trackedHours]) ?? []);
   const days: TrendsDay[] = reportableDays(current).map((day) => ({
-    label: day.weekdayName.slice(0, 3).toUpperCase(),
+    label: day.weekdayName.slice(0, 3),
     isToday: day.isToday,
     thisHours: day.trackedHours,
     lastHours: lastByWeekday.get(day.weekdayName) ?? 0

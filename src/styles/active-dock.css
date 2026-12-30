@@ -450,8 +450,9 @@
 }
 
 .timeline-drop-slot span {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   white-space: nowrap;
 }
 

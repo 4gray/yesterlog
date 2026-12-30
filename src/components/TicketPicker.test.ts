@@ -61,12 +61,12 @@ describe("buildTicketPickerGroups", () => {
     expect(groups).toEqual([
       {
         id: "search",
-        label: "JIRA TICKETS",
+        label: "Jira tickets",
         tickets: [searchedTicket]
       },
       {
         id: "options",
-        label: "ASSIGNED / FAVORITES",
+        label: "Assigned / favorites",
         tickets: [assignedTicket]
       }
     ]);
@@ -82,12 +82,12 @@ describe("buildTicketPickerGroups", () => {
     expect(groups).toEqual([
       {
         id: "search",
-        label: "JIRA SEARCH",
+        label: "Jira search",
         tickets: [searchedTicket]
       },
       {
         id: "options",
-        label: "ASSIGNED / FAVORITES",
+        label: "Assigned / favorites",
         tickets: [assignedTicket]
       }
     ]);

@@ -22,9 +22,10 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--amber);
   background: color-mix(in srgb, var(--amber) 10%, transparent);
   border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
@@ -107,18 +108,20 @@
 
 .month-colhead-day {
   flex: 1;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim-2);
 }
 
 .month-colhead-total {
   width: 212px;
   flex: none;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim-2);
   text-align: right;
 }
@@ -150,8 +153,9 @@
 }
 
 .month-week-name {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim);
 }
 
@@ -166,9 +170,10 @@
 }
 
 .month-week-now {
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--blue);
   margin-top: 3px;
 }
@@ -267,7 +272,8 @@
 }
 
 .month-day-hours {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--text-strong);
 }
@@ -285,9 +291,10 @@
 }
 
 .month-day.status-today .month-day-hours {
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.07em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--blue);
 }
 
@@ -349,9 +356,10 @@
 }
 
 .month-week-range {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim-2);
 }
 
@@ -396,9 +404,10 @@
 }
 
 .month-week-delta {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   border-radius: var(--radius-xs);
   padding: 3px 7px;
   color: var(--faint);
@@ -506,9 +515,10 @@
 }
 
 .month-legend-hint {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   color: var(--faint);
 }
 

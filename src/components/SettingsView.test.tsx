@@ -238,7 +238,7 @@ describe("SettingsView", () => {
       }
     });
 
-    for (const label of ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]) {
+    for (const label of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) {
       expect(markup).toContain(label);
     }
     expect(markup).toContain("disabled");
@@ -264,15 +264,15 @@ describe("SettingsView", () => {
     });
 
     expect(markup).toContain("Weekend support");
-    expect(markup).toContain("SAT");
-    expect(markup).toContain("SUN");
+    expect(markup).toContain("Sat");
+    expect(markup).toContain("Sun");
   });
 
   it("exposes the optional AI subpage and frames it as not required", () => {
     const markup = renderSettings({ initialSection: "reconstruct" });
 
-    expect(markup).toContain("AI · OLLAMA · ON-DEVICE");
-    expect(markup).toContain("OPTIONAL");
+    expect(markup).toContain("Ollama, on-device");
+    expect(markup).toContain("Optional");
     expect(markup).toContain("Reconstruction works without AI");
     expect(markup).toContain("Use AI for day reconstruction");
     expect(markup).toContain("http://localhost:11434");

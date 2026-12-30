@@ -7,7 +7,8 @@
 }
 
 .recon-view .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .recon-em {
@@ -318,8 +319,9 @@
 }
 
 .recon-rail-count {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim);
 }
 
@@ -414,7 +416,8 @@
 }
 
 .recon-dur {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 700;
   color: var(--accent);
@@ -434,8 +437,9 @@
 }
 
 .recon-sig-sub {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim);
   flex: 1;
   min-width: 0;
@@ -549,8 +553,9 @@
   flex: none;
   padding-top: 8px;
   text-align: right;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--faint);
 }
 
@@ -647,7 +652,8 @@
 }
 
 .recon-tl-dur {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 700;
   color: var(--text-strong);
@@ -663,9 +669,10 @@
 }
 
 .recon-tl-span {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.02em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--faint);
 }
 
@@ -834,10 +841,9 @@
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-strong);
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
@@ -907,9 +913,10 @@
 }
 
 .ai-card-title {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   font-weight: 700;
   color: var(--ai);
 }

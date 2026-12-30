@@ -70,11 +70,11 @@ describe("AddTimeModal", () => {
       />
     );
 
-    expect(markup).toContain("FRI");
-    expect(markup).toContain("19 JUN");
+    expect(markup).toContain("Fri");
+    expect(markup).toContain("19 Jun");
     expect(markup).toContain("Custom");
-    expect(markup).not.toContain("SUN");
-    expect(markup).not.toContain("21 JUN");
+    expect(markup).not.toContain("Sun");
+    expect(markup).not.toContain("21 Jun");
   });
 
   it("keeps a weekend date when it is an active working-day option", () => {
@@ -91,8 +91,8 @@ describe("AddTimeModal", () => {
       />
     );
 
-    expect(markup).toContain("SUN");
-    expect(markup).toContain("21 JUN");
+    expect(markup).toContain("Sun");
+    expect(markup).toContain("21 Jun");
   });
 
   it("preserves a hidden weekend date when editing a local note", () => {
@@ -119,9 +119,9 @@ describe("AddTimeModal", () => {
       />
     );
 
-    expect(markup).toContain("SUN");
-    expect(markup).toContain("21 JUN");
-    expect(markup).toContain('aria-checked="true" class="modal-day-option active"><span>SUN</span><strong>21 JUN');
+    expect(markup).toContain("Sun");
+    expect(markup).toContain("21 Jun");
+    expect(markup).toContain('aria-checked="true" class="modal-day-option active"><span>Sun</span><strong>21 Jun');
   });
 
   it("preserves a hidden weekend date when editing a Jira worklog", () => {
@@ -146,9 +146,9 @@ describe("AddTimeModal", () => {
       />
     );
 
-    expect(markup).toContain("SAT");
-    expect(markup).toContain("20 JUN");
-    expect(markup).toContain('aria-checked="true" class="modal-day-option active"><span>SAT</span><strong>20 JUN');
+    expect(markup).toContain("Sat");
+    expect(markup).toContain("20 Jun");
+    expect(markup).toContain('aria-checked="true" class="modal-day-option active"><span>Sat</span><strong>20 Jun');
   });
 
   it("opens in local note edit mode with the saved note text", () => {
@@ -287,7 +287,7 @@ describe("AddTimeModal", () => {
       />
     );
 
-    expect(markup).toContain("BULK WORKLOG");
+    expect(markup).toContain("Bulk worklog");
     expect(markup).toContain("One Jira entry, distributed locally");
     expect(markup).toMatch(/role="radio" aria-checked="true"[^>]*>Start on date</);
   });

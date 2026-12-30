@@ -74,7 +74,11 @@
     sans-serif;
 
   /* header design system */
-  --header-pad-x: 48px;
+  --header-pad-x: 24px;
+  /* Soft fills for controls: translucent, so they read on the sheet, on cards and on trays. */
+  --control: color-mix(in srgb, var(--text-strong) 8%, transparent);
+  --control-hover: color-mix(in srgb, var(--text-strong) 14%, transparent);
+  --segment-on: color-mix(in srgb, var(--text-strong) 14%, var(--bg));
   --figure-hero: 60px; /* Today */
   --figure-standard: 48px; /* Week, Month, Review, Reports, Reconstruct */
   --figure-compact: 40px; /* Settings, Tickets */
@@ -129,6 +133,7 @@
    The resolved theme class is always applied (index.html pre-paint script +
    useThemeMode), so this single block is the only light definition. */
 :root.theme-light {
+  --segment-on: var(--bg-card);
   color-scheme: light;
   --bg: #f8f7f4;
   --bg-sidebar: #ecebe6;

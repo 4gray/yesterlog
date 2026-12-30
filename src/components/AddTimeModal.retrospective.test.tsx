@@ -237,7 +237,7 @@ describe("AddTimeModal retrospective start", () => {
 
     expect(container.querySelector(".modal-duration")?.textContent).toBe("80h 00m");
     expect(container.querySelector<HTMLInputElement>('input[type="time"]')?.value).toBe("12:37");
-    expect(container.textContent).toContain("BULK WORKLOG");
+    expect(container.textContent).toContain("Bulk worklog");
   });
 
   it("keeps the modal end date when a duration change crosses midnight", () => {
@@ -261,7 +261,7 @@ describe("AddTimeModal retrospective start", () => {
       container.querySelector<HTMLButtonElement>('.modal-day-option[aria-checked="true"]')?.textContent;
 
     expect(readTime()).toBe("23:30");
-    expect(selectedDate()).toContain("13 JUL");
+    expect(selectedDate()).toContain("13 Jul");
 
     const oneHourButton = [...container.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent === "1h"
@@ -269,7 +269,7 @@ describe("AddTimeModal retrospective start", () => {
     act(() => oneHourButton?.click());
 
     expect(readTime()).toBe("00:30");
-    expect(selectedDate()).toContain("14 JUL");
+    expect(selectedDate()).toContain("14 Jul");
   });
 
   it("clamps the default duration when its retrospective start is not selectable", () => {
@@ -295,7 +295,7 @@ describe("AddTimeModal retrospective start", () => {
     );
 
     expect(timeInput?.value).toBe("00:00");
-    expect(selectedDate?.textContent).toContain("13 JUL");
+    expect(selectedDate?.textContent).toContain("13 Jul");
     expect(submitButton).toBeDefined();
   });
 

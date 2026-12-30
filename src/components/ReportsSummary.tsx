@@ -102,7 +102,7 @@ const DayChart = ({ days, chartTarget }: { days: DayTrackingSummary[]; chartTarg
             </div>
             <span className={`chart-val ${isEmpty ? "is-dim" : ""}`}>{formatHours(day.trackedHours)}</span>
             <span className={`chart-day ${day.isToday ? "is-today" : ""}`}>
-              {day.weekdayName.slice(0, 3).toUpperCase()}
+              {day.weekdayName.slice(0, 3)}
             </span>
           </div>
         );
@@ -338,8 +338,8 @@ export const ReportsSummary = ({
         <div className="reports-charts">
           <div className="chart-panel is-only">
             <div className="panel-head">
-              <span className="label-mono">HOURS PER DAY</span>
-              <span className="panel-aux">TARGET {formatHours(dailyTarget)}</span>
+              <span className="label-mono">Hours per day</span>
+              <span className="panel-aux">Target {formatHours(dailyTarget)}</span>
             </div>
             <DayChart days={weekState.days} chartTarget={chartTarget} />
           </div>
@@ -347,8 +347,8 @@ export const ReportsSummary = ({
 
         <div className="ticket-panel">
           <div className="panel-head">
-            <span className="label-mono">BY TICKET</span>
-            <span className="panel-aux">{formatHours(total)} TOTAL</span>
+            <span className="label-mono">By ticket</span>
+            <span className="panel-aux">{formatHours(total)} total</span>
           </div>
           {stats.tickets.length > 0 ? (
             <div className="breakdown">
@@ -358,7 +358,7 @@ export const ReportsSummary = ({
                   <div key={ticket.key}>
                     <div className="breakdown-top">
                       {ticket.isLocal ? (
-                        <span className="breakdown-key is-local">LOCAL</span>
+                        <span className="breakdown-key is-local">Local</span>
                       ) : (
                         <TicketKeyLink
                           issueKey={ticket.key}
@@ -391,7 +391,7 @@ export const ReportsSummary = ({
       {showReviewAnalytics ? (
         <section className="review-summary-teaser" aria-label="Code review summary">
           <div className="review-summary-lead">
-            <span className="review-summary-label">CODE REVIEW</span>
+            <span className="review-summary-label">Code review</span>
             {reviewResult ? (
               <>
                 <strong>{formatDuration(reviewReport.peerReview.totalSeconds / 3600)}</strong>

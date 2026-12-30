@@ -30,3 +30,12 @@ After stages 1 to 3 the direction changed from "pencil and ink" to "calm workspa
 - Done: Settings head on the same compact pattern (small "Settings" label, 20px section title, one line of help), and the switch as a solid accent track when on.
 - Done: suggestion cards (accent-wash cards with a round accept button, one line of meta), the week Timeline (the same day heads as Summary, no column rules, today on a wash), and the drag state of the dock (the dragged card leaves an outlined hole in the tray; the lifted copy is tilted).
 - Not checked: the packaged Electron app, and the palette themes other than the two native ones.
+
+## Style audit (2026-12-30)
+
+One pass over every view, dialog and popover after 4.0.0, because older controls still looked like the previous style.
+
+- Rule: a control is a soft fill, not an outline; the accent marks only what is on or what comes next.
+- Done: `src/styles/primitives.css` (pill buttons, round icon buttons, soft segmented track), `src/styles/calm-controls.css` (toolbar, timeline day heads, fields, checkboxes, menus, Review, Reconstruct, Tickets, Reports, Recap, Settings), and labels in sentence case without mono.
+- Checked in the demo: Tokyo Night, light and dark at 1440px, Tokyo Night at 1000px.
+- Not checked: the packaged Electron app and the other palette themes.

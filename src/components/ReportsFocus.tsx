@@ -117,7 +117,7 @@ export const ReportsFocus = ({
 
       <div className="report-body">
         <ReportPanel
-          title="DAILY FOCUS TIMELINE"
+          title="Daily focus timeline"
           legend={
             <>
               <LegendChip color="var(--blue)">deep block</LegendChip>

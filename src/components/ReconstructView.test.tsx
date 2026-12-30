@@ -46,7 +46,7 @@ const render = (overrides: Partial<ComponentProps<typeof ReconstructView>> = {})
     <ReconstructView
       day={day}
       summary={overrides.summary ?? getReconstructSummary(day)}
-      dateLabels={{ longLabel: "WEDNESDAY 17 JUNE", shortLabel: "WED 17 JUN" }}
+      dateLabels={{ longLabel: "WEDNESDAY 17 JUNE", shortLabel: "Wed 17 Jun" }}
       aiOn={false}
       aiProvider="ollama"
       aiModel="llama3.1:8b"
@@ -74,11 +74,11 @@ const render = (overrides: Partial<ComponentProps<typeof ReconstructView>> = {})
 describe("ReconstructView", () => {
   it("renders the header total, date and signals for an active day", () => {
     const markup = render();
-    expect(markup).toContain("RECONSTRUCT");
-    expect(markup).toContain("WED 17 JUN");
-    expect(markup).toContain("WED 17 JUN");
+    expect(markup).toContain("Reconstruct");
+    expect(markup).toContain("Wed 17 Jun");
+    expect(markup).toContain("Wed 17 Jun");
     expect(markup).toContain("YLOG-395");
-    expect(markup).toContain("WORKING DAY");
+    expect(markup).toContain("Working day");
   });
 
   it("shows unplaced signals as draggable cards with place actions", () => {
@@ -95,9 +95,9 @@ describe("ReconstructView", () => {
     const markup = render({ aiOn: false });
     expect(markup).toContain("AI is off");
     expect(markup).toContain("Set up AI");
-    expect(markup).toContain("AI OFF");
+    expect(markup).toContain("AI off");
     expect(markup).toContain("Auto-distribute");
-    expect(markup).not.toContain("DRAFTED");
+    expect(markup).not.toContain("Drafted");
   });
 
   it("shows on-device drafting affordances when Ollama is on", () => {
@@ -105,7 +105,7 @@ describe("ReconstructView", () => {
     const markup = render({ day, aiOn: true });
     expect(markup).toContain("on-device by llama3.1:8b");
     expect(markup).toContain("never leave this machine");
-    expect(markup).toContain("DRAFTED · llama3.1");
+    expect(markup).toContain("Drafted · llama3.1");
     expect(markup).toContain("Reviewed the schema migration PR.");
     expect(markup).toContain("Auto-draft all");
     expect(markup).toContain("is-ai-drafted"); // AI rows are clearly highlighted
@@ -169,7 +169,7 @@ describe("ReconstructView", () => {
     const markup = render({ day });
     expect(markup).toContain("Enjoy the weekend");
     expect(markup).toContain("Log time anyway");
-    expect(markup).toContain("WEEKEND");
+    expect(markup).toContain("Weekend");
   });
 
   it("renders a complete day without nagging", () => {

@@ -99,8 +99,8 @@ describe("buildComposition", () => {
   it("flags the most-invisible working day", () => {
     const report = buildComposition(sampleWeek());
     // Wednesday is 2h of 3h invisible (67%) vs Monday's 1h of 7h (14%).
-    expect(report.worstDay?.label).toBe("WED");
-    expect(report.days.find((d) => d.label === "WED")?.isWorst).toBe(true);
+    expect(report.worstDay?.label).toBe("Wed");
+    expect(report.days.find((d) => d.label === "Wed")?.isWorst).toBe(true);
   });
 
   it("does not flag a worst day when no day is invisible-dominated", () => {
@@ -181,7 +181,7 @@ describe("buildFocus", () => {
 
   it("rates a single long block as the best day", () => {
     const report = buildFocus(sampleWeek());
-    expect(report.days.find((d) => d.label === "MON")?.rating).toBe("best");
+    expect(report.days.find((d) => d.label === "Mon")?.rating).toBe("best");
   });
 
   it("does not flag a most-fragmented day for a clean single-block week", () => {
@@ -254,7 +254,7 @@ describe("buildTrends", () => {
 
   it("provides a this-vs-last overlay per weekday and 4-week sparklines", () => {
     const report = buildTrends([priorWeek(), sampleWeek()], "2026-06-15");
-    expect(report?.days[0]).toMatchObject({ label: "MON", thisHours: 7, lastHours: 8 });
+    expect(report?.days[0]).toMatchObject({ label: "Mon", thisHours: 7, lastHours: 8 });
     expect(report?.sparklines).toHaveLength(3);
     expect(report?.sparklines[0].bars.length).toBe(2);
   });
@@ -327,6 +327,6 @@ describe("buildTrends", () => {
     const report = buildTrends([previous, current], "2026-06-15");
     // Only Tuesday is reportable this week; it must pair with last week's Tuesday (3h), not Monday (6h).
     expect(report?.days).toHaveLength(1);
-    expect(report?.days[0]).toMatchObject({ label: "TUE", thisHours: 4, lastHours: 3 });
+    expect(report?.days[0]).toMatchObject({ label: "Tue", thisHours: 4, lastHours: 3 });
   });
 });

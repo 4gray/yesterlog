@@ -108,7 +108,7 @@ describe("month calculations", () => {
     const weekStates = starts.map((start) => buildWeek(start, today, undefined, settings));
     const month = buildMonthState(anchor, today, settings, weekStates);
 
-    expect(month.dayColumns.map((column) => column.label)).toEqual(["MON", "WED", "SUN"]);
+    expect(month.dayColumns.map((column) => column.label)).toEqual(["Mon", "Wed", "Sun"]);
     expect(month.weeks.every((week) => week.days.length === 3)).toBe(true);
     expect(month.targetHours).toBe(91); // 13 selected working days in June 2026 * 7h.
 
