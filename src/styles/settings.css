@@ -534,6 +534,42 @@ input:focus {
   background: var(--blue);
 }
 
+/* App icon picker (components/AppIconPicker.tsx) */
+.app-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.app-icon-tile {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 6px 10px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-size: 12px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+/* Follows the art's own shape, so paper and night icons keep an edge on a matching theme. */
+.app-icon-tile img {
+  filter: drop-shadow(0 0 0.75px color-mix(in srgb, var(--text) 60%, transparent));
+}
+
+.app-icon-tile:hover {
+  background: var(--bg-hover);
+}
+
+.app-icon-tile.is-selected {
+  color: var(--text-bright);
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 10%, var(--bg));
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
 .version-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

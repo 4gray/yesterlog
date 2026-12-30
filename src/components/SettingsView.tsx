@@ -32,6 +32,7 @@ import { aiConnectionFromSettings, probeOllama, type OllamaStatus } from "../api
 import { Button } from "./Button";
 import { Segmented } from "./Segmented";
 import { Switch } from "./Switch";
+import { AppIconPicker } from "./AppIconPicker";
 import { ThemePicker, type ThemeControls } from "./ThemePicker";
 import { TargetHoursInput } from "./TargetHoursInput";
 import { EmptyState } from "./EmptyState";
@@ -977,7 +978,12 @@ export const SettingsView = ({
     </>
   );
 
-  const renderAppearance = () => <ThemePicker controls={themeControls} />;
+  const renderAppearance = () => (
+    <>
+      <ThemePicker controls={themeControls} />
+      <AppIconPicker />
+    </>
+  );
 
   const renderData = () => (
     <div className="settings-panel">

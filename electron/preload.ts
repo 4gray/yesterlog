@@ -35,6 +35,7 @@ import type {
   UpdateWorklogRequest,
   UpdateWorklogResult
 } from "../shared/types";
+import type { AppIconId } from "../shared/appIcons";
 
 const yesterlogApi = {
   testJiraConnection: (settings: AppSettings): Promise<JiraConnectionResult> => {
@@ -104,6 +105,9 @@ const yesterlogApi = {
   },
   openCursorPrompt: (url: string): Promise<OpenCursorPromptResult> => {
     return ipcRenderer.invoke("app:open-cursor-prompt", url);
+  },
+  setAppIcon: (id: AppIconId): Promise<void> => {
+    return ipcRenderer.invoke("app:set-icon", id);
   }
 };
 

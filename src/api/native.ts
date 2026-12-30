@@ -1,4 +1,5 @@
 import { trackDataOperation } from "../storage/dataTransfer";
+import type { AppIconId } from "../../shared/appIcons";
 import type {
   AddWorklogRequest,
   AddWorklogResult,
@@ -352,6 +353,10 @@ const nativeClient = {
     }
 
     return bridge.openCursorPrompt(url);
+  },
+
+  setAppIcon(id: AppIconId): Promise<void> {
+    return getNativeBridgeWithMethod("setAppIcon")?.setAppIcon(id) ?? Promise.resolve();
   }
 };
 

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, screen, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, screen, shell } from "electron";
 import { autoUpdater } from "electron-updater";
 import path from "node:path";
 import {
@@ -29,6 +29,7 @@ import {
 } from "./updates";
 import { getWindowStateOptions, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, trackWindowState } from "./windowState";
 import { getSafeReleaseUrl } from "../shared/releases";
+import { isAppIconId } from "../shared/appIcons";
 import { isCursorPromptDeeplink } from "../shared/cursorDeeplink";
 import { migrateLegacyUserData } from "./userDataMigration";
 import type {
@@ -277,6 +278,22 @@ ipcMain.handle("app:open-cursor-prompt", async (_event, url: unknown): Promise<O
       ok: false,
       error: error instanceof Error ? error.message : "Failed to open Cursor."
     };
+  }
+});
+
+ipcMain.handle("app:set-icon", (_event, id: unknown) => {
+  if (!isAppIconId(id)) {
+    return;
+  }
+
+  const iconsDir = app.isPackaged ? process.resourcesPath : path.join(__dirname, "../../build");
+  const icon = nativeImage.createFromPath(path.join(iconsDir, "app-icons", `${id}.png`));
+
+  if (process.platform === "darwin") {
+    app.dock?.setIcon(icon);
+  } else {
+    // The PNGs carry the macOS Dock margin; other systems expect the art edge to edge.
+    mainWindow?.setIcon(icon.crop({ x: 50, y: 50, width: 412, height: 412 }));
   }
 });
 

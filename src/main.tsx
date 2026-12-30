@@ -5,14 +5,18 @@ import { migrateBrandStorage } from "./storage/migrateBrandStorage";
 import "@fontsource-variable/archivo/wdth.css";
 import "./styles.css";
 import { applyRestoredPreferences } from "./storage/db";
+import { applyStoredAppIcon } from "./app/appIcon";
 
 migrateBrandStorage(window.localStorage);
 
-const renderApp = () => ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+const renderApp = () => {
+  applyStoredAppIcon();
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>
+  );
+};
 
 
 void applyRestoredPreferences(window.localStorage).then(renderApp).catch(() => {

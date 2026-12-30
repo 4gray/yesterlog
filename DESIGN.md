@@ -306,6 +306,9 @@ Primary actions and the search field are pills (17px radius on a 34px control). 
 ### Today and Month heads
 Same pattern as the week toolbar: a 44px ring, a 20px sentence-case title (weekday with the date beside it, or "June 2026"), and one 12.5px line of figures under it ("8h of 8h", then what is left; hours that still need a Jira ticket in `--owed`). No bottom border and no uppercase mono eyebrow. Month shows its two extra figures as small `--bg-soft` chips under the head. Month day cells are ring-edged cards: a gap day keeps a white card and shows its hours in `--owed`, today gets a 1.5px accent ring, upcoming days are flat `--bg-soft` cells, and weeks are separated by space, with a `--bg-wash` band behind the current week. Timeline blocks (Today, Week Timeline and the Log time day map) are cards without an edge stripe: Jira entries stay plain `--bg-card`, meetings get a soft `--purple` fill and incidents a soft `--amber` one; the rail uses soft cards and a round add button on `--accent-soft`.
 
+### App icons
+Settings › Appearance offers a set of icons (`src/assets/app-icons/*.svg`, listed in `shared/appIcons.ts`). Three marks: Week (three day columns of blocks at different heights, one block is a clock), Dial (a clock face sliced into five days) and Columns (blocks only, one highlighted). Flat fills from the calm palette: sage, paper, night, clay, plus one in ticket colors. No gradients or shadows. `node scripts/generate-icons.mjs` renders the packaged PNGs.
+
 ### Suggestions and drag
 The timelines show at most one suggestion per ticket and day, as a dashed block at its true height; a quarter hour gets one small row (`.is-tiny`) and never grows over its neighbour. A suggestion with no free time near its activity stays off the timeline.
 

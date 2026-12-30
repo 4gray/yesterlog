@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -79,6 +79,24 @@ const webIconSizes = [
 
 for (const [size, filename] of webIconSizes) {
   await renderPng(size, new URL(filename, rendererAssetsDir));
+}
+
+// Icons for the in-app picker: 412px art centred on 512px, the macOS Dock margin.
+const pickerSourceDir = new URL("../src/assets/app-icons/", import.meta.url);
+const pickerOutputDir = new URL("../build/app-icons/", import.meta.url);
+await rm(pickerOutputDir, { recursive: true, force: true });
+await mkdir(pickerOutputDir, { recursive: true });
+
+const renderPickerPng = (input, id) =>
+  sharp(input)
+    .resize(412, 412)
+    .extend({ top: 50, bottom: 50, left: 50, right: 50, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png({ compressionLevel: 9 })
+    .toFile(fileURLToPath(new URL(`${id}.png`, pickerOutputDir)));
+
+await renderPickerPng(fileURLToPath(new URL("app-icon-1024.png", rendererAssetsDir)), "classic");
+for (const file of await readdir(pickerSourceDir)) {
+  await renderPickerPng(fileURLToPath(new URL(file, pickerSourceDir)), file.replace(".svg", ""));
 }
 
 const linuxIconSizes = [16, 24, 32, 48, 64, 128, 256, 512, 1024];

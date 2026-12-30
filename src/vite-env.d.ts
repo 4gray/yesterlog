@@ -37,6 +37,7 @@ import type {
   UpdateWorklogRequest,
   UpdateWorklogResult
 } from "../shared/types";
+import type { AppIconId } from "../shared/appIcons";
 
 interface YesterlogNativeApi {
   testJiraConnection: (settings: AppSettings) => Promise<JiraConnectionResult>;
@@ -61,6 +62,7 @@ interface YesterlogNativeApi {
   onAutoUpdateState?: (callback: (state: AppAutoUpdateState) => void) => () => void;
   openReleasePage: (url?: string) => Promise<OpenReleasePageResult>;
   openCursorPrompt?: (url: string) => Promise<OpenCursorPromptResult>;
+  setAppIcon?: (id: AppIconId) => Promise<void>;
 }
 
 interface ImportMetaEnv {
