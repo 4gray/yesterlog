@@ -118,6 +118,8 @@ test("writing a note leaves the timeline and the button above the keyboard", asy
     await app.clock!.runFor(1000);
     const save = app.layout("id:save")!;
     expect(save.y + save.height).toBe(height - keyboard - 12);
-    expect(app.layout("id:timeline")!.height).toBeGreaterThan(height > 700 ? 130 : 40);
+    const timeline = app.layout("id:timeline")!;
+    expect(timeline.height).toBeGreaterThan(height > 700 ? 130 : 40);
+    expect(app.layout("id:slot")!.y - timeline.y).toBeLessThan(20);
   }
 });

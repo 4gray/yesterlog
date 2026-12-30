@@ -29,5 +29,6 @@ Connect the phone companion without typing a Jira token on the phone: scan a cod
 ## Open
 
 - A real iPhone: camera, local network prompt, real Jira login.
+- Before publishing: `nsh package` signs with the wildcard Keychain group of the profile (`<team>.*`), so other apps of the same team could read the login. Name the app's own group in `ios.entitlements`.
 - Android: keep the login in the Keystore.
 - Firewall prompts on macOS and Windows.

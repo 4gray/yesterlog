@@ -90,7 +90,8 @@ export const Settings = () => {
           <View style={{ gap: 10 }}>
             <Input accessibilityLabel="Jira site" value={site()} onChange={({ value }) => site.set(value)} placeholder="company.atlassian.net" keyboardType="url" autoCapitalize="none" autoCorrect={false} style={field} />
             <Input accessibilityLabel="Email" value={email()} onChange={({ value }) => email.set(value)} placeholder="Email" keyboardType="email-address" autoComplete="email" autoCapitalize="none" autoCorrect={false} style={field} />
-            <Input accessibilityLabel="API token" value={token()} onChange={({ value }) => token.set(value)} placeholder="API token" masked returnKeyType="go" onSubmit={() => void connect()} autoCapitalize="none" autoCorrect={false} style={field} />
+            {/* As a one-time code, or iOS offers to save the token in Passwords, which syncs. */}
+            <Input accessibilityLabel="API token" value={token()} onChange={({ value }) => token.set(value)} placeholder="API token" masked autoComplete="one-time-code" returnKeyType="go" onSubmit={() => void connect()} autoCapitalize="none" autoCorrect={false} style={field} />
             <Text style={{ fontSize: 13.5, color: color.muted, paddingHorizontal: 2 }}>
               {platform.os === "ios"
                 ? "The token is kept in this phone's Keychain and goes only to your Jira."

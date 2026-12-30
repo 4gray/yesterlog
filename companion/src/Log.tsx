@@ -1,4 +1,4 @@
-import { keyboardFrame, PanResponder, Scroll, signal, Text, View, type ScrollRef, type ViewRef } from "nsh";
+import { computed, effect, keyboardFrame, PanResponder, Scroll, signal, Text, untracked, View, type ScrollRef, type ViewRef } from "nsh";
 import { Input } from "nsh/base";
 import { Haptics } from "nsh/mobile";
 import closeIcon from "../assets/close.svg";
@@ -18,6 +18,8 @@ const EDGE = 24;
 const SCROLL_STEP = 1.5;
 const CHOICES = [30, 60, 90, 120];
 
+/** The keyboard is only for the note. */
+const isWriting = () => keyboardFrame().height > 0;
 const toY = (minutes: number) => PAD + (minutes * HOUR) / 60;
 
 const Timeline = (props: { value: Draft; onSlot: (slot: Slot) => void }) => {
@@ -26,6 +28,14 @@ const Timeline = (props: { value: Draft; onSlot: (slot: Slot) => void }) => {
   let frame: ViewRef | undefined;
   let offset = Math.max(0, toY(props.value.slot.start) - 110);
   let box = { top: 0, height: 0 };
+
+  // Little of the timeline is left above the keyboard: show the entry in it.
+  const isShort = computed(isWriting);
+  effect(() => {
+    if (!isShort()) return;
+    offset = Math.max(0, toY(untracked(() => props.value.slot.start)) - 14);
+    scroller?.scrollTo({ y: offset, animated: true });
+  });
 
   const others = () => store().dayBlocks(props.value.dateKey).filter((block) => block.id !== props.value.editing?.id);
 
@@ -213,7 +223,6 @@ export const Log = () => {
   };
 
   const isEdit = () => Boolean(value().editing);
-  const isWriting = () => keyboardFrame().height > 0;
   return (
     <View style={{ ...page, paddingBottom: "env(keyboard-inset-height)" }}>
       <View style={{ flex: 1, paddingTop: 8, paddingHorizontal: 20, paddingBottom: isWriting() ? 12 : "calc(env(safe-area-inset-bottom) + 12px)" }}>
