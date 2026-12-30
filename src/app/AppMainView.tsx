@@ -312,6 +312,7 @@ export const AppMainView = ({
         currentDate={currentDate}
         timelineFocusTime={settings.timelineFocusTime}
         timelineCenterOnNow={settings.timelineCenterOnNow}
+        suggestionsEnabled={settings.suggestionsEnabled}
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
         onOpenCommandPalette={onOpenCommandPalette}

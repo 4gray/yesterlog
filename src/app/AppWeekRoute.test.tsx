@@ -222,6 +222,11 @@ describe("AppWeekRoute", () => {
     );
   });
 
+  it("offers no suggestions when they are switched off", () => {
+    renderRoute({ suggestionsEnabled: false });
+    expect(weekViewProps[0]?.suggestions).toBeUndefined();
+  });
+
   it("offers no suggestions until the week's worklogs are loaded", () => {
     renderRoute({ syncResult: undefined });
     expect(weekViewProps[0]?.suggestions).toBeUndefined();

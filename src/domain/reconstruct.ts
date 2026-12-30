@@ -40,6 +40,10 @@ export interface ReconstructSignal {
   confidence: ReconstructConfidence;
   /** Local start hour [0..23], used to place the signal on the timeline. */
   startHour: number;
+  /** Local minutes from midnight when the work likely began. Absent ⇒ on the hour. */
+  startMinute?: number;
+  /** Pull request behind a review or commit signal, to relate the two when there is no ticket. */
+  pullRequest?: string;
   /** Factual, model-free description used when this signal becomes a timeline entry. */
   naiveDescription: string;
 }
@@ -222,6 +226,9 @@ const localMinuteOf = (iso: string): number => {
   return Number.isFinite(minutes) ? minutes : 9 * 60;
 };
 
+/** Work that ended with an event at `iso` began its estimated length earlier, but not before midnight. */
+const startBefore = (iso: string, minutes: number) => Math.max(0, localMinuteOf(iso) - minutes);
+
 const hourLabel = (iso: string): string => {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
@@ -265,6 +272,8 @@ export const buildSignals = (sessions: ReconstructReviewSession[]): ReconstructS
         isMarker: false,
         confidence: isOwn ? "low" : mapConfidence(session.confidence),
         startHour: localHourOf(session.startedISO),
+        startMinute: localMinuteOf(session.startedISO),
+        pullRequest: `${session.repositoryName}#${session.pullRequestId}`,
         naiveDescription: naivePrDescription(session)
       };
     });
@@ -291,6 +300,8 @@ export const buildCommitSignals = (commits: ReconstructCommitGroup[]): Reconstru
         isMarker: false,
         confidence: mapConfidence(group.confidence),
         startHour: localHourOf(group.firstCommitISO),
+        startMinute: Math.min(localMinuteOf(group.firstCommitISO), startBefore(group.lastCommitISO, minutes)),
+        pullRequest: group.pullRequestId ? `${group.repositoryName}#${group.pullRequestId}` : undefined,
         naiveDescription: naiveCommitDescription(group)
       };
     });
@@ -326,6 +337,7 @@ export const buildJiraActivitySignals = (activities: ReconstructJiraActivity[]):
         isMarker: marker,
         confidence: marker ? "low" : mapConfidence(activity.confidence),
         startHour: localHourOf(activity.occurredAt),
+        startMinute: startBefore(activity.occurredAt, Math.max(0, minutes)),
         naiveDescription:
           activity.description.trim() || `Touched Jira issue ${activity.issueKey}: ${activity.issueSummary}.`
       };
