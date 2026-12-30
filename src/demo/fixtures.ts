@@ -16,6 +16,7 @@ import type {
   TicketsResult,
   WeekOverride
 } from "../../shared/types";
+import { DEFAULT_LABS } from "../domain/labs";
 import { addDays, startOfWeekMonday, toLocalDateKey } from "../utils/date";
 import type { DemoConfig } from "./config";
 
@@ -37,6 +38,8 @@ export interface DemoScenario {
 }
 
 const DEMO_JIRA_BASE_URL = "https://yesterlog-demo.example.test";
+/** `?seed=landing`: the week shown on docs/index.html. */
+const LANDING_SEED = "landing";
 const ACCOUNT_ID = "demo-account-001";
 const DEMO_ASSIGNEES: Record<string, string> = {
   DOC: "Mina Park",
@@ -926,7 +929,7 @@ export const createDemoScenario = (config: DemoConfig): DemoScenario => {
     occurrenceAt("rec-refine", todayKey, seconds(0, 45))
   ];
 
-  return {
+  const scenario: DemoScenario = {
     today,
     weekStart,
     personalNotes,
@@ -963,5 +966,81 @@ export const createDemoScenario = (config: DemoConfig): DemoScenario => {
     },
     favoriteKeys: ["YLOG-204", "PAY-142", "WEB-88"],
     selectedTicket: byKey("YLOG-401")
+  };
+
+  if (config.seed !== LANDING_SEED) return scenario;
+
+  // The week on the landing page: it is Friday, and only Tuesday was never logged.
+  const wednesdayKey = toLocalDateKey(addDays(weekStart, 2));
+  const landingLogs = (
+    [
+      [mondayKey, "YLOG-204", "09:10", seconds(3), notes[0]],
+      [mondayKey, "OPS-77", "13:00", seconds(2), "Checked the retry path with a fake Jira tenant."],
+      [mondayKey, "UX-31", "15:00", seconds(3), notes[1]],
+      [wednesdayKey, "YLOG-401", "09:30", seconds(3, 30), "Replayed the composer flow."],
+      [wednesdayKey, "WEB-88", "13:45", seconds(4, 30), "Adjusted the dashboard grid."],
+      [thursdayKey, "YLOG-204", "09:00", seconds(4), "Checked the skipped-day redistribution."],
+      [thursdayKey, "DOC-19", "13:30", seconds(1, 30), "Turned the plan into a checklist."],
+      [thursdayKey, "OPS-77", "15:15", seconds(2, 30), notes[2]],
+      [fridayKey, "YLOG-401", "09:15", seconds(2), "Fixed focus order."]
+    ] as const
+  ).map(([dateKey, key, time, duration, comment], index) =>
+    worklog({ id: `demo-landing-${index}`, ticket: byKey(key), dateKey, time, duration, comment })
+  );
+  const landingCommits = (
+    [
+      [tuesdayKey, "YLOG-204", "09:30", seconds(2, 30), 5, "Rework weekly progress"],
+      [tuesdayKey, "PAY-142", "14:30", seconds(2, 45), 4, "Replace token copy"],
+      [fridayKey, "YLOG-506", "11:30", seconds(1, 30), 3, "Backfill created date"]
+    ] as const
+  ).map(([dateKey, issueKey, time, durationSeconds, commitCount, message], index) =>
+    commitGroup({
+      repositorySlug: "explorer-web",
+      repositoryName: "explorer-web",
+      pullRequestId: 240 + index,
+      issueKey,
+      dateKey,
+      time,
+      durationSeconds,
+      commitCount,
+      message
+    })
+  );
+  const landingReviews = [
+    reviewSession({
+      workspace: "yesterlog-demo",
+      repositorySlug: "explorer-web",
+      repositoryName: "explorer-web",
+      pullRequestId: 221,
+      title: "Add documents dialog empty states",
+      issueKey: "WEB-88",
+      dateKey: tuesdayKey,
+      time: "13:00",
+      duration: seconds(1, 15),
+      label: "CHANGES",
+      comments: 12,
+      author: "Jules Patel"
+    })
+  ];
+
+  return {
+    ...scenario,
+    personalNotes: [],
+    // Meetings are dismissed so the week shows ticket time only.
+    recurringOccurrences: [mondayKey, tuesdayKey, wednesdayKey, thursdayKey, fridayKey].flatMap((dateKey) =>
+      ["rec-daily", "rec-plan", "rec-refine", "rec-sync"].map((eventId) => ({
+        ...occurrenceAt(eventId, dateKey, 0),
+        status: "skipped" as const
+      }))
+    ),
+    settings: { ...scenario.settings, labs: { ...DEFAULT_LABS } },
+    weekOverride: { ...scenario.weekOverride, skippedDates: [] },
+    syncResult: buildSyncResult({ weekStart, today, logs: landingLogs, ticketsByKey }),
+    bitbucketReviewResult: buildBitbucketReviewResult({
+      weekStart,
+      today,
+      sessions: landingReviews,
+      commitGroups: landingCommits
+    })
   };
 };

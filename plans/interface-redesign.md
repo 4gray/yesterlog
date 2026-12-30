@@ -39,3 +39,10 @@ One pass over every view, dialog and popover after 4.0.0, because older controls
 - Done: `src/styles/primitives.css` (pill buttons, round icon buttons, soft segmented track), `src/styles/calm-controls.css` (toolbar, timeline day heads, fields, checkboxes, menus, Review, Reconstruct, Tickets, Reports, Recap, Settings), and labels in sentence case without mono.
 - Checked in the demo: Tokyo Night, light and dark at 1440px, Tokyo Night at 1000px.
 - Not checked: the packaged Electron app and the other palette themes.
+
+## App icons and landing page (2026-12-30)
+
+- Decided: Settings offers six week icons (Sage, Paper, Graphite, Night, Plum, Ink); Sage is the default.
+- Done: `docs/index.html` in the calm style, light and dark by system setting, with the app's font served from `docs/fonts/` instead of Google Fonts. The hero draws the week the way the icon does; "Log Tuesday" fills the empty day.
+- Done: landing screenshots come from the `landing` demo seed (see `docs/releasing.md`). Recap is no longer promoted there because it is off by default.
+- Checked at 1440, 820 and 390px, light and dark. Not done: the marketing banners in `docs/media/` still use the previous icon.
