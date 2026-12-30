@@ -20,6 +20,7 @@ import {
   minuteToY,
   type CalendarItem
 } from "../domain/dayCalendar";
+import { countAcceptable } from "../domain/daySuggestions";
 import type { ReconstructSignal } from "../domain/reconstruct";
 import { formatHours, fromLocalDateKey } from "../utils/date";
 import type { AddTimePrefill } from "./AddTimeModal";
@@ -258,7 +259,7 @@ export const WeekTimeline = ({
                 key={day.dateKey}
                 day={day}
                 todayKey={todayKey}
-                suggestionCount={suggestions?.[day.dateKey]?.length ?? 0}
+                suggestionCount={countAcceptable(suggestions?.[day.dateKey])}
                 onAcceptDay={onAcceptDay}
                 onAddTime={onAddTime}
                 onToggleSkipped={onToggleSkipped}

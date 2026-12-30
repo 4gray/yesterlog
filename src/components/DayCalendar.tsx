@@ -26,7 +26,7 @@ import type { ReconstructSignal } from "../domain/reconstruct";
 import type { RecurringConfirmPayload } from "../app/useRecurringActions";
 import type { RecurringMovePatch } from "../app/useRecurringActions";
 import type { AddTimePrefill } from "./AddTimeModal";
-import { CalendarBlock } from "./CalendarBlock";
+import { blockSizeClass, CalendarBlock } from "./CalendarBlock";
 import {
   useDayCalendarInteraction,
   type CalendarMovePreview,
@@ -92,6 +92,8 @@ const GHOST_BAND_LEFT_PCT = 60;
 const GHOST_BAND_WIDTH_PCT = 38;
 /** Minimum visible block height (px) when there is room for it. */
 const MIN_BLOCK_PX = 16;
+/** Suggestions and pending rituals keep their true height down to this, so neighbours never overlap. */
+const MIN_SUGGESTION_PX = 12;
 
 const rangeToSeconds = (range: Range) => Math.round((range.endMin - range.startMin) * 60);
 
@@ -138,7 +140,7 @@ export const DayCalendar = ({
   const items = useMemo(() => buildCommittedItems(worklogs, notes, recurring), [worklogs, notes, recurring]);
   const pendingItems = useMemo(() => buildPendingRecurringItems(pending), [pending]);
   const positioned = useMemo(() => layoutColumns(items), [items]);
-  const positionedGhosts = useMemo(() => layoutColumns(ghosts), [ghosts]);
+  const positionedGhosts = useMemo(() => layoutColumns(ghosts.filter((item) => !item.hasNoFreeSlot)), [ghosts]);
   // Window must account for ghosts and pending suggestions too, or activity outside the
   // logged span clamps to the grid edge and renders at the wrong time.
   const computedLayout = useMemo(
@@ -469,13 +471,14 @@ export const DayCalendar = ({
               const occurrence = item.pending!;
               const rect = rectForRange(item.startMin, item.endMin, layout);
               const durationLabel = formatClock(Math.round((item.endMin - item.startMin) * 60));
+              const blockHeight = Math.max(rect.height - 1, MIN_SUGGESTION_PX);
               return (
                 <div
                   key={item.id}
                   role="button"
                   tabIndex={0}
-                  className="cal-block cal-block--meeting cal-block--recurring-pending"
-                  style={{ top: `${rect.top}px`, height: `${Math.max(rect.height, MIN_BLOCK_PX)}px`, left: "4px", width: "calc(100% - 14px)" }}
+                  className={`cal-block cal-block--meeting cal-block--recurring-pending${blockSizeClass(blockHeight)}`}
+                  style={{ top: `${rect.top}px`, height: `${blockHeight}px`, left: "4px", width: "calc(100% - 14px)" }}
                   title={`Confirm ${occurrence.title} · ${durationLabel}`}
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={() => confirmPending(occurrence)}
@@ -520,7 +523,7 @@ export const DayCalendar = ({
                   key={item.id}
                   item={item}
                   top={rect.top}
-                  height={Math.max(rect.height, MIN_BLOCK_PX)}
+                  height={Math.max(rect.height - 1, MIN_SUGGESTION_PX)}
                   left={`calc(${bandLeft + column * colWidth}% + ${embedded ? 4 : 2}px)`}
                   width={`calc(${colWidth}% - ${embedded ? 14 : 4}px)`}
                   labelStartMin={range.startMin}

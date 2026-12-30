@@ -34,6 +34,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   workingDays: [...DEFAULT_WORKING_DAYS],
   timelineFocusTime: "08:00",
   timelineCenterOnNow: true,
+  suggestionsEnabled: true,
   reminderTime: "16:30",
   remindersEnabled: true,
   aiEnabled: false,

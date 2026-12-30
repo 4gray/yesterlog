@@ -12,7 +12,14 @@ import type { RecurringConfirmPayload, RecurringMovePatch } from "../app/useRecu
 import { formatClock, formatDuration, formatHours } from "../utils/date";
 import { activitySegments } from "../domain/activity";
 import { getWorklogDisplaySeconds } from "../domain/worklogAllocation";
-import { buildGhostItems, clockTimeToMinutes } from "../domain/dayCalendar";
+import {
+  buildCommittedItems,
+  buildPendingRecurringItems,
+  clockTimeToMinutes,
+  minutesFromMidnight,
+  startedISOForMinute
+} from "../domain/dayCalendar";
+import { buildDaySuggestions } from "../domain/daySuggestions";
 import type { ReconstructSignal } from "../domain/reconstruct";
 import { DayRing } from "./DayRing";
 import { RecapCard } from "./RecapCard";
@@ -97,10 +104,25 @@ export const TodayView = ({
 }: TodayViewProps) => {
   // Memoized so the ghosts array keeps its identity across unrelated re-renders — a fresh
   // array would defeat DayCalendar's `layoutColumns` memo keyed on it.
+  const nowMin = Math.floor(minutesFromMidnight(date) / 5) * 5;
+  const suggestionsEnabled = settings.suggestionsEnabled ?? true;
   const ghosts = useMemo(
-    () => buildGhostItems(detectedSignals, new Set(todayWorklogs.map((worklog) => worklog.issueKey))),
-    [detectedSignals, todayWorklogs]
+    () =>
+      suggestionsEnabled
+        ? buildDaySuggestions(
+            detectedSignals,
+            todayWorklogs,
+            [
+              ...buildCommittedItems(todayWorklogs, personalNotes, recurringEntries),
+              ...buildPendingRecurringItems(pendingRecurring)
+            ],
+            nowMin
+          )
+        : [],
+    [detectedSignals, nowMin, pendingRecurring, personalNotes, recurringEntries, suggestionsEnabled, todayWorklogs]
   );
+
+  const unplaced = ghosts.filter((item) => item.hasNoFreeSlot);
 
   const promoteGhost = (signal: ReconstructSignal, startedISO: string) =>
     onCreateAt(ghostPrefill(signal, startedISO, ticketOptions));
@@ -216,6 +238,29 @@ export const TodayView = ({
 
         <aside className="today-rail">
           <RecapCard daySummary={recapDaySummary} settings={settings} />
+          {unplaced.length > 0 && (
+            <>
+              <div className="rail-label">Suggested, no free time</div>
+              <div>
+                {unplaced.map(({ id, startMin, signal }) => (
+                  <div className="touched" key={id} title={signal!.sub}>
+                    <div className="touched-main">
+                      <span className="touched-key">{signal!.key || signal!.title}</span>
+                      <div className="touched-meta">~{formatClock(signal!.durationMinutes * 60)}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="touched-add"
+                      aria-label={`Log suggestion ${signal!.key || signal!.title}`}
+                      onClick={() => promoteGhost(signal!, startedISOForMinute(date, startMin))}
+                    >
+                      +
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
           <div className="rail-label">Touched today, not logged</div>
           <div>
             {touchedNotLogged.length === 0 ? (
