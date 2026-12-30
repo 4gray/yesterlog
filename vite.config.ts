@@ -20,6 +20,7 @@ export default defineConfig({
   test: {
     // `**/` so nested node_modules (e.g. under .claude/worktrees/*) are excluded
     // too, not just the top-level one — otherwise Vitest globs dependency specs.
-    exclude: ["dist/**", "dist-electron/**", "**/node_modules/**", ".claude/**"]
+    // `companion/` is a Native Shell app: its tests import `nsh/test` and run with `nsh test`.
+    exclude: ["dist/**", "dist-electron/**", "**/node_modules/**", ".claude/**", "companion/**"]
   }
 });
