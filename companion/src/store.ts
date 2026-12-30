@@ -291,6 +291,7 @@ export const createStore = (client: Client, scope: string) => {
 
   return {
     clientName: client.name,
+    dayTarget: client.dayTarget,
     dayBlocks,
     waiting,
     hasUnsent,

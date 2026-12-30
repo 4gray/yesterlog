@@ -29,7 +29,9 @@ import {
 } from "./updates";
 import { getWindowStateOptions, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, trackWindowState } from "./windowState";
 import { readAppIcon, writeAppIcon } from "./appIcon";
+import { startPhonePairing, type PhonePairing } from "./phonePairing";
 import { isAppIconId, type AppIconId } from "../shared/appIcons";
+import type { PhoneLogin } from "../shared/phonePairing";
 import { getSafeReleaseUrl } from "../shared/releases";
 import { isCursorPromptDeeplink } from "../shared/cursorDeeplink";
 import { migrateLegacyUserData } from "./userDataMigration";
@@ -53,6 +55,7 @@ import type {
 
 let mainWindow: BrowserWindow | undefined;
 let appAutoUpdater: AppAutoUpdaterService | undefined;
+let phonePairing: PhonePairing | undefined;
 
 const appDataPath = app.getPath("appData");
 const yesterlogUserDataPath = path.join(appDataPath, "yesterlog");
@@ -303,6 +306,23 @@ ipcMain.handle("app:open-cursor-prompt", async (_event, url: unknown): Promise<O
   }
 });
 
+const stopPhonePairing = () => {
+  phonePairing?.stop();
+  phonePairing = undefined;
+};
+
+ipcMain.handle("phone:start-pairing", async (event, login: PhoneLogin) => {
+  stopPhonePairing();
+  const pairing = await startPhonePairing(login, (state) => {
+    if (!event.sender.isDestroyed()) event.sender.send("phone:pairing-state", state);
+  });
+  stopPhonePairing();
+  phonePairing = pairing;
+  return { code: pairing.code, expiresAt: pairing.expiresAt };
+});
+
+ipcMain.handle("phone:stop-pairing", stopPhonePairing);
+
 app.whenReady().then(async () => {
   app.setAppUserModelId("io.github.fourgray.yesterlog");
   applyAppIcon(readAppIcon(app.getPath("userData")));
@@ -316,6 +336,7 @@ app.whenReady().then(async () => {
 });
 
 app.on("window-all-closed", () => {
+  stopPhonePairing();
   if (process.platform !== "darwin") {
     app.quit();
   }

@@ -396,6 +396,8 @@ export interface JiraConnectionResult {
   message: string;
   accountId?: string;
   displayName?: string;
+  /** What Jira answered when it refused; missing when it could not be reached. */
+  status?: number;
 }
 
 export interface BitbucketConnectionResult {

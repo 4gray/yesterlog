@@ -1,0 +1,12 @@
+[package]
+name = "companion-vault"
+description = "Keeps the companion's Jira login in the iOS Keychain."
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+nsh-core = "0.12"
+
+[target.'cfg(target_os = "ios")'.dependencies]
+security-framework = "3"

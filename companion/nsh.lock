@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "companion-vault",
+      "version": "0.1.0",
+      "path": "ext/companion-vault",
+      "module": "companion-vault"
+    }
+  ]
+}

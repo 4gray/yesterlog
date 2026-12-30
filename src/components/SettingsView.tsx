@@ -33,6 +33,7 @@ import { Button } from "./Button";
 import { Segmented } from "./Segmented";
 import { Switch } from "./Switch";
 import { AppIconPicker } from "./AppIconPicker";
+import { PhonePairing } from "./PhonePairing";
 import { ThemePicker, type ThemeControls } from "./ThemePicker";
 import { TargetHoursInput } from "./TargetHoursInput";
 import { EmptyState } from "./EmptyState";
@@ -88,6 +89,7 @@ export type SettingsSection =
   | "tracking"
   | "recurring"
   | "appearance"
+  | "phone"
   | "labs"
   | "data"
   | "about";
@@ -143,7 +145,10 @@ interface SectionMeta {
   subtitle: string;
 }
 
-const SECTIONS: SectionMeta[] = [
+/** The phone app is not published yet, so released builds do not offer to connect one. */
+const IS_PHONE_OFFERED = import.meta.env.DEV;
+
+const ALL_SECTIONS: SectionMeta[] = [
   {
     id: "jira",
     label: "Jira",
@@ -181,6 +186,12 @@ const SECTIONS: SectionMeta[] = [
     subtitle: "Choose how Yesterlog looks."
   },
   {
+    id: "phone",
+    label: "Phone",
+    title: "Phone",
+    subtitle: "Log time from your phone. It talks to Jira directly, there is no Yesterlog server in between."
+  },
+  {
     id: "labs",
     label: "Labs",
     title: "Labs",
@@ -199,6 +210,8 @@ const SECTIONS: SectionMeta[] = [
     subtitle: "Check your version and look for updates."
   }
 ];
+
+const SECTIONS = ALL_SECTIONS.filter(({ id }) => id !== "phone" || IS_PHONE_OFFERED);
 
 const API_TOKEN_URL = "https://id.atlassian.com/manage-profile/security/api-tokens";
 const BITBUCKET_SCOPES_URL = "https://support.atlassian.com/bitbucket-cloud/docs/api-token-permissions/";
@@ -1306,6 +1319,19 @@ export const SettingsView = ({
         return renderRecurring();
       case "appearance":
         return renderAppearance();
+      case "phone":
+        return (
+          <PhonePairing
+            login={{
+              site: draft.jiraBaseUrl,
+              email: draft.jiraEmail,
+              token: draft.jiraApiToken,
+              weeklyTargetHours: draft.weeklyTargetHours,
+              workingDays: normalizeWorkingDays(draft.workingDays)
+            }}
+            tokenUrl={API_TOKEN_URL}
+          />
+        );
       case "labs":
         return renderLabs();
       case "data":

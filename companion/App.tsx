@@ -1,8 +1,11 @@
-import { effect, lifecycle, mount, network, untracked, View } from "nsh";
+import { effect, lifecycle, mount, network, untracked, UrlScheme, View } from "nsh";
 import { NavPage, NavStack } from "nsh/base";
 import { Window } from "nsh/desktop";
-import { demoOnline, isDemo, nav, store } from "./src/app";
+import { parsePairingCode } from "../shared/phonePairing";
+import { demoOnline, isDemo, isRestored, nav, restoreLogin, store, useCode, type Route } from "./src/app";
+import { EnterKey } from "./src/EnterKey";
 import { Log } from "./src/Log";
+import { Scan } from "./src/Scan";
 import { Search } from "./src/Search";
 import { Settings } from "./src/Settings";
 import { Today } from "./src/Today";
@@ -10,10 +13,33 @@ import { color } from "./src/ui";
 
 const RETRY_MS = 30_000;
 
+const pageFor = (route: Route) => {
+  switch (route.name) {
+    case "today":
+      return <Today />;
+    case "search":
+      return <Search forDraft={route.forDraft} />;
+    case "log":
+      return <Log />;
+    case "settings":
+      return <Settings />;
+    case "scan":
+      return <Scan />;
+    case "key":
+      return <EnterKey />;
+  }
+};
+
 const App = () => {
+  if (!isRestored()) void restoreLogin();
+  UrlScheme.on("open", ({ url }) => {
+    const code = parsePairingCode(url);
+    if (code) useCode(code);
+  });
+
   // Coming back to the app or to a connection shows what changed elsewhere and sends what waits.
   effect(() => {
-    if (lifecycle() === "background" || !network().online) return;
+    if (!isRestored() || lifecycle() === "background" || !network().online) return;
     untracked(() => void store().refreshIfStale());
   });
   effect(() => {
@@ -24,13 +50,15 @@ const App = () => {
 
   return (
     <View class="font-app" style={{ flex: 1, backgroundColor: color.page }}>
-      <NavStack state={nav} style={{ flex: 1, width: "100%", maxWidth: 480, alignSelf: "center" }}>
-        {(route) => (
-          <NavPage headerVisible={false} statusBar={{ foreground: "dark" }}>
-            {route.name === "today" ? <Today /> : route.name === "search" ? <Search forDraft={route.forDraft} /> : route.name === "log" ? <Log /> : <Settings />}
-          </NavPage>
-        )}
-      </NavStack>
+      <If when={isRestored()}>
+        <NavStack state={nav} style={{ flex: 1, width: "100%", maxWidth: 480, alignSelf: "center" }}>
+          {(route) => (
+            <NavPage headerVisible={false} statusBar={{ foreground: route.name === "scan" ? "light" : "dark" }}>
+              {pageFor(route)}
+            </NavPage>
+          )}
+        </NavStack>
+      </If>
     </View>
   );
 };

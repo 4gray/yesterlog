@@ -14,6 +14,8 @@ export interface Suggestion {
 /** Everything the phone asks of Jira. The demo stands in for it with the same rules. */
 export interface Client extends Remote {
   name: string;
+  /** Minutes to log on a working day. */
+  dayTarget: number;
   /** My worklogs of last week and this one. */
   entries(): Promise<Entry[]>;
   tickets(): Promise<Ticket[]>;

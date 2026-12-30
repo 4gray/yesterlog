@@ -1,12 +1,15 @@
-import { batch, signal } from "nsh";
+import { batch, platform, signal } from "nsh";
 import { createNavStack } from "nsh/base";
 import type { Client } from "./client";
 import { createDemo } from "./demo";
+import { createJira, verifyLogin, type Login } from "./jira";
+import type { PairingCode } from "../../shared/phonePairing";
 import { createStore, type Block, type Store } from "./store";
 import type { Slot } from "./timeline";
 import { dayName, duration, span } from "./time";
+import { openVault } from "./vault";
 
-export type Route = { name: "today" } | { name: "search"; forDraft: boolean } | { name: "log" } | { name: "settings" };
+export type Route = { name: "today" } | { name: "search"; forDraft: boolean } | { name: "log" } | { name: "settings" } | { name: "scan" } | { name: "key" };
 
 export interface Draft {
   ticket: { key: string; title: string };
@@ -27,7 +30,14 @@ export const store = signal<Store>(demoStore);
 export const isDemo = () => store() === demoStore;
 export const selectedDay = signal(demoStore.todayKey());
 
-export const openStore = async (client: Client) => {
+/** False while a stored login is read, so the sample data does not flash by. */
+export const isRestored = signal(platform.os !== "ios");
+/** Whether the login survives a restart of the app. */
+export const isLoginKept = signal(false);
+/** The code scanned last; its computer is asked for the key next. */
+export const scanned = signal<PairingCode | undefined>(undefined);
+
+const openStore = async (client: Client) => {
   const next = createStore(client, client.name);
   batch(() => {
     store.set(next);
@@ -35,8 +45,42 @@ export const openStore = async (client: Client) => {
   });
   await next.refresh();
 };
-export const leaveJira = () => {
+
+/** Checks the login with Jira, keeps it on this phone and opens it. */
+export const signIn = async (login: Login) => {
+  const saved = await verifyLogin(login);
+  const vault = await openVault();
+  isLoginKept.set(
+    await (vault?.write(saved) ?? Promise.resolve(false)).catch((error) => {
+      console.warn("login not kept", error);
+      return false;
+    })
+  );
+  nav.popToRoot();
+  void openStore(createJira(saved));
+};
+
+/** From the scanner, or from the phone's own camera app through the code's link. */
+export const useCode = (code: PairingCode) => {
+  scanned.set(code);
+  const others = nav.routes().filter(({ name }) => name !== "scan" && name !== "key");
+  nav.setRoutes([...others, { name: "key" }]);
+};
+
+export const restoreLogin = async () => {
+  const vault = await openVault();
+  const saved = await vault?.read().catch((error) => console.warn("login not read", error));
+  if (saved) {
+    isLoginKept.set(true);
+    void openStore(createJira(saved));
+  }
+  isRestored.set(true);
+};
+
+export const leaveJira = async () => {
   store.set(demoStore);
+  isLoginKept.set(false);
+  await (await openVault())?.clear();
 };
 
 export const logNow = async (ticket: { key: string; title: string }, dateKey: string, slot: Slot, note?: string) => {

@@ -2,6 +2,7 @@ import { describe, expect, test } from "nsh/test";
 import { deliver, withRecentlySent, type Entry, type Pending, type Remote } from "./outbox";
 import { parseQuery, rankTickets, ticketJql, type Ticket } from "./search";
 import { dragSlot, overlapping, suggestSlot } from "./timeline";
+import { createVault } from "./vault";
 
 const ticket = (key: string, title: string, mine = true, lastLogged?: string): Ticket => ({ key, title, mine, lastLogged });
 const tickets = [
@@ -127,5 +128,41 @@ describe("sending", () => {
     expect(withRecentlySent([], [{ ...entry, sentAt: now - 1000 }], now).length).toBe(1);
     expect(withRecentlySent([entry], [{ ...entry, sentAt: now - 1000 }], now).length).toBe(1);
     expect(withRecentlySent([], [{ ...entry, sentAt: now - 600_000 }], now).length).toBe(0);
+  });
+});
+
+describe("the stored login", () => {
+  const login = { site: "https://example.atlassian.net", email: "me@example.com", token: "secret-token", accountId: "me" };
+  const device = () => {
+    const marks = new Map<string, string>();
+    let secret: string | undefined;
+    const keychain = {
+      read: async () => secret,
+      write: async (text: string) => void (secret = text),
+      clear: async () => void (secret = undefined)
+    };
+    const storage = {
+      getItem: async (key: string) => marks.get(key) ?? null,
+      setItem: async (key: string, value: string) => void marks.set(key, value),
+      removeItem: async (key: string) => void marks.delete(key)
+    };
+    return { marks, secret: () => secret, vault: createVault(keychain, storage) };
+  };
+
+  test("comes back after a restart, and the token stays out of plain storage", async () => {
+    const { marks, vault } = device();
+    await vault.write(login);
+    expect(await vault.read()).toEqual(login);
+    expect([...marks.values()].join().includes("secret-token")).toBe(false);
+    await vault.clear();
+    expect(await vault.read()).toBe(undefined);
+  });
+
+  test("is not picked up by a fresh install", async () => {
+    const { marks, secret, vault } = device();
+    await vault.write(login);
+    marks.clear();
+    expect(await vault.read()).toBe(undefined);
+    expect(secret()).toBe(undefined);
   });
 });

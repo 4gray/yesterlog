@@ -67,6 +67,7 @@ export const createDemo = (isConnected: () => boolean): Client => {
 
   return {
     name: "Sample data",
+    dayTarget: 8 * 60,
     entries: () => answer(() => entries.map((item) => ({ ...item }))),
     tickets: () => answer(() => TICKETS),
     suggestions: (current) =>
