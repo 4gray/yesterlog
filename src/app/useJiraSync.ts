@@ -9,6 +9,7 @@ import type {
 import { nativeApi } from "../api/native";
 import { isJiraConfigured } from "./appHelpers";
 import { saveSyncResult as saveSyncResultToStorage } from "../storage/db";
+import { useReturnRefresh } from "./useReturnRefresh";
 
 export interface JiraSyncClient {
   syncJiraWorklogs(request: SyncRequest): Promise<SyncResult>;
@@ -21,6 +22,8 @@ interface UseJiraSyncOptions {
   weekEndExclusiveISO: string;
   syncResult?: SyncResult;
   demoSyncResult?: SyncResult;
+  /** Reread the visible week when the user returns to the window. Off while booting. */
+  refreshOnReturn?: boolean;
   client?: JiraSyncClient;
   saveSyncResult?: (result: SyncResult) => Promise<void>;
   onSyncResult: (result: SyncResult) => void;
@@ -32,6 +35,8 @@ export interface RunJiraSyncOptions {
   queueAfterCurrent?: boolean;
   mode?: JiraWorklogSyncMode | "auto";
   reconcile?: JiraSyncReconciler;
+  /** Background refresh the user did not ask for: no success or failure message. */
+  quiet?: boolean;
 }
 
 export type JiraSyncReconciler = (
@@ -79,6 +84,7 @@ export const useJiraSync = ({
   weekEndExclusiveISO,
   syncResult,
   demoSyncResult,
+  refreshOnReturn = false,
   client = nativeApi,
   saveSyncResult = saveSyncResultToStorage,
   onSyncResult,
@@ -89,10 +95,12 @@ export const useJiraSync = ({
   const syncInFlightRef = useRef<Promise<SyncResult | undefined> | undefined>(undefined);
   const queuedSyncRef = useRef<QueuedSync | undefined>(undefined);
   const currentResultRef = useRef(syncResult);
+  const lastAttemptRef = useRef({ weekKey: "", at: 0 });
   const beginSyncRef = useRef<((
     settingsForSync: AppSettings,
     mode: NonNullable<RunJiraSyncOptions["mode"]>,
-    reconcilers: JiraSyncReconciler[]
+    reconcilers: JiraSyncReconciler[],
+    quiet?: boolean
   ) => Promise<SyncResult | undefined>) | undefined>(undefined);
 
   useEffect(() => {
@@ -103,8 +111,10 @@ export const useJiraSync = ({
     async (
       settingsForSync: AppSettings,
       requestedMode: NonNullable<RunJiraSyncOptions["mode"]>,
-      reconcilers: JiraSyncReconciler[]
+      reconcilers: JiraSyncReconciler[],
+      quiet: boolean
     ): Promise<SyncResult | undefined> => {
+      lastAttemptRef.current = { weekKey, at: Date.now() };
       const baseline = worklogBaseline(currentResultRef.current);
       const mode: JiraWorklogSyncMode =
         requestedMode === "auto"
@@ -128,9 +138,15 @@ export const useJiraSync = ({
         await saveSyncResult(result);
         currentResultRef.current = result;
         onSyncResult(result);
-        showSuccess(`Synced ${result.worklogCount} worklogs across ${result.issueCount} candidate issues.`);
+        if (!quiet) {
+          showSuccess(`Synced ${result.worklogCount} worklogs across ${result.issueCount} candidate issues.`);
+        }
         return result;
       } catch (error) {
+        if (quiet) {
+          console.warn("Unable to refresh Jira worklogs in the background.", error);
+          return undefined;
+        }
         showError(error instanceof Error ? error.message : "Unable to sync Jira worklogs.");
         return undefined;
       }
@@ -142,13 +158,14 @@ export const useJiraSync = ({
     (
       settingsForSync: AppSettings,
       mode: NonNullable<RunJiraSyncOptions["mode"]>,
-      reconcilers: JiraSyncReconciler[]
+      reconcilers: JiraSyncReconciler[],
+      quiet = false
     ): Promise<SyncResult | undefined> => {
       setIsSyncing(true);
       let managedTask!: Promise<SyncResult | undefined>;
       managedTask = (async () => {
         try {
-          return await executeSync(settingsForSync, mode, reconcilers);
+          return await executeSync(settingsForSync, mode, reconcilers, quiet);
         } finally {
           if (syncInFlightRef.current !== managedTask) return;
           syncInFlightRef.current = undefined;
@@ -191,7 +208,7 @@ export const useJiraSync = ({
       const reconcilers = options.reconcile ? [options.reconcile] : [];
       const currentSync = syncInFlightRef.current;
       if (!currentSync) {
-        return beginSync(settingsForSync, mode, reconcilers);
+        return beginSync(settingsForSync, mode, reconcilers, options.quiet);
       }
 
       if (!options.queueAfterCurrent) {
@@ -224,6 +241,17 @@ export const useJiraSync = ({
       showSuccess
     ]
   );
+
+  // Time logged on another device or in Jira itself shows up without a manual Sync.
+  useReturnRefresh({
+    enabled: refreshOnReturn && !demoSyncResult && isJiraConfigured(settings),
+    lastLoadedAt: () => {
+      const syncedAt = Date.parse(currentResultRef.current?.syncedAt ?? "") || 0;
+      const attempt = lastAttemptRef.current;
+      return attempt.weekKey === weekKey ? Math.max(attempt.at, syncedAt) : syncedAt;
+    },
+    refresh: () => runSync(settings, { quiet: true })
+  });
 
   return {
     isSyncing,

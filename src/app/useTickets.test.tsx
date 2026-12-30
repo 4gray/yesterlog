@@ -4,7 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppSettings, JiraTicket, SyncResult, TicketsResult } from "../../shared/types";
 import type { DemoScenario } from "../demo/fixtures";
-import { TICKETS_FOCUS_REFRESH_MS, TICKETS_IDLE_REFRESH_MS, useTickets, type TicketsClient } from "./useTickets";
+import { IDLE_REFRESH_MS, RETURN_REFRESH_MS } from "./useReturnRefresh";
+import { useTickets, type TicketsClient } from "./useTickets";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -402,7 +403,7 @@ describe("useTickets", () => {
       await flushAsyncUpdates();
       expect(fetchAssignedTickets).toHaveBeenCalledTimes(1);
 
-      vi.setSystemTime(Date.now() + TICKETS_FOCUS_REFRESH_MS - 1000);
+      vi.setSystemTime(Date.now() + RETURN_REFRESH_MS - 1000);
       focusWindow();
       expect(fetchAssignedTickets).toHaveBeenCalledTimes(1);
 
@@ -417,7 +418,7 @@ describe("useTickets", () => {
       await flushAsyncUpdates();
 
       await act(async () => {
-        vi.advanceTimersByTime(TICKETS_IDLE_REFRESH_MS - 60_000);
+        vi.advanceTimersByTime(IDLE_REFRESH_MS - 60_000);
       });
       expect(fetchAssignedTickets).toHaveBeenCalledTimes(1);
 
@@ -431,14 +432,14 @@ describe("useTickets", () => {
       const onLine = vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
       renderHarness({ isBooting: false });
       await flushAsyncUpdates();
-      vi.setSystemTime(Date.now() + TICKETS_IDLE_REFRESH_MS * 2);
+      vi.setSystemTime(Date.now() + IDLE_REFRESH_MS * 2);
       focusWindow();
       expect(fetchAssignedTickets).toHaveBeenCalledTimes(1);
       onLine.mockRestore();
 
       fetchAssignedTickets.mockClear();
       renderHarness({ isBooting: false, demoScenario: makeDemoScenario() });
-      vi.setSystemTime(Date.now() + TICKETS_IDLE_REFRESH_MS * 2);
+      vi.setSystemTime(Date.now() + IDLE_REFRESH_MS * 2);
       focusWindow();
       expect(fetchAssignedTickets).not.toHaveBeenCalled();
     });

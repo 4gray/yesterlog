@@ -168,7 +168,7 @@ dark, or system appearance.
 - Search across Jira, not only assigned tickets.
 - Assigned, in-progress, and recently closed ticket sync.
 - Status, issue-type, epic, project, and direct Jira links.
-- Automatic sync on launch.
+- Automatic sync on launch and when you return to the window.
 
 ### Bitbucket integration
 

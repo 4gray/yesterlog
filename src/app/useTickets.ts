@@ -14,6 +14,7 @@ import { saveFavoriteKeys as saveFavoriteKeysToStorage } from "../storage/db";
 import { nativeApi } from "../api/native";
 import { compareTicketsByCreated, compareTicketsForView, isJiraConfigured } from "./appHelpers";
 import { rankDockTickets } from "../components/activeWork";
+import { useReturnRefresh } from "./useReturnRefresh";
 
 export interface TicketsClient {
   fetchAssignedTickets(request: TicketsRequest): Promise<TicketsResult>;
@@ -34,14 +35,6 @@ export const DEFAULT_TICKET_FILTERS: TicketFilters = {
   query: "",
   sortMode: "updatedDesc"
 };
-
-/** Returning to the window refreshes the dock's ticket pool once it is this old. */
-export const TICKETS_FOCUS_REFRESH_MS = 2 * 60 * 1000;
-/** A visible, idle window refreshes on this cadence; also catches sleep/wake. */
-export const TICKETS_IDLE_REFRESH_MS = 10 * 60 * 1000;
-const TICKETS_REFRESH_CHECK_MS = 60 * 1000;
-
-const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 
 interface QueuedTicketLoad {
   settings: AppSettings;
@@ -369,38 +362,14 @@ export const useTickets = ({
     void loadTickets();
   }, [demoScenario, isBooting, loadTickets]);
 
-  // The app is long-lived, so the dock would otherwise show the pool from launch
-  // until a manual Sync. Refresh when the user comes back to the window and on
-  // a slow cadence while it stays visible. Every load (boot, Sync, post-write)
-  // resets the clock, so this never stacks on top of a fresh request.
-  const configured = isJiraConfigured(settings);
-  useEffect(() => {
-    if (isBooting || demoScenario || !configured) {
-      return;
-    }
-
-    const refreshIfOlderThan = (maxAgeMs: number) => {
-      if (document.visibilityState === "hidden" || isOffline()) {
-        return;
-      }
-      if (Date.now() - lastTicketLoadAtRef.current < maxAgeMs) {
-        return;
-      }
-      void loadTickets();
-    };
-    const onReturn = () => refreshIfOlderThan(TICKETS_FOCUS_REFRESH_MS);
-    const intervalId = window.setInterval(() => refreshIfOlderThan(TICKETS_IDLE_REFRESH_MS), TICKETS_REFRESH_CHECK_MS);
-
-    window.addEventListener("focus", onReturn);
-    document.addEventListener("visibilitychange", onReturn);
-    window.addEventListener("online", onReturn);
-    return () => {
-      window.clearInterval(intervalId);
-      window.removeEventListener("focus", onReturn);
-      document.removeEventListener("visibilitychange", onReturn);
-      window.removeEventListener("online", onReturn);
-    };
-  }, [configured, demoScenario, isBooting, loadTickets]);
+  // Without this the dock would show the pool from launch until a manual Sync.
+  // Every load (boot, Sync, post-write) resets the clock, so a refresh never
+  // stacks on top of a fresh request.
+  useReturnRefresh({
+    enabled: !isBooting && !demoScenario && isJiraConfigured(settings),
+    lastLoadedAt: () => lastTicketLoadAtRef.current,
+    refresh: loadTickets
+  });
 
   return {
     tickets,
