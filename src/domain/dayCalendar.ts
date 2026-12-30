@@ -36,7 +36,7 @@ export interface CalendarItem {
   recurring?: RecurringEntry;
   pending?: PendingRecurringOccurrence;
   signal?: ReconstructSignal;
-  /** A suggestion the day has no free slot for: it still overlaps, so it needs a time chosen by hand. */
+  /** A suggestion with no free time near its activity: off the timeline, it needs a time chosen by hand. */
   hasNoFreeSlot?: boolean;
 }
 
@@ -433,61 +433,6 @@ export const pendingRecurringToItem = (pending: PendingRecurringOccurrence): Cal
 /** Today's unconfirmed recurring rituals as a sorted suggestion lane. */
 export const buildPendingRecurringItems = (pending: PendingRecurringOccurrence[]): CalendarItem[] =>
   pending.map(pendingRecurringToItem).sort((a, b) => a.startMin - b.startMin);
-
-/**
- * Detected-but-unlogged activity as a faint background "ghost" layer. Keeps only
- * placeable signals (real duration, not instant markers) whose ticket isn't already
- * logged today, so we never suggest time you've accounted for. Placed on the hour from
- * the signal's `startHour` (signals are hour-granular).
- */
-export const buildGhostItems = (signals: ReconstructSignal[], loggedKeys: Set<string>): CalendarItem[] =>
-  signals
-    .filter((signal) => !signal.isMarker && signal.durationMinutes > 0 && (signal.key === "" || !loggedKeys.has(signal.key)))
-    .map((signal) => {
-      const startMin = clampMinute(signal.startHour * 60, 0, MINUTES_PER_DAY);
-      return {
-        id: `ghost:${signal.id}`,
-        kind: "ghost" as const,
-        startMin,
-        endMin: startMin + signal.durationMinutes,
-        colorRole: "muted" as const,
-        layer: "ghost" as const,
-        signal
-      };
-    })
-    .sort((a, b) => a.startMin - b.startMin);
-
-/**
- * One Week day's suggestions: ghosts moved to the nearest free time, so accepting one never
- * lands on logged time or on another suggestion.
- */
-export const buildDaySuggestions = (
-  signals: ReconstructSignal[],
-  worklogs: JiraWorklog[],
-  occupied: CalendarItem[]
-): CalendarItem[] => {
-  // Accepting logs the signal's description, so such a worklog accounts for that one signal.
-  // Any other worklog accounts for its whole ticket.
-  const descriptions = new Set(signals.map((signal) => signal.naiveDescription.trim()));
-  const commentOf = (worklog: JiraWorklog) => worklog.comment?.trim() ?? "";
-  const accepted = new Set(worklogs.map(commentOf));
-  const blockers = occupied.map((item) => ({ ...item, layer: "committed" as const }));
-  return buildGhostItems(
-    signals.filter((signal) => !accepted.has(signal.naiveDescription.trim())),
-    new Set(worklogs.filter((worklog) => !descriptions.has(commentOf(worklog))).map((worklog) => worklog.issueKey))
-  )
-    .map((ghost) => {
-      const duration = ghost.endMin - ghost.startMin;
-      const startMin = nearestFreeStart(ghost.startMin, duration, blockers);
-      if (startMin === undefined) {
-        return { ...ghost, hasNoFreeSlot: true };
-      }
-      const placed = { ...ghost, startMin, endMin: startMin + duration };
-      blockers.push({ ...placed, layer: "committed" });
-      return placed;
-    })
-    .sort((a, b) => a.startMin - b.startMin);
-};
 
 export interface PositionedItem {
   item: CalendarItem;

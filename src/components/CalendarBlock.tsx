@@ -31,6 +31,13 @@ interface CalendarBlockProps {
   onBlockDrag?: (event: ReactPointerEvent<HTMLElement>, item: CalendarItem, kind: DragKind) => void;
 }
 
+/**
+ * Two stacked rows (head + meta) need ~46px with padding; anything shorter renders the
+ * single-row layout so the meta line never gets half-clipped, and a quarter hour drops its
+ * padding too so that one row still fits.
+ */
+export const blockSizeClass = (height: number) => `${height < 46 ? " is-compact" : ""}${height < 20 ? " is-tiny" : ""}`;
+
 const titleFor = (item: CalendarItem) => {
   if (item.worklog) {
     return item.worklog.issueKey;
@@ -89,8 +96,6 @@ const CalendarBlockImpl = ({
   onBlockDrag
 }: CalendarBlockProps) => {
   const durationSeconds = Math.round((labelEndMin - labelStartMin) * 60);
-  // Two stacked rows (head + meta) need ~46px with padding; anything shorter
-  // renders the single-row layout so the meta line never gets half-clipped.
   const compact = height < 46;
   const title = titleFor(item);
   const detail = detailFor(item);
@@ -106,7 +111,7 @@ const CalendarBlockImpl = ({
       role="button"
       tabIndex={preview ? -1 : 0}
       aria-hidden={preview || undefined}
-      className={`cal-block cal-block--${item.colorRole} cal-block--${item.kind}${compact ? " is-compact" : ""}${minimal ? " is-minimal" : ""}${canMove ? " is-draggable" : ""}${canResize ? " is-resizable" : ""}${dragging ? " is-dragging" : ""}${relocating ? " is-relocating" : ""}${preview ? " is-cross-day-preview" : ""}${duplicatePreview ? " is-duplicate-preview" : ""}${signal ? ` is-confidence-${signal.confidence}` : ""}`}
+      className={`cal-block cal-block--${item.colorRole} cal-block--${item.kind}${blockSizeClass(height)}${minimal ? " is-minimal" : ""}${canMove ? " is-draggable" : ""}${canResize ? " is-resizable" : ""}${dragging ? " is-dragging" : ""}${relocating ? " is-relocating" : ""}${preview ? " is-cross-day-preview" : ""}${duplicatePreview ? " is-duplicate-preview" : ""}${signal ? ` is-confidence-${signal.confidence}` : ""}`}
       style={{ top: `${top}px`, height: `${Math.max(height, 1)}px`, left, width }}
       data-worklog-id={item.worklog && !allocation && !preview ? item.worklog.id : undefined}
       title={

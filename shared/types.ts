@@ -18,6 +18,8 @@ export interface AppSettings {
   timelineFocusTime?: string;
   /** Center current-day timelines on the live time instead of the saved focus time. */
   timelineCenterOnNow?: boolean;
+  /** Offer detected commits, reviews, and Jira activity as time entries in Today and Week. Missing ⇒ on. */
+  suggestionsEnabled?: boolean;
   reminderTime: string;
   remindersEnabled: boolean;
   /**

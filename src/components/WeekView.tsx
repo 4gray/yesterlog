@@ -39,6 +39,7 @@ import { Button } from "./Button";
 import { CopyToDayPopover, type CopyPopoverAnchor } from "./CopyToDayPopover";
 import { HoverCard } from "./HoverCard";
 import { Menu, type MenuItem } from "./Menu";
+import { countAcceptable } from "../domain/daySuggestions";
 import { AcceptSuggestionsSheet, type SuggestionEntry } from "./AcceptSuggestionsSheet";
 import { ActiveWorkDock } from "./ActiveWorkDock";
 import type { AddTimePrefill } from "./AddTimeModal";
@@ -402,10 +403,10 @@ const DayColumn = ({
 
           {suggestions.length > 0 && onAcceptSuggestion && (
             <div className="rec-pending-list">
-              {suggestions.length > 1 && onAcceptDay && (
+              {countAcceptable(suggestions) > 1 && onAcceptDay && (
                 <Button size="sm" onClick={() => onAcceptDay(day.dateKey)}>
                   <ListChecks size={13} strokeWidth={2} />
-                  Accept all {suggestions.length}
+                  Accept all {countAcceptable(suggestions)}
                 </Button>
               )}
               {suggestions.map((item) => (
@@ -1130,7 +1131,7 @@ export const WeekView = ({
         onOpenRecap={onOpenRecap}
         savedRecapCount={weekSavedRecaps.length}
         onOpenSavedRecap={() => weekSavedRecaps[0] && onOpenSavedRecap(weekSavedRecaps[0])}
-        suggestionCount={suggestionDays.reduce((sum, day) => sum + day.items.length, 0)}
+        suggestionCount={suggestionDays.reduce((sum, day) => sum + countAcceptable(day.items), 0)}
         onAcceptAll={onAcceptSuggestions ? () => setAcceptScope("week") : undefined}
       />
 

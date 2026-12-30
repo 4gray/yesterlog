@@ -267,6 +267,8 @@
   color: var(--faint);
   opacity: 0;
   transition: opacity 120ms ease;
+  padding-left: 6px;
+  background: var(--bg-raised);
 }
 
 .cal-block--ghost:hover {
@@ -340,6 +342,31 @@
 
 .cal-block.is-compact .cal-block-meta {
   margin-left: auto;
+}
+
+/* A quarter-hour suggestion or ritual: one row of small text inside its true height. */
+.cal-block.is-tiny.cal-block--ghost,
+.cal-block.is-tiny.cal-block--recurring-pending {
+  padding-top: 0;
+  padding-bottom: 0;
+  border-radius: var(--radius-xs);
+  line-height: 1;
+}
+.cal-block.is-tiny .cal-block-head {
+  align-items: center;
+}
+.cal-block.is-tiny.cal-block--ghost :is(.cal-block-title, .cal-block-meta),
+.cal-block.is-tiny.cal-block--recurring-pending :is(.cal-block-title, .cal-block-meta) {
+  font-size: 9.5px;
+  line-height: 1;
+}
+.cal-block.is-tiny .cal-pending-skip {
+  top: 0;
+  height: 100%;
+}
+.cal-block.is-tiny.cal-block--ghost::after {
+  top: 0;
+  line-height: 1.1;
 }
 
 .cal-block.is-draggable {

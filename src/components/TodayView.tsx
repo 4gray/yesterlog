@@ -12,7 +12,13 @@ import type { RecurringConfirmPayload, RecurringMovePatch } from "../app/useRecu
 import { formatClock, formatDuration, formatHours } from "../utils/date";
 import { activitySegments } from "../domain/activity";
 import { getWorklogDisplaySeconds } from "../domain/worklogAllocation";
-import { buildGhostItems, clockTimeToMinutes } from "../domain/dayCalendar";
+import {
+  buildCommittedItems,
+  buildPendingRecurringItems,
+  clockTimeToMinutes,
+  minutesFromMidnight
+} from "../domain/dayCalendar";
+import { buildDaySuggestions } from "../domain/daySuggestions";
 import type { ReconstructSignal } from "../domain/reconstruct";
 import { DayRing } from "./DayRing";
 import { RecapCard } from "./RecapCard";
@@ -97,9 +103,22 @@ export const TodayView = ({
 }: TodayViewProps) => {
   // Memoized so the ghosts array keeps its identity across unrelated re-renders — a fresh
   // array would defeat DayCalendar's `layoutColumns` memo keyed on it.
+  const nowMin = Math.floor(minutesFromMidnight(date) / 5) * 5;
+  const suggestionsEnabled = settings.suggestionsEnabled ?? true;
   const ghosts = useMemo(
-    () => buildGhostItems(detectedSignals, new Set(todayWorklogs.map((worklog) => worklog.issueKey))),
-    [detectedSignals, todayWorklogs]
+    () =>
+      suggestionsEnabled
+        ? buildDaySuggestions(
+            detectedSignals,
+            todayWorklogs,
+            [
+              ...buildCommittedItems(todayWorklogs, personalNotes, recurringEntries),
+              ...buildPendingRecurringItems(pendingRecurring)
+            ],
+            nowMin
+          )
+        : [],
+    [detectedSignals, nowMin, pendingRecurring, personalNotes, recurringEntries, suggestionsEnabled, todayWorklogs]
   );
 
   const promoteGhost = (signal: ReconstructSignal, startedISO: string) =>

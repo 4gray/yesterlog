@@ -4,10 +4,11 @@ import { ghostPrefill } from "../components/ghostPrefill";
 import { WeekView } from "../components/WeekView";
 import {
   buildCommittedItems,
-  buildDaySuggestions,
   buildPendingRecurringItems,
+  minutesFromMidnight,
   startedISOForMinute
 } from "../domain/dayCalendar";
+import { buildDaySuggestions } from "../domain/daySuggestions";
 import { buildDaySignals } from "../domain/todaySignals";
 import { fromLocalDateKey, toLocalDateKey } from "../utils/date";
 
@@ -22,6 +23,7 @@ export interface AppWeekRouteProps {
   currentDate: Date;
   timelineFocusTime?: WeekViewProps["timelineFocusTime"];
   timelineCenterOnNow?: WeekViewProps["timelineCenterOnNow"];
+  suggestionsEnabled?: boolean;
   viewMode: WeekViewProps["viewMode"];
   onViewModeChange: WeekViewProps["onViewModeChange"];
   onOpenCommandPalette: WeekViewProps["onOpenCommandPalette"];
@@ -58,6 +60,7 @@ export const AppWeekRoute = ({
   currentDate,
   timelineFocusTime,
   timelineCenterOnNow,
+  suggestionsEnabled = true,
   viewMode,
   onViewModeChange,
   onOpenCommandPalette,
@@ -85,10 +88,13 @@ export const AppWeekRoute = ({
   onOpenSavedRecap
 }: AppWeekRouteProps) => {
   const todayKey = toLocalDateKey(currentDate);
+  // Suggestions never reach past the present, in steps that spare the memo a run per clock tick.
+  const nowMin = Math.floor(minutesFromMidnight(currentDate) / 5) * 5;
   const suggestions = useMemo(
     () =>
       // Without the week's worklogs we can't tell what is already logged, or record what a batch wrote.
-      syncResult &&
+      suggestionsEnabled &&
+      syncResult ?
       Object.fromEntries(
         weekState.days
           .filter((day) => day.isConfiguredWorkingDay && !day.isSkipped && day.dateKey <= todayKey)
@@ -96,14 +102,19 @@ export const AppWeekRoute = ({
             const worklogs = syncResult.daySummaries[day.dateKey]?.worklogs ?? [];
             return [
               day.dateKey,
-              buildDaySuggestions(buildDaySignals(day.dateKey, reviewResult, jiraActivityResult), worklogs, [
-                ...buildCommittedItems(worklogs, day.personalNotes, day.recurringEntries),
-                ...buildPendingRecurringItems(day.pendingRecurring)
-              ])
+              buildDaySuggestions(
+                buildDaySignals(day.dateKey, reviewResult, jiraActivityResult),
+                worklogs,
+                [
+                  ...buildCommittedItems(worklogs, day.personalNotes, day.recurringEntries),
+                  ...buildPendingRecurringItems(day.pendingRecurring)
+                ],
+                day.dateKey === todayKey ? nowMin : undefined
+              )
             ];
           })
-      ),
-    [jiraActivityResult, reviewResult, syncResult, todayKey, weekState.days]
+      ) : undefined,
+    [jiraActivityResult, nowMin, reviewResult, suggestionsEnabled, syncResult, todayKey, weekState.days]
   );
 
   return (

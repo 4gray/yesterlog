@@ -307,6 +307,8 @@ Primary actions and the search field are pills (17px radius on a 34px control). 
 Same pattern as the week toolbar: a 44px ring, a 20px sentence-case title (weekday with the date beside it, or "June 2026"), and one 12.5px line of figures under it ("8h of 8h", then what is left; hours that still need a Jira ticket in `--owed`). No bottom border and no uppercase mono eyebrow. Month shows its two extra figures as small `--bg-soft` chips under the head. Month day cells are ring-edged cards: a gap day keeps a white card and shows its hours in `--owed`, today gets a 1.5px accent ring, upcoming days are flat `--bg-soft` cells, and weeks are separated by space, with a `--bg-wash` band behind the current week. Today timeline blocks are cards with a 3px colour bar on the left; the rail uses soft cards and a round add button on `--accent-soft`.
 
 ### Suggestions and drag
+The timelines show at most one suggestion per ticket and day, as a dashed block at its true height; a quarter hour gets one small row (`.is-tiny`) and never grows over its neighbour. A suggestion with no free time near its activity stays off the timeline.
+
 A suggestion is an `--accent-soft` card without a border: sparkle and key, the title, one line of meta (time, duration, confidence) and a round accept button on the right. Low confidence is a paler wash, never a dotted border. While a dock card is dragged, its place in the tray stays as an outlined hole and the lifted copy is tilted 2 degrees. The week Timeline uses the Summary day heads and has no rules between columns.
 
 ### Log time dialog

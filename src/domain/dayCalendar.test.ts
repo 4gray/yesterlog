@@ -3,8 +3,6 @@ import type { JiraWorklog, PendingRecurringOccurrence, PersonalNote, RecurringEn
 import type { ReconstructSignal } from "./reconstruct";
 import {
   buildCommittedItems,
-  buildDaySuggestions,
-  buildGhostItems,
   buildPendingRecurringItems,
   ceilingForStart,
   clampMinute,
@@ -317,85 +315,6 @@ describe("layoutColumns", () => {
   it("starts a fresh cluster after a gap", () => {
     const positioned = layoutColumns([committed("a", 540, 660), committed("b", 600, 720), committed("c", 780, 840)]);
     expect(positioned.find((p) => p.item.id === "c")).toMatchObject({ column: 0, columns: 1 });
-  });
-});
-
-describe("buildGhostItems", () => {
-  const signal = (over: Partial<ReconstructSignal>): ReconstructSignal => ({
-    id: "s",
-    kind: "commit",
-    key: "X-1",
-    title: "Coding",
-    sub: "",
-    durationMinutes: 60,
-    isMarker: false,
-    confidence: "med",
-    startHour: 9,
-    naiveDescription: "",
-    ...over
-  });
-
-  it("keeps placeable, unlogged signals as hour-placed ghost items", () => {
-    const [item] = buildGhostItems([signal({})], new Set());
-    expect(item).toMatchObject({ kind: "ghost", layer: "ghost", startMin: 540, endMin: 600 });
-  });
-
-  it("drops instant markers and zero-duration signals", () => {
-    expect(buildGhostItems([signal({ id: "a", isMarker: true }), signal({ id: "b", durationMinutes: 0 })], new Set())).toEqual(
-      []
-    );
-  });
-
-  it("drops signals whose ticket is already logged today", () => {
-    expect(buildGhostItems([signal({ key: "X-1" })], new Set(["X-1"]))).toEqual([]);
-  });
-
-  it("keeps keyless signals (nothing to dedup against)", () => {
-    expect(buildGhostItems([signal({ key: "" })], new Set(["X-1"]))).toHaveLength(1);
-  });
-});
-
-describe("buildDaySuggestions", () => {
-  const signal = (over: Partial<ReconstructSignal>): ReconstructSignal => ({
-    id: "s",
-    kind: "commit",
-    key: "X-1",
-    title: "Coding",
-    sub: "",
-    durationMinutes: 60,
-    isMarker: false,
-    confidence: "med",
-    startHour: 9,
-    naiveDescription: "Coding — 2 commits.",
-    ...over
-  });
-  const log = (issueKey: string, comment?: string) =>
-    ({ id: issueKey, issueKey, comment, started: "2026-06-18T06:00:00.000Z", timeSpentSeconds: 600 }) as JiraWorklog;
-
-  it("places suggestions in free time without overlapping logged time or each other", () => {
-    const occupied = [committed("a", 540, 600)]; // 9–10
-    const placed = buildDaySuggestions([signal({ id: "a" }), signal({ id: "b", key: "X-2" })], [], occupied);
-    expect(placed).toHaveLength(2);
-    expect(placed.every((item) => !overlapsCommitted(item.startMin, item.endMin, occupied))).toBe(true);
-    expect(rangesOverlap(placed[0].startMin, placed[0].endMin, placed[1].startMin, placed[1].endMin)).toBe(false);
-  });
-
-  it("flags a suggestion the day has no free slot for", () => {
-    const [item] = buildDaySuggestions([signal({})], [], [committed("a", 0, MINUTES_PER_DAY)]);
-    expect(item.hasNoFreeSlot).toBe(true);
-  });
-
-  it("drops only the accepted suggestion when a ticket has several", () => {
-    const signals = [signal({ id: "a" }), signal({ id: "b", kind: "pr", naiveDescription: "Reviewed PR." })];
-    expect(buildDaySuggestions(signals, [log("X-1", "Reviewed PR.")], []).map((item) => item.id)).toEqual(["ghost:a"]);
-  });
-
-  it("drops every suggestion for a ticket logged by hand", () => {
-    expect(buildDaySuggestions([signal({})], [log("X-1", "My own words")], [])).toEqual([]);
-  });
-
-  it("drops an accepted suggestion that had no ticket", () => {
-    expect(buildDaySuggestions([signal({ key: "" })], [log("X-9", "Coding — 2 commits.")], [])).toEqual([]);
   });
 });
 

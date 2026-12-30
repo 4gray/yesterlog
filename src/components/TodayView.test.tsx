@@ -95,7 +95,8 @@ const renderToday = (
   detectedSignals: ReconstructSignal[] = [],
   recurringEntries: RecurringEntry[] = [],
   pending: PendingRecurringOccurrence[] = [],
-  dockTickets: JiraTicket[] = []
+  dockTickets: JiraTicket[] = [],
+  todaySettings: AppSettings = settings
 ) =>
   renderToStaticMarkup(
     <TodayView
@@ -111,7 +112,7 @@ const renderToday = (
       touchedNotLogged={[touchedTicket]}
       dockTickets={dockTickets}
       activeTicketCount={dockTickets.length}
-      settings={settings}
+      settings={todaySettings}
       reminderTime="17:00"
       remindersEnabled={true}
       onCreateAt={() => undefined}
@@ -165,11 +166,17 @@ describe("TodayView calendar", () => {
   });
 
   it("renders detected-but-unlogged activity as a ghost block", () => {
-    const markup = renderToday([ghostSignal]);
+    // It is 10:00 and 8:00–9:00 is logged, so the hour before now is free.
+    const markup = renderToday([{ ...ghostSignal, startHour: 9, durationMinutes: 60 }]);
 
     expect(markup).toContain("cal-block--ghost");
     expect(markup).toContain("YLOG-500");
     expect(markup).toContain("Detected coding session");
+  });
+
+  it("hides suggestions when they are switched off", () => {
+    const signals = [{ ...ghostSignal, startHour: 9, durationMinutes: 60 }];
+    expect(renderToday(signals, [], [], [], { ...settings, suggestionsEnabled: false })).not.toContain("cal-block--ghost");
   });
 
   it("does not ghost activity for a ticket already logged today", () => {

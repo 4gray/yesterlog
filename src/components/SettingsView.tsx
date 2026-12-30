@@ -940,6 +940,18 @@ export const SettingsView = ({
             onCheckedChange={(checked) => updateField("timelineCenterOnNow", checked)}
           />
         </label>
+
+        <label className="switch-row">
+          <span>
+            <strong>Suggest time entries</strong>
+            <small>Offer commits, reviews, and Jira activity you have not logged yet in Today and Week.</small>
+          </span>
+          <Switch
+            label="Suggest time entries"
+            checked={draft.suggestionsEnabled ?? true}
+            onCheckedChange={(checked) => updateField("suggestionsEnabled", checked)}
+          />
+        </label>
       </div>
 
       <div className="settings-panel">
