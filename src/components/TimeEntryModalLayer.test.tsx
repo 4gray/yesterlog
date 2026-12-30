@@ -175,8 +175,8 @@ describe("TimeEntryModalLayer", () => {
     }
     act(() => targetOption.click());
 
-    expect(container.textContent).toContain("BEFORE");
-    expect(container.textContent).toContain("AFTER");
+    expect(container.textContent).toContain("Before");
+    expect(container.textContent).toContain("After");
     expect(container.textContent).toContain("Same date, time, duration, comment, and author");
 
     const leaveEstimate = Array.from(container.querySelectorAll<HTMLButtonElement>("[aria-label='Remaining estimate adjustment'] [role=radio]")).find(

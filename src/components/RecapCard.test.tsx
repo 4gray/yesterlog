@@ -86,13 +86,13 @@ describe("RecapCard", () => {
     render({ aiOn: false });
     expect(container.querySelector(".recap-list")).not.toBeNull();
     const labels = [...container.querySelectorAll(".recap-btn")].map((b) => b.textContent);
-    expect(labels.some((l) => l?.includes("COPY"))).toBe(true);
-    expect(labels.some((l) => l?.includes("POLISH"))).toBe(false);
+    expect(labels.some((l) => l?.includes("Copy"))).toBe(true);
+    expect(labels.some((l) => l?.includes("Polish"))).toBe(false);
   });
 
   it("offers a Polish button when AI is on", () => {
     render({ aiOn: true });
-    const polishBtn = [...container.querySelectorAll(".recap-btn")].find((b) => b.textContent?.includes("POLISH"));
+    const polishBtn = [...container.querySelectorAll(".recap-btn")].find((b) => b.textContent?.includes("Polish"));
     expect(polishBtn).toBeTruthy();
     act(() => (polishBtn as HTMLButtonElement).click());
     expect(polish).toHaveBeenCalledTimes(1);
@@ -104,7 +104,7 @@ describe("RecapCard", () => {
     expect(container.querySelector(".recap-prose-meta")?.textContent).toContain("llama3.1:8b");
     // List is hidden until "Show list" is toggled.
     expect(container.querySelector(".recap-list")).toBeNull();
-    const polishedBtn = [...container.querySelectorAll(".recap-btn")].find((b) => b.textContent?.includes("POLISHED"));
+    const polishedBtn = [...container.querySelectorAll(".recap-btn")].find((b) => b.textContent?.includes("Polished"));
     act(() => (polishedBtn as HTMLButtonElement).click());
     expect(reset).toHaveBeenCalledTimes(1);
   });

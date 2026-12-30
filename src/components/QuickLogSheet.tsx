@@ -98,7 +98,7 @@ export const QuickLogSheet = ({
   const multi = context.targets && context.targets.length > 1 ? context.targets : undefined;
   const targetDay = multi ? `${multi.length} days` : context.targetDayName ?? context.dayLabel;
   const dayLabel = multi
-    ? `${multi.map((target) => target.weekdayName.slice(0, 3).toUpperCase()).join(", ")} · ${multi.length} DAYS`
+    ? `${multi.map((target) => target.weekdayName.slice(0, 3)).join(", ")} · ${multi.length} days`
     : context.dayLabel;
 
   const openCustom = () => {
@@ -183,7 +183,7 @@ export const QuickLogSheet = ({
 
             <div className="quicklog-duration-row">
               <div>
-                <div className="quicklog-label">DURATION</div>
+                <div className="quicklog-label">Duration</div>
                 <div className="quicklog-duration">{formatDuration(context.hours)}</div>
               </div>
               <div className="quicklog-chips">
@@ -241,7 +241,7 @@ export const QuickLogSheet = ({
               </div>
             )}
 
-            <div className="quicklog-label quicklog-label-spaced">WORK DESCRIPTION</div>
+            <div className="quicklog-label quicklog-label-spaced">Work description</div>
             <textarea
               ref={textareaRef}
               className="quicklog-comment"

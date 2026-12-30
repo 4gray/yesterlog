@@ -13,7 +13,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
-  /** Height step: sm 30px, md 38px (header controls), lg 48px. Icon buttons use --icon-btn-*. */
+  /** Height step: sm 30px, md 34px (header controls), lg 48px. Icon buttons use --icon-btn-*. */
   size?: ButtonSize;
   /** Recolors a primary fill, or tints a secondary/icon outline. */
   tone?: ButtonTone;

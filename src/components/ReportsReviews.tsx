@@ -10,6 +10,7 @@ import {
   type ReviewReportPullRequest
 } from "../domain/reportsReview";
 import { formatDuration, fromLocalDateKey } from "../utils/date";
+import { sentenceCase } from "../utils/text";
 import { TicketKeyLink } from "./TicketKeyLink";
 import {
   LegendChip,
@@ -68,7 +69,7 @@ const ReviewTicket = ({
       keyClassName="review-report-ticket-key"
     />
   ) : (
-    <span className="review-report-no-ticket">NO JIRA KEY</span>
+    <span className="review-report-no-ticket">No Jira key</span>
   );
 
 const PullRequestMeta = ({ pullRequest }: { pullRequest: ReviewReportPullRequest }) => (
@@ -102,7 +103,7 @@ export const ReportsReviews = ({
   );
   const header = (
     <PageHeader
-      eyebrow={reportWeekEyebrow(weekState.weekKey, "REVIEW")}
+      eyebrow={reportWeekEyebrow(weekState.weekKey, "Review")}
       figure={result ? formatSeconds(report.peerReview.totalSeconds) : "—"}
       unit={result ? "review effort" : undefined}
       accent="var(--purple)"
@@ -175,7 +176,7 @@ export const ReportsReviews = ({
             <div className="report-columns review-report-overview">
               <ReportPanel
                 className="is-wide"
-                title="REVIEW EFFORT BY DAY"
+                title="Review effort by day"
                 legend={
                   <>
                     <LegendChip color="var(--purple)">peer review</LegendChip>
@@ -197,8 +198,7 @@ export const ReportsReviews = ({
                       <div className="review-report-day" key={dateKey}>
                         <span className="review-report-day-label">
                           {new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" })
-                            .format(date)
-                            .toUpperCase()}
+                            .format(date)}
                         </span>
                         <div
                           className={`review-report-day-bar${totalSeconds <= 0 ? " is-empty" : ""}`}
@@ -226,7 +226,7 @@ export const ReportsReviews = ({
                 </div>
               </ReportPanel>
 
-              <ReportPanel title="MOST INVOLVED" aux="BY EFFORT">
+              <ReportPanel title="Most involved" aux="By effort">
                 {report.mostInvolved ? (
                   <div className="review-report-most">
                     <div className="review-report-most-top">
@@ -263,7 +263,7 @@ export const ReportsReviews = ({
                       <span
                         className={`review-report-confidence is-${report.mostInvolved.confidence}`}
                       >
-                        {report.mostInvolved.confidence.toUpperCase()} CONFIDENCE
+                        {sentenceCase(report.mostInvolved.confidence)} confidence
                       </span>
                     </div>
                   </div>
@@ -275,7 +275,7 @@ export const ReportsReviews = ({
 
             <ReportPanel
               className="review-report-pr-panel"
-              title="PULL REQUEST ACTIVITY"
+              title="Pull request activity"
               aux={`${report.reviewedPullRequestCount} reviewed / ${report.ownPullRequestCount} own PR`}
             >
               <div className="review-report-pr-list">
@@ -292,7 +292,7 @@ export const ReportsReviews = ({
                       </a>
                       <ReviewState value={pullRequest.reviewStateLabel} />
                       <span className="review-report-pr-kind">
-                        {pullRequest.isOwnPullRequest ? "OWN PR" : "REVIEWED"}
+                        {pullRequest.isOwnPullRequest ? "Own PR" : "Reviewed"}
                       </span>
                     </div>
                     <div className="review-report-pr-copy">
@@ -313,7 +313,7 @@ export const ReportsReviews = ({
                     <span
                       className={`review-report-confidence is-${pullRequest.confidence}`}
                     >
-                      {pullRequest.confidence.toUpperCase()}
+                      {sentenceCase(pullRequest.confidence)}
                     </span>
                     <div className="review-report-pr-effort">
                       <strong>{formatSeconds(pullRequest.totalSeconds)}</strong>

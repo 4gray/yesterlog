@@ -121,7 +121,7 @@ describe("WeekRecurringRows", () => {
     const onSave = vi.fn();
     render(<RecurringEntryRow entry={entry} onSave={onSave} />);
 
-    expect(container.textContent).toContain("EVENT");
+    expect(container.textContent).toContain("Event");
     expect(container.textContent).toContain("Daily Standup");
     expect(container.textContent).toContain("Daily sync");
     expect(container.textContent).toContain("15m");

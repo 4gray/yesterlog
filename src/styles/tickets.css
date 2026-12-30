@@ -21,10 +21,11 @@
 
 .ticket-filter-label {
   padding: 0 2px;
-  font-family: var(--font-mono);
-  font-size: 9px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.15em;
+  letter-spacing: 0;
   color: var(--dim-2);
 }
 
@@ -45,10 +46,11 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   line-height: 1;
-  letter-spacing: 0.025em;
+  letter-spacing: 0;
   color: var(--dim);
   background: transparent;
   border: 1px solid var(--border);
@@ -177,8 +179,9 @@
   padding: 0;
   background: transparent;
   color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
 }
 
 .ticket-search-control input::placeholder {
@@ -213,10 +216,11 @@
 }
 
 .ticket-sort-control > span {
-  font-family: var(--font-mono);
-  font-size: 9px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0;
   color: var(--dim-2);
 }
 
@@ -227,8 +231,9 @@
   padding: 0 2px;
   background: transparent;
   color: var(--text-strong);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   cursor: pointer;
 }
 
@@ -237,9 +242,10 @@
 }
 
 .group-label {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim);
   padding: 18px 0 4px;
 }
@@ -348,8 +354,9 @@
 
 .ticket-project {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim);
   width: auto;
   max-width: 180px;
@@ -372,8 +379,9 @@
   padding-left: 9px;
   border-left: 1px solid var(--line);
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -391,7 +399,8 @@
 }
 
 .ticket-hours {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--muted);
   width: 40px;
@@ -403,9 +412,10 @@
 }
 
 .ticket-log {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--bg);
   background: var(--text-strong);
   border: none;

@@ -48,8 +48,8 @@ const render = (overrides: Partial<ComponentProps<typeof AppReconRoute>> = {}) =
 describe("AppReconRoute", () => {
   it("renders the Reconstruct view for the current day", () => {
     const markup = render();
-    expect(markup).toContain("RECONSTRUCT");
-    expect(markup).toContain("WORKING DAY");
+    expect(markup).toContain("Reconstruct");
+    expect(markup).toContain("Working day");
   });
 
   it("surfaces the optional AI call to action when AI is disabled", () => {

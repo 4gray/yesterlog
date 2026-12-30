@@ -4,7 +4,7 @@
 
 /* ---- Button ----------------------------------------------------------
    Four variants (.primary-button, .secondary-button, .ghost-button,
-   .icon-button), three heights (.is-sm 30px, md 38px, .is-lg 48px) and an
+   .icon-button), three heights (.is-sm 30px, md 34px, .is-lg 48px) and an
    optional tone (.is-toned + .tone-*). View classes on a Button only
    position it; they don't restyle it. */
 .primary-button,
@@ -14,14 +14,14 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 0 16px;
+  min-height: 34px;
+  padding: 0 14px;
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   transition: filter 150ms ease, color 150ms ease, border-color 150ms ease, background 150ms ease;
 }
 
@@ -37,22 +37,15 @@
   min-height: 48px;
   padding: 0 22px;
   font-size: 15px;
-  border-radius: var(--radius-lg);
 }
 
 /* filled CTA: --cta-accent recolors both fill and glow (tones, .is-recurring) */
 .primary-button {
   padding: 0 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 600;
   color: var(--cta-on, var(--on-accent));
   background: var(--cta-accent);
   border: none;
-  box-shadow: 0 2px 14px color-mix(in srgb, var(--cta-accent) 42%, transparent);
-}
-
-.primary-button.is-sm {
-  box-shadow: none;
 }
 
 .primary-button:hover:not(:disabled) {
@@ -61,14 +54,13 @@
 
 .secondary-button {
   color: var(--text-strong);
-  background: none;
-  border: 1px solid var(--border);
+  background: var(--control);
+  border: 1px solid transparent;
 }
 
 .secondary-button:hover:not(:disabled) {
   color: var(--text-bright);
-  border-color: var(--border-strong);
-  background: var(--bg-hover);
+  background: var(--control-hover);
 }
 
 /* borderless low-emphasis action */
@@ -81,10 +73,10 @@
 
 .ghost-button:hover:not(:disabled) {
   color: var(--text-bright);
-  background: var(--bg-hover);
+  background: var(--control);
 }
 
-/* square icon-only action on the --icon-btn-sm / --icon-btn / --icon-btn-lg scale */
+/* round icon-only action on the --icon-btn-sm / --icon-btn / --icon-btn-lg scale */
 .icon-button {
   --icon-size: var(--icon-btn);
   flex: none;
@@ -95,9 +87,9 @@
   justify-content: center;
   padding: 0;
   color: var(--muted);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  background: var(--control);
+  border: 1px solid transparent;
+  border-radius: 50%;
   transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
 }
 
@@ -107,13 +99,11 @@
 
 .icon-button.is-lg {
   --icon-size: var(--icon-btn-lg);
-  border-radius: var(--radius-md);
 }
 
 .icon-button:hover:not(:disabled) {
   color: var(--text-bright);
-  border-color: var(--border-strong);
-  background: var(--bg-hover);
+  background: var(--control-hover);
 }
 
 /* tones */
@@ -129,14 +119,12 @@
 
 :is(.secondary-button, .ghost-button, .icon-button).is-toned {
   color: var(--tone-text);
-  border-color: color-mix(in srgb, var(--tone) 34%, var(--border));
-  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  background: color-mix(in srgb, var(--tone) 15%, transparent);
 }
 
 :is(.secondary-button, .ghost-button, .icon-button).is-toned:hover:not(:disabled) {
   color: var(--text-bright);
-  border-color: var(--tone);
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  background: color-mix(in srgb, var(--tone) 26%, transparent);
 }
 
 /* destructive: fills on hover so the click is a deliberate one */
@@ -177,7 +165,7 @@
 
 /* ============================ page header ============================
    Secondary views (Reports tabs, Review, Reconstruct, Tickets) share one
-   header: mono eyebrow, one figure line, optional details, controls on the
+   header: quiet eyebrow, one figure line, optional details, controls on the
    right, optional full-width row below. Hero figures with the progress ring
    stay on the calendar views (Today / Week / Month). */
 .page-header {
@@ -229,7 +217,8 @@
 }
 
 .page-caption .delta {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
 }
 
@@ -264,9 +253,10 @@
   border-radius: var(--radius-sm);
   background: var(--bg-raised);
   color: var(--text-strong);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   white-space: nowrap;
   box-shadow: var(--shadow-card);
   animation: tooltip-in 0.12s ease-out;
@@ -288,9 +278,10 @@
 }
 
 .loading-view-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   animation: loading-pulse 1.4s ease-in-out infinite;
 }
 
@@ -507,10 +498,9 @@
   width: fit-content;
   align-items: center;
   gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-sunken);
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--control);
 }
 
 .segmented-option {
@@ -549,9 +539,10 @@
 }
 
 .segmented-option[aria-checked="true"] {
-  color: var(--text);
+  color: var(--text-bright);
   font-weight: 600;
-  background: var(--bg-active);
+  background: var(--segment-on);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .segmented.is-accent .segmented-option[aria-checked="true"] {

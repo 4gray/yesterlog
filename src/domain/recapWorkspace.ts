@@ -756,10 +756,10 @@ export const buildDeterministicRecap = (input: RecapEvidenceInput, version = 1, 
 };
 
 export const recapFormatMeta: Record<RecapFormat, { label: string; eyebrow: string; voice: string; sub: string }> = {
-  perf: { label: "Performance review", eyebrow: "PERFORMANCE REVIEW", voice: "Reflective · factual", sub: "One connected account of your contribution, grounded in Jira, code activity and local notes." },
-  manager: { label: "Manager update", eyebrow: "MANAGER UPDATE", voice: "Plain · first-person", sub: "A ready-to-share report explaining where your time and attention went." },
-  cv: { label: "CV bullets", eyebrow: "RÉSUMÉ BULLETS", voice: "Action-led · evidence-first", sub: "Accomplishment candidates that stay honest when measurable impact is missing." },
-  changelog: { label: "Changelog", eyebrow: "CHANGELOG", voice: "Technical · third-person", sub: "Release-style notes grouped by focus area." }
+  perf: { label: "Performance review", eyebrow: "Performance review", voice: "Reflective · factual", sub: "One connected account of your contribution, grounded in Jira, code activity and local notes." },
+  manager: { label: "Manager update", eyebrow: "Manager update", voice: "Plain · first-person", sub: "A ready-to-share report explaining where your time and attention went." },
+  cv: { label: "CV bullets", eyebrow: "Résumé bullets", voice: "Action-led · evidence-first", sub: "Accomplishment candidates that stay honest when measurable impact is missing." },
+  changelog: { label: "Changelog", eyebrow: "Changelog", voice: "Technical · third-person", sub: "Release-style notes grouped by focus area." }
 };
 
 export const recapTitle = (format: RecapFormat, interval: RecapInterval, themes: RecapTheme[] = [], coverage?: RecapCoverage) => {

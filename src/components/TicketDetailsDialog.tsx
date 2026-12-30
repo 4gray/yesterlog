@@ -187,7 +187,7 @@ export const TicketDetailsDialog = ({
         </div>
 
         <div className="modal-foot">
-          <span className="modal-foot-hint">READ-ONLY JIRA DETAILS</span>
+          <span className="modal-foot-hint">Read-only Jira details</span>
           <div className="modal-foot-actions">
             <Button variant="secondary" onClick={onClose}>
               Close

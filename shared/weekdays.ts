@@ -4,13 +4,13 @@ export const ISO_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const satisfies readonly We
 export const DEFAULT_WORKING_DAYS = [1, 2, 3, 4, 5] as const satisfies readonly WeekdayNumber[];
 
 export const WEEKDAY_OPTIONS = [
-  { value: 1, label: "MON", longLabel: "Monday", shortLabel: "Mon" },
-  { value: 2, label: "TUE", longLabel: "Tuesday", shortLabel: "Tue" },
-  { value: 3, label: "WED", longLabel: "Wednesday", shortLabel: "Wed" },
-  { value: 4, label: "THU", longLabel: "Thursday", shortLabel: "Thu" },
-  { value: 5, label: "FRI", longLabel: "Friday", shortLabel: "Fri" },
-  { value: 6, label: "SAT", longLabel: "Saturday", shortLabel: "Sat" },
-  { value: 7, label: "SUN", longLabel: "Sunday", shortLabel: "Sun" }
+  { value: 1, label: "Mon", longLabel: "Monday", shortLabel: "Mon" },
+  { value: 2, label: "Tue", longLabel: "Tuesday", shortLabel: "Tue" },
+  { value: 3, label: "Wed", longLabel: "Wednesday", shortLabel: "Wed" },
+  { value: 4, label: "Thu", longLabel: "Thursday", shortLabel: "Thu" },
+  { value: 5, label: "Fri", longLabel: "Friday", shortLabel: "Fri" },
+  { value: 6, label: "Sat", longLabel: "Saturday", shortLabel: "Sat" },
+  { value: 7, label: "Sun", longLabel: "Sunday", shortLabel: "Sun" }
 ] as const satisfies readonly {
   value: WeekdayNumber;
   label: string;

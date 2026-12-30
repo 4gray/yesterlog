@@ -57,7 +57,7 @@ const worklog: JiraWorklog = {
   issueKey: "YLOG-397",
   issueSummary: "Restructure the access domain in nx monorepo",
   authorAccountId: "account-1",
-  started: "2026-06-18T08:00:00.000Z",
+  started: new Date(2026, 5, 18, 8).toISOString(),
   timeSpentSeconds: 3600,
   comment: "Follow-up on access package structure"
 };
@@ -100,7 +100,7 @@ const renderToday = (
 ) =>
   renderToStaticMarkup(
     <TodayView
-      date={new Date("2026-06-18T10:00:00.000Z")}
+      date={new Date(2026, 5, 18, 10)}
       ticketOptions={[ticket, touchedTicket]}
       todayWorklogs={[worklog]}
       detectedSignals={detectedSignals}

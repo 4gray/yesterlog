@@ -105,6 +105,7 @@ const TimelineDayHeader = ({
             title={`Accept all ${suggestionCount} suggestions`}
           >
             <ListChecks size={13} strokeWidth={2.1} />
+            {suggestionCount}
           </button>
         )}
         {day.isConfiguredWorkingDay && (

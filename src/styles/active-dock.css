@@ -441,8 +441,6 @@
   pointer-events: none;
   overflow: hidden;
   border: 1.5px dashed var(--blue);
-  border-left-style: solid;
-  border-left-width: 3px;
   border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--blue) 17%, var(--bg-raised));
   box-shadow: var(--shadow-raised);
@@ -450,8 +448,9 @@
 }
 
 .timeline-drop-slot span {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   white-space: nowrap;
 }
 

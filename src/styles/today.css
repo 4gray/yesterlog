@@ -8,9 +8,10 @@
 }
 
 .eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0;
   color: var(--dim-2);
 }
 
@@ -42,9 +43,10 @@
 }
 
 .today-meta-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--dim);
 }
 
@@ -181,10 +183,10 @@
 }
 
 .ticket-picker-sort-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim-2);
   white-space: nowrap;
 }
@@ -200,8 +202,9 @@
   border-radius: var(--radius-md);
   background: var(--bg-sunken);
   color: var(--dim);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -250,9 +253,10 @@
 
 .ticket-picker-label {
   padding: 8px 10px 5px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim-2);
 }
 
@@ -325,9 +329,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim);
 }
 
@@ -349,7 +354,8 @@
   border-radius: 0;
   background: none;
   color: var(--text-strong);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   color-scheme: dark;
 }
@@ -415,7 +421,8 @@
 }
 
 .preset {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--muted);
   border: 1px solid var(--border);
@@ -441,7 +448,8 @@
 }
 
 .input-chip span {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--text-strong);
 }
@@ -471,9 +479,10 @@
 }
 
 .rail-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim-2);
 }
 
@@ -503,14 +512,16 @@
 }
 
 .touched-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim);
   margin-top: 4px;
 }
 
 .touched-add {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 18px;
   color: var(--dim-2);
   background: none;
@@ -531,9 +542,10 @@
 }
 
 .reminder-card-label {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--amber-soft);
 }
 
@@ -565,9 +577,10 @@
 }
 
 .recap-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   font-weight: 500;
   color: var(--dim-2);
 }
@@ -581,9 +594,10 @@
 }
 
 .recap-total {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   font-weight: 500;
   color: var(--text-strong);
 }
@@ -631,17 +645,19 @@
   align-items: center;
   gap: 6px;
   margin-top: 9px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.02em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim-2);
 }
 
 .recap-show-list {
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.02em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim);
   background: none;
   border: none;
@@ -668,15 +684,17 @@
 }
 
 .recap-group-name {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   color: var(--text-strong);
 }
 
 .recap-group-total {
   margin-left: auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   color: var(--dim);
 }
@@ -686,7 +704,8 @@
   align-items: baseline;
   gap: 8px;
   padding: 3px 0 3px 16px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   line-height: 1.35;
 }
@@ -714,8 +733,9 @@
 
 .recap-more {
   padding: 3px 0 0 16px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--dim-2);
 }
 
@@ -732,9 +752,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: 0;
   color: var(--dim);
   background: none;
   border: 1px solid var(--line);

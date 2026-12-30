@@ -211,7 +211,7 @@ describe("WeekView", () => {
     expect(markup).toContain("Edit worklog for YLOG-397");
     expect(markup.match(/Edit worklog for YLOG-397/g)).toHaveLength(1);
     expect(markup).toContain("Mentored a teammate on release planning");
-    expect(markup).toContain("NOTE");
+    expect(markup).toContain("Note");
     expect(markup).toContain("Edit personal note");
     expect(markup).toContain(">2h</span>");
     expect(markup).not.toContain("2h 00m");
@@ -272,12 +272,12 @@ describe("WeekView", () => {
 
     // Confirmed occurrence renders like a note: EVENT eyebrow + title + text +
     // a minute-aware duration, plus edit/delete affordances.
-    expect(markup).toContain("EVENT");
+    expect(markup).toContain("Event");
     expect(markup).toContain("Daily Standup");
     expect(markup).toContain("Daily sync — blockers");
     expect(markup).toContain(">15m</span>");
     expect(markup).toContain("Edit Daily Standup");
-    expect(markup).not.toContain("LOCAL");
+    expect(markup).not.toContain("Local");
     // Unresolved occurrence renders as a pending suggestion with icon actions
     // that explain themselves via tooltips / aria-labels.
     expect(markup).toContain("Weekly Team Sync");

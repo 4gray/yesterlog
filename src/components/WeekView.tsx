@@ -446,7 +446,7 @@ const DayColumn = ({
                     />
                     <span className="day-log-spacer" />
                     {comments.length > 0 && <MessageSquare size={12} stroke="var(--dim)" strokeWidth={1.8} />}
-                    {logs.some((log) => log.allocation) && <span className="day-log-bulk">BULK</span>}
+                    {logs.some((log) => log.allocation) && <span className="day-log-bulk">Bulk</span>}
                     <span className="day-log-dur">{formatHours(issue.loggedSeconds / 3600)}</span>
                     <span className={`day-log-action-slot${onCopyWorklogs && canCopyWorklogs(logs) ? " has-copy" : ""}`}>
                       {logs.length === 1 && (
@@ -480,7 +480,7 @@ const DayColumn = ({
                 <div className="day-note-row" key={note.id}>
                   <div className="day-log-head">
                     <PenLine size={12} stroke="var(--dim)" strokeWidth={1.9} />
-                    <span className="local-note-label">NOTE</span>
+                    <span className="local-note-label">Note</span>
                     <span className="day-log-spacer" />
                     <span className="day-log-dur">{formatDuration(note.timeSpentSeconds / 3600)}</span>
                     <span className="day-log-action-slot">
@@ -697,8 +697,8 @@ export const WeekView = ({
     const map = new Map<string, { droppable: boolean; label: string; shortLabel: string; blockedReason: string }>();
     for (const day of weekState.days) {
       const date = fromLocalDateKey(day.dateKey);
-      const weekdayShort = day.weekdayName.slice(0, 3).toUpperCase();
-      const monthShort = date.toLocaleString(APP_LOCALE, { month: "short" }).toUpperCase();
+      const weekdayShort = day.weekdayName.slice(0, 3);
+      const monthShort = date.toLocaleString(APP_LOCALE, { month: "short" });
       map.set(day.dateKey, {
         droppable: day.isConfiguredWorkingDay && !day.isSkipped && day.dateKey <= todayKey,
         label: `${weekdayShort} · ${date.getDate()} ${monthShort}`,

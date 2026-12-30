@@ -67,7 +67,7 @@ export const AcceptSuggestionsSheet = ({ days, isLogging, onCancel, onConfirm, o
       <div className="quicklog-head">
         <div className="quicklog-title-row">
           <span className="quicklog-title">Accept suggestions</span>
-          <span className="quicklog-day">{days.length === 1 ? days[0].label : `${days.length} DAYS`}</span>
+          <span className="quicklog-day">{days.length === 1 ? days[0].label : `${days.length} days`}</span>
         </div>
         <Button variant="icon" onClick={close} disabled={isLogging} aria-label="Close">
           <X size={14} strokeWidth={2.2} />
@@ -91,7 +91,10 @@ export const AcceptSuggestionsSheet = ({ days, isLogging, onCancel, onConfirm, o
                     onChange={() => toggle(id)}
                   />
                   <span className="accept-main">
-                    <span className="quicklog-ticket-key">{[signal.key, blocked && blocked].filter(Boolean).join(" · ")}</span>
+                    <span className="accept-title">
+                      {signal.key && <span className="quicklog-ticket-key">{signal.key}</span>}
+                      {blocked && <span className="accept-blocked">{blocked}</span>}
+                    </span>
                     <span className="accept-description">{signal.naiveDescription}</span>
                   </span>
                   <span className="accept-meta">
@@ -119,9 +122,9 @@ export const AcceptSuggestionsSheet = ({ days, isLogging, onCancel, onConfirm, o
       </div>
 
       <div className="quicklog-foot">
-        <span className="quicklog-hint">⌘⏎ TO LOG · ESC TO CANCEL</span>
+        <span className="quicklog-hint">⌘⏎ to log · Esc to cancel</span>
         <div className="quicklog-actions">
-          <Button onClick={close} disabled={isLogging}>
+          <Button variant="ghost" onClick={close} disabled={isLogging}>
             Cancel
           </Button>
           <Button variant="primary" onClick={() => onConfirm(selected)} disabled={!canConfirm}>

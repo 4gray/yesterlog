@@ -238,7 +238,7 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 ### Named Rules
 **The One Figure Rule.** Each page header has exactly one big number. Supporting stats go into the caption or details row, not into a second figure.
 
-**The Mono Is Data Rule.** Mono is for machine-ish values (keys, times, deltas, eyebrows). Never set prose, buttons or field labels in mono.
+**The Mono Is Data Rule.** Mono is for ticket keys, code and keyboard hints only. Times, durations and captions are sans with tabular figures, in sentence case, at least 11.5px.
 
 ## Layout
 
@@ -256,14 +256,13 @@ Flat by default. Depth comes from tonal steps (canvas → raised → card → ac
 - **Card** (`--shadow-card`: `0 6px 16px rgba(0,0,0,0.28)`): tooltips and small floating chips.
 - **Raised** (`--shadow-raised`: `0 12px 30px rgba(0,0,0,0.32)`): popovers and dropdown panels.
 - **Modal** (`--shadow-modal`: `0 24px 64px rgba(0,0,0,0.55)`): dialogs and menus.
-- **CTA glow** (`0 2px 14px` of the CTA accent at 42%): only under the primary button at md/lg size.
 
 ### Named Rules
 **The Flat-At-Rest Rule.** Content in the page never has a shadow. If it needs separation, use a rule line or one tonal step.
 
 ## Shapes
 
-Gently rounded, never pill-shaped except for switches and tiny status dots. Radii come only from the scale: `xs` 4px (chips, micro elements), `sm` 6px (icon buttons, segments, menu items), `md` 8px (buttons, inputs, nav items, menus), `lg` 10px (large buttons, framed empty states), `xl` 14px (modals), `2xl` 20px (large sheets), `pill` for switches. 2–3px micro-bars stay literal. Borders are 1px; dashed borders mean "empty slot".
+Text buttons are pills and icon buttons are round; everything else is gently rounded. Radii come only from the scale: `xs` 4px (chips, micro elements), `sm` 6px (icon buttons, segments, menu items), `md` 8px (buttons, inputs, nav items, menus), `lg` 10px (large buttons, framed empty states), `xl` 14px (modals), `2xl` 20px (large sheets), `pill` for switches. 2–3px micro-bars stay literal. Borders are 1px; dashed borders mean "empty slot".
 
 The diagonal hatch (`--local-hatch`, amber stripes at 115°) is the one recurring pattern. It always means "logged locally, not yet in Jira".
 
@@ -271,26 +270,26 @@ The diagonal hatch (`--local-hatch`, amber stripes at 115°) is the one recurrin
 
 ### Buttons
 One `Button` component (`src/components/Button.tsx`) with four variants, three sizes and optional tones. A `className` on a Button only positions it; it never restyles it.
-- **Shape:** gently rounded (`md` 8px; `lg` 10px at large size).
-- **Primary:** signal blue fill, white 700 text, 38px tall, 18px horizontal padding, soft glow in its own color. Used once per view for the main action.
-- **Secondary:** transparent with a `border-warm` outline and `text-strong` text; on hover the border strengthens and the fill becomes `hover-sepia`.
-- **Ghost:** borderless `text-muted` text for low-emphasis actions; hover fills `hover-sepia`.
-- **Icon:** square on the 22 / 28 / 32px scale (`--icon-btn-sm`, `--icon-btn`, `--icon-btn-lg`), outlined, `sm` radius.
-- **Sizes:** sm 30px / 12px text, md 38px / 13px, lg 48px / 15px.
-- **Tones:** `accent`, `ai`, `purple`, `amber`, `danger` recolor a primary fill or tint an outline (7% fill, 34% border). Danger outlines fill solid red on hover so the click is deliberate.
-- **Disabled:** 45% opacity, no glow.
+- **Rule:** a control is a soft fill (`--control`, `--control-hover`), never an outline. The accent marks only what is on or what comes next.
+- **Primary:** solid accent pill, 34px tall, no glow. Used once per view for the main action.
+- **Secondary:** a `--control` pill with `text-strong` text; hover fills `--control-hover`.
+- **Ghost:** no fill at rest, for Cancel and other low-emphasis actions.
+- **Icon:** round, on the 22 / 28 / 34px scale. Icon buttons in a row share one size and one fill.
+- **Tones:** `accent`, `ai`, `purple`, `amber`, `danger` recolor a primary fill or tint a secondary fill.
+- **Disabled:** 45% opacity.
+- **Badges:** a tint of their meaning color without an outline.
 
 ### Inputs / Fields
-- **Style:** 42px tall, `rule-soft` fill, `border-warm` 1px outline, `md` radius, 14px text, `text-faint` placeholder. Captions sit above in 13px/500 `text-strong`, sentence case.
+- **Style:** 42px tall, `--control` fill, no outline at rest, `lg` radius, 14px text, `text-faint` placeholder. Captions sit above in 13px/500 `text-strong`, sentence case.
 - **Focus:** the border turns signal blue plus the `--focus-ring` halo (3px of blue at 18%).
 - **Settings fields autosave**; there is no Save button, only a quiet "Changes save automatically" / "Saving…" status.
 
 ### Navigation
 - **Sidebar:** 196px, 32px rows, `sm` radius, 13px/500 labels with a leading 16px icon and the row's ⌘-number in mono at the end. Idle `text-muted`; hover `hover-sepia` + `text-strong`; active `active-sepia` + `text-bright` at 600. Collapsed, only the icons remain, each with a side tooltip. The last row is the sync status and doubles as "Sync now". No badges or counters. Reports, Review and Recap are Labs features and stay out of a fresh install's sidebar.
-- **Tabs (`ViewTabs`):** text tabs with a 2px bottom border; idle `text-dim`, active `text-bright` with a signal-blue underline.
+- **Tabs (`ViewTabs`):** a segmented track above the page head, the same control as any other single choice.
 
 ### Segmented control and Switch
-- **Segmented:** the one single-choice toggle. Sunken `sidebar-sepia` track, 2px inset, active segment raised to `active-sepia` (or tinted blue with `.is-accent`). Heights 24 / 28 / 32px.
+- **Segmented:** the one single-choice toggle. Soft `--control` track, active segment on `--segment-on` (or tinted with `.is-accent`).
 - **Switch:** 48×28 pill; on state tints the track and slides a blue knob.
 
 ### Compact toolbar (week)
@@ -304,7 +303,7 @@ There is one accent, a muted sage. It lives on the `--blue` token (the name is h
 Primary actions and the search field are pills (17px radius on a 34px control). Figures use the normal width with tabular numerals.
 
 ### Today and Month heads
-Same pattern as the week toolbar: a 44px ring, a 20px sentence-case title (weekday with the date beside it, or "June 2026"), and one 12.5px line of figures under it ("8h of 8h", then what is left; hours that still need a Jira ticket in `--owed`). No bottom border and no uppercase mono eyebrow. Month shows its two extra figures as small `--bg-soft` chips under the head. Month day cells are ring-edged cards: a gap day keeps a white card and shows its hours in `--owed`, today gets a 1.5px accent ring, upcoming days are flat `--bg-soft` cells, and weeks are separated by space, with a `--bg-wash` band behind the current week. Today timeline blocks are cards with a 3px colour bar on the left; the rail uses soft cards and a round add button on `--accent-soft`.
+Same pattern as the week toolbar: a 44px ring, a 20px sentence-case title (weekday with the date beside it, or "June 2026"), and one 12.5px line of figures under it ("8h of 8h", then what is left; hours that still need a Jira ticket in `--owed`). No bottom border and no uppercase mono eyebrow. Month shows its two extra figures as small `--bg-soft` chips under the head. Month day cells are ring-edged cards: a gap day keeps a white card and shows its hours in `--owed`, today gets a 1.5px accent ring, upcoming days are flat `--bg-soft` cells, and weeks are separated by space, with a `--bg-wash` band behind the current week. Today timeline blocks are cards tinted by the kind of time; the rail uses soft cards and a round add button on `--accent-soft`.
 
 ### Suggestions and drag
 The timelines show at most one suggestion per ticket and day, as a dashed block at its true height; a quarter hour gets one small row (`.is-tiny`) and never grows over its neighbour. A suggestion with no free time near its activity stays off the timeline.
@@ -334,6 +333,9 @@ One `EmptyState` component: centered icon (`text-faint`), 13px/600 title, 12px `
 ### Theme picker
 Settings › Appearance lists all 18 themes as tiles (a mini preview drawn in the theme's own colors, its name, a mono LIGHT/DARK tag and six swatches), filtered by All / Dark / Light. Selected tiles get a signal-blue border and check. With "Follow system appearance" on, a tile fills the slot of its own mode, so one light and one dark tile are selected at once.
 
+### App icon
+The icon is the week timeline: vertical day tracks with blocks of hours, the last days still empty. Artwork is SVG on the 824px macOS grid in `src/assets/app-icons`, without text, glow or a green and orange pairing. Settings › Appearance offers every icon in `shared/appIcons.ts`; `DEFAULT_APP_ICON` is also the one in the installers. At 48px and below the default uses its three-day `-small` drawing.
+
 ### Focus
 One keyboard focus ring for every interactive control: a 2px signal-blue outline at 2px offset on `:focus-visible`, set at zero specificity so components can pull it inward (segments use -2px). Text fields use the border + halo instead.
 
@@ -352,6 +354,7 @@ One keyboard focus ring for every interactive control: a 2px signal-blue outline
 - **Don't** add shadows to in-page content or wrap every block in a card; use rules and tonal steps.
 - **Don't** use `--ai` violet outside optional AI features, or meaning colors as decoration.
 - **Don't** add badges, unread dots or counters to the sidebar.
-- **Don't** set prose, buttons or field captions in mono. Uppercase is for short mono labels (eyebrows, meta tags), not for interface text.
+- **Don't** set prose, buttons or field captions in mono. Interface text is sentence case; only ticket keys and type badges stay in capitals.
 - **Don't** restyle a `Button` through its `className`; add a variant, size or tone instead.
+- **Don't** mark a card with a colored stripe on one edge. On the timeline the kind of time is the tint of the whole block: neutral for tickets, purple for meetings, amber for firefighting.
 - **Don't** introduce a radius that is not on the scale.

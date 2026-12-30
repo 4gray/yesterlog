@@ -18,6 +18,7 @@ import {
   getIsoWeekNumber,
   toLocalDateKey
 } from "../utils/date";
+import { sentenceCase } from "../utils/text";
 import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
 import { Modal } from "./Modal";
@@ -64,9 +65,9 @@ const groupSessionsByDate = (sessions: BitbucketReviewSession[]) => {
 };
 
 const confidenceCopy: Record<BitbucketReviewSession["confidence"], string> = {
-  high: "HIGH",
-  medium: "MED",
-  low: "LOW"
+  high: "High",
+  medium: "Medium",
+  low: "Low"
 };
 
 const getDayTotalSeconds = (sessions: BitbucketReviewSession[]) =>
@@ -188,8 +189,7 @@ const formatReviewWorklogDay = (date: Date) =>
     month: "short",
     day: "numeric"
   })
-    .format(date)
-    .toUpperCase();
+    .format(date);
 
 const getReviewWorklogEnd = (session: BitbucketReviewSession) =>
   new Date(new Date(session.startedISO).getTime() + session.estimatedSeconds * 1000);
@@ -381,7 +381,7 @@ const ReviewWorklogScheduleEditor = ({ session, onApplyStartedISO }: ReviewWorkl
 
   return (
     <div className="review-dialog-schedule" aria-label={`Worklog schedule: ${formatReviewWorklogSchedule(session)}`}>
-      <span className="review-dialog-schedule-label">WHEN</span>
+      <span className="review-dialog-schedule-label">When</span>
       <div className="review-dialog-schedule-controls">
         {onApplyStartedISO ? (
           <>
@@ -464,7 +464,7 @@ const ReviewPreviewList = ({
                 keyClassName="review-issue-key"
               />
             ) : (
-              <span className="review-missing-target">NO JIRA TARGET</span>
+              <span className="review-missing-target">No Jira target</span>
             )}
           </div>
           {onApplySessionStartedISO ? (
@@ -649,7 +649,7 @@ export const ReviewView = ({
     <>
       <PageHeader
         className="review-header"
-        eyebrow={`REVIEW · WEEK ${weekNumber} · ${rangeLabel}`}
+        eyebrow={`Review · Week ${weekNumber} · ${rangeLabel}`}
         figure={formatDuration(stats.unloggedSeconds / 3600)}
         unit="to log"
         accent="var(--purple)"
@@ -748,8 +748,8 @@ export const ReviewView = ({
               <div className="review-day" key={dateKey}>
                 <div className="review-day-head">
                   <span>
-                    {new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" }).format(date).toUpperCase()} ·{" "}
-                    {new Intl.DateTimeFormat(APP_LOCALE, { month: "short", day: "numeric" }).format(date).toUpperCase()}
+                    {new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" }).format(date)} ·{" "}
+                    {new Intl.DateTimeFormat(APP_LOCALE, { month: "short", day: "numeric" }).format(date)}
                   </span>
                   <strong>{formatClock(getDayTotalSeconds(daySessions))}</strong>
                 </div>
@@ -787,7 +787,7 @@ export const ReviewView = ({
                             <ExternalLink size={12} strokeWidth={1.8} />
                           </a>
                           <span className={`review-state is-${isLogged ? "logged" : session.reviewStateLabel.toLowerCase()}`}>
-                            {isLogged ? "LOGGED" : session.reviewStateLabel}
+                            {isLogged ? "Logged" : sentenceCase(session.reviewStateLabel)}
                           </span>
                           <span className={`review-confidence is-${session.confidence}`}>{confidenceCopy[session.confidence]}</span>
                         </div>
@@ -806,7 +806,7 @@ export const ReviewView = ({
                                 keyClassName="review-issue-key"
                               />
                             ) : (
-                              <span className="review-missing-target">NO JIRA KEY</span>
+                              <span className="review-missing-target">No Jira key</span>
                             )}
                           </span>
                         </div>
@@ -815,7 +815,7 @@ export const ReviewView = ({
                       <div className={`review-session-time ${isLogged ? "is-logged" : ""}`}>
                         {isLogged ? (
                           <>
-                            <strong>{typeof loggedSeconds === "number" ? formatClock(loggedSeconds) : "LOGGED"}</strong>
+                            <strong>{typeof loggedSeconds === "number" ? formatClock(loggedSeconds) : "Logged"}</strong>
                             <span>{typeof loggedSeconds === "number" ? "logged" : "amount unknown"}</span>
                             <span
                               className={`review-logged-delta ${
@@ -853,7 +853,7 @@ export const ReviewView = ({
           title="Confirm Jira worklogs"
           eyebrow={formatDuration(selectedSeconds / 3600)}
           onClose={() => setDialog(undefined)}
-          footerHint="NO JIRA WORKLOGS ARE CREATED UNTIL YOU CONFIRM"
+          footerHint="No Jira worklogs are created until you confirm"
           actions={
             <>
               <Button variant="secondary" onClick={() => setDialog(undefined)} disabled={isLogging}>
@@ -861,7 +861,7 @@ export const ReviewView = ({
               </Button>
               <Button variant="primary" onClick={confirmLog} disabled={!canConfirmLog || isLogging}>
                 {isLogging ? <Loader2 className="spin" size={15} /> : null}
-                CREATE {logPreview.length} {logPreview.length === 1 ? "WORKLOG" : "WORKLOGS"}
+                Create {logPreview.length} {logPreview.length === 1 ? "worklog" : "worklogs"}
               </Button>
             </>
           }
@@ -885,7 +885,7 @@ export const ReviewView = ({
       {dialog?.kind === "target" ? (
         <ReviewDialogFrame
           title="Confirm review target"
-          eyebrow={targetModeCopy[dialog.mode].toUpperCase()}
+          eyebrow={targetModeCopy[dialog.mode]}
           onClose={() => setDialog(undefined)}
           footerHint="THIS ONLY CHANGES THE TARGET MODE; IT DOES NOT WRITE TO JIRA"
           actions={
@@ -916,9 +916,9 @@ export const ReviewView = ({
       {dialog?.kind === "estimate-info" ? (
         <ReviewDialogFrame
           title="Review time estimate"
-          eyebrow="BITBUCKET ACTIVITY"
+          eyebrow="Bitbucket activity"
           onClose={() => setDialog(undefined)}
-          footerHint="ESTIMATES ARE REVIEWABLE BEFORE ANY JIRA WRITE"
+          footerHint="Estimates are reviewable before any Jira write"
           actions={
             <Button variant="primary" onClick={() => setDialog(undefined)}>
               GOT IT

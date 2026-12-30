@@ -153,7 +153,7 @@ export const buildTicketPickerGroups = ({
   if ((queryHasSearch || hasBrowseResults) && searchResults.length > 0) {
     groups.push({
       id: "search",
-      label: queryHasSearch ? "JIRA SEARCH" : "JIRA TICKETS",
+      label: queryHasSearch ? "Jira search" : "Jira tickets",
       tickets: sortTicketsForPicker(searchResults, sortMode)
     });
   }
@@ -165,7 +165,7 @@ export const buildTicketPickerGroups = ({
   if (optionTickets.length > 0) {
     groups.push({
       id: "options",
-      label: (queryHasSearch || hasBrowseResults) && searchResults.length > 0 ? "ASSIGNED / FAVORITES" : undefined,
+      label: (queryHasSearch || hasBrowseResults) && searchResults.length > 0 ? "Assigned / favorites" : undefined,
       tickets: sortTicketsForPicker(optionTickets, sortMode)
     });
   }

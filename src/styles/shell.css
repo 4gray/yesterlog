@@ -221,7 +221,8 @@
 }
 
 .label-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--dim-2);
 }
 
@@ -230,7 +231,8 @@
   padding: 11px 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--text-strong);
   background: var(--line);
@@ -270,7 +272,8 @@
   background: color-mix(in srgb, var(--bg-raised) 94%, #000 6%);
   box-shadow: var(--shadow-modal);
   color: var(--text-strong);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   line-height: 1.45;
   pointer-events: auto;

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, screen, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, screen, shell } from "electron";
 import { autoUpdater } from "electron-updater";
 import path from "node:path";
 import {
@@ -28,6 +28,8 @@ import {
   type AppAutoUpdaterService
 } from "./updates";
 import { getWindowStateOptions, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, trackWindowState } from "./windowState";
+import { readAppIcon, writeAppIcon } from "./appIcon";
+import { isAppIconId, type AppIconId } from "../shared/appIcons";
 import { getSafeReleaseUrl } from "../shared/releases";
 import { isCursorPromptDeeplink } from "../shared/cursorDeeplink";
 import { migrateLegacyUserData } from "./userDataMigration";
@@ -89,12 +91,22 @@ const getAppAutoUpdater = () => {
   return appAutoUpdater;
 };
 
-const getWindowIconPath = () => {
-  if (app.isPackaged) {
-    return path.join(process.resourcesPath, "icon.png");
-  }
+const loadAppIcon = (icon: AppIconId) => {
+  const directory = app.isPackaged ? process.resourcesPath : path.join(__dirname, "../../build");
+  const image = nativeImage.createFromPath(path.join(directory, "app-icons", `${icon}.png`));
 
-  return path.join(__dirname, "../../build/icon.png");
+  // macOS expects the margin around the artwork; a taskbar shows it edge to edge.
+  return process.platform === "darwin" ? image : image.crop({ x: 40, y: 40, width: 432, height: 432 });
+};
+
+const applyAppIcon = (icon: AppIconId) => {
+  const image = loadAppIcon(icon);
+
+  if (process.platform === "darwin") {
+    app.dock?.setIcon(image);
+  } else if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setIcon(image);
+  }
 };
 
 const createWindow = async () => {
@@ -107,7 +119,7 @@ const createWindow = async () => {
     minHeight: MIN_WINDOW_HEIGHT,
     title: "Yesterlog",
     backgroundColor: "#fdfdfb",
-    icon: getWindowIconPath(),
+    icon: loadAppIcon(readAppIcon(userDataPath)),
     autoHideMenuBar: process.platform === "linux",
     show: false,
     titleBarStyle: "hiddenInset",
@@ -234,6 +246,17 @@ ipcMain.handle("reminder:schedule", (_event, payload: ReminderSchedulePayload) =
   return scheduleReminder(payload);
 });
 
+ipcMain.handle("app:get-icon", () => readAppIcon(app.getPath("userData")));
+
+ipcMain.handle("app:set-icon", (_event, icon: unknown) => {
+  if (!isAppIconId(icon)) {
+    throw new Error("Unknown app icon.");
+  }
+
+  writeAppIcon(app.getPath("userData"), icon);
+  applyAppIcon(icon);
+});
+
 ipcMain.handle("app:get-update-info", () => {
   const updater = getAppAutoUpdater();
   return checkForAppUpdate(app.getVersion(), fetch, process.platform, updater.getState(), process.env).then((info) =>
@@ -282,6 +305,7 @@ ipcMain.handle("app:open-cursor-prompt", async (_event, url: unknown): Promise<O
 
 app.whenReady().then(async () => {
   app.setAppUserModelId("io.github.fourgray.yesterlog");
+  applyAppIcon(readAppIcon(app.getPath("userData")));
   await createWindow();
 
   app.on("activate", async () => {

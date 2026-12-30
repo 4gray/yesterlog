@@ -35,8 +35,15 @@ import type {
   UpdateWorklogRequest,
   UpdateWorklogResult
 } from "../shared/types";
+import type { AppIconId } from "../shared/appIcons";
 
 const yesterlogApi = {
+  getAppIcon: (): Promise<AppIconId> => {
+    return ipcRenderer.invoke("app:get-icon");
+  },
+  setAppIcon: (icon: AppIconId): Promise<void> => {
+    return ipcRenderer.invoke("app:set-icon", icon);
+  },
   testJiraConnection: (settings: AppSettings): Promise<JiraConnectionResult> => {
     return ipcRenderer.invoke("jira:test-connection", settings);
   },

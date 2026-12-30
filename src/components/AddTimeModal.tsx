@@ -205,17 +205,16 @@ const freeInitialStart = (
 };
 
 const dayLabel = (date: Date) =>
-  `${new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" }).format(date).toUpperCase()} · ${date.getDate()} ${new Intl.DateTimeFormat(
+  `${new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" }).format(date)} · ${date.getDate()} ${new Intl.DateTimeFormat(
     APP_LOCALE,
     { month: "short" }
   )
-    .format(date)
-    .toUpperCase()}`;
+    .format(date)}`;
 
 const optionLabel = (dateKey: string) => {
   const date = fromLocalDateKey(dateKey);
-  const weekday = new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" }).format(date).toUpperCase();
-  const month = new Intl.DateTimeFormat(APP_LOCALE, { month: "short" }).format(date).toUpperCase();
+  const weekday = new Intl.DateTimeFormat(APP_LOCALE, { weekday: "short" }).format(date);
+  const month = new Intl.DateTimeFormat(APP_LOCALE, { month: "short" }).format(date);
   return { weekday, date: `${date.getDate()} ${month}` };
 };
 
@@ -800,13 +799,13 @@ export const AddTimeModal = ({
                     <>
                       <div className="move-worklog-route" aria-label="Worklog move preview">
                         <div>
-                          <span>BEFORE</span>
+                          <span>Before</span>
                           <strong>{editingWorklog.issueKey}</strong>
                           <small>{formatClock(editingWorklog.timeSpentSeconds)} currently logged</small>
                         </div>
                         <ArrowRightLeft size={18} strokeWidth={1.8} />
                         <div>
-                          <span>AFTER</span>
+                          <span>After</span>
                           <strong>{activeTicket?.key}</strong>
                           <small>Same date, time, duration, comment, and author</small>
                         </div>
@@ -814,7 +813,7 @@ export const AddTimeModal = ({
 
                       <div className="move-worklog-estimates">
                         <div className="move-worklog-estimate-copy">
-                          <span>REMAINING ESTIMATES</span>
+                          <span>Remaining estimates</span>
                           <strong>{estimateAdjustment === "auto" ? "Adjust automatically" : "Leave unchanged"}</strong>
                           <small>
                             {estimateAdjustment === "auto"
@@ -882,7 +881,7 @@ export const AddTimeModal = ({
                   {isBulkDuration && (
                     <div className="bulk-allocation-choice">
                       <div className="bulk-allocation-copy">
-                        <span>BULK WORKLOG</span>
+                        <span>Bulk worklog</span>
                         <strong>One Jira entry, distributed locally</strong>
                         <small>
                           {allocationDirection === "backward"
@@ -919,10 +918,10 @@ export const AddTimeModal = ({
             <div className="personal-note-form">
               <div className="personal-note-title">
                 <PenLine size={14} />
-                <span>PERSONAL NOTE</span>
+                <span>Personal note</span>
                 <em>
                   <LockKeyhole size={9} />
-                  LOCAL
+                  Local
                 </em>
               </div>
               <input
@@ -972,7 +971,7 @@ export const AddTimeModal = ({
               <div className="personal-note-section">
                 <div className="modal-label">
                   <Calendar size={13} strokeWidth={1.8} />
-                  DAY
+                  Day
                 </div>
                 <DaySelector dateOptions={selectableDateOptions} value={dateStr} onChange={selectStartedDate} />
                 <label className="input-chip personal-time-chip">

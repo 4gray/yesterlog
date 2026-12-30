@@ -1,3 +1,4 @@
+import { DEFAULT_APP_ICON, type AppIconId } from "../../shared/appIcons";
 import { trackDataOperation } from "../storage/dataTransfer";
 import type {
   AddWorklogRequest,
@@ -239,6 +240,14 @@ const nativeClient = {
     }
 
     return bridge.generateWithAi(request);
+  },
+
+  getAppIcon(): Promise<AppIconId> {
+    return getNativeBridgeWithMethod("getAppIcon")?.getAppIcon?.() ?? Promise.resolve(DEFAULT_APP_ICON);
+  },
+
+  setAppIcon(icon: AppIconId): Promise<void> {
+    return getNativeBridgeWithMethod("setAppIcon")?.setAppIcon?.(icon) ?? Promise.resolve();
   },
 
   scheduleReminder(payload: ReminderSchedulePayload): Promise<ReminderScheduleResult> {

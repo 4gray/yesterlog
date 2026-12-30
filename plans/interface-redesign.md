@@ -26,7 +26,16 @@ After stages 1 to 3 the direction changed from "pencil and ink" to "calm workspa
 
 - Done: tokens in `src/styles/base.css` (sage accent on the `--blue` token, `--bg-soft`, `--bg-wash`, `--accent-soft`, `--ring-card`, `--ring-sheet`, larger radius scale, warm `--owed`), and `src/styles/calm.css`: the sheet-on-window frame, the week toolbar with a progress ring, borderless day columns with a wash for today, ring-edged ticket cards, one-line note and ritual rows, the dock as a soft tray.
 - Done: the Log time dialog. Soft fields and chips, the entry type as a segmented track, and the day map as a full-height pane on the right: it shows what the day adds up to with this entry (logged, plus the entry, against the target) and the entry as the one solid block, with a visible bar on each edge for resizing. Hard-coded blue tints across the stylesheets now follow the accent token, and palette themes derive the new calm tokens.
-- Done: Today and Month. Both get the same compact head as Week (44px ring, 20px sentence-case title, one muted line of figures). Today: timeline blocks as ring-edged cards with a colour bar, the rail as soft cards with a round add button. Month: two small figure chips instead of the KPI band, day cells as ring-edged cards without rules between weeks, gap days marked by warm hours text instead of a red border, upcoming days as flat soft cells. Month labels from `src/domain/month.ts` are no longer upper-cased.
+- Done: Today and Month. Both get the same compact head as Week (44px ring, 20px sentence-case title, one muted line of figures). Today: timeline blocks as ring-edged cards tinted by the kind of time, the rail as soft cards with a round add button. Month: two small figure chips instead of the KPI band, day cells as ring-edged cards without rules between weeks, gap days marked by warm hours text instead of a red border, upcoming days as flat soft cells. Month labels from `src/domain/month.ts` are no longer upper-cased.
 - Done: Settings head on the same compact pattern (small "Settings" label, 20px section title, one line of help), and the switch as a solid accent track when on.
 - Done: suggestion cards (accent-wash cards with a round accept button, one line of meta), the week Timeline (the same day heads as Summary, no column rules, today on a wash), and the drag state of the dock (the dragged card leaves an outlined hole in the tray; the lifted copy is tilted).
 - Not checked: the packaged Electron app, and the palette themes other than the two native ones.
+
+## Style audit (2026-12-30)
+
+One pass over every view, dialog and popover after 4.0.0, because older controls still looked like the previous style.
+
+- Rule: a control is a soft fill, not an outline; the accent marks only what is on or what comes next.
+- Done: `src/styles/primitives.css` (pill buttons, round icon buttons, soft segmented track), `src/styles/calm-controls.css` (toolbar, timeline day heads, fields, checkboxes, menus, Review, Reconstruct, Tickets, Reports, Recap, Settings), and labels in sentence case without mono.
+- Checked in the demo: Tokyo Night, light and dark at 1440px, Tokyo Night at 1000px.
+- Not checked: the packaged Electron app and the other palette themes.

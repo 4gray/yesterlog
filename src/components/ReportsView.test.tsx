@@ -182,7 +182,7 @@ describe("ReportsView", () => {
     expect(markup).not.toContain("Personal notes");
     expect(markup).toContain("Interview feedback");
     expect(markup).toContain("1:1 with Dana");
-    expect(markup).toContain("LOCAL");
+    expect(markup).toContain("Local");
     expect(markup).toContain("This week");
     expect(markup).toContain("Previous week");
     expect(markup).toContain("Next week");
@@ -205,7 +205,7 @@ describe("ReportsView", () => {
       expect(markup).toContain(`>${label}<`);
     }
     // Bitbucket pages live under Review now.
-    expect(markup).not.toContain(">Code review<");
+    expect(markup).not.toMatch(/role="tab"[^>]*>Code review</);
     expect(markup).not.toContain(">PR analytics<");
   });
 
@@ -223,7 +223,7 @@ describe("ReportsView", () => {
     // Every tab shares one header: week eyebrow, one figure line, controls.
     // The billable split stays on Summary only.
     expect(markup).toContain("page-header");
-    expect(markup).toContain("REPORTS · WEEK 25 · JUN 15–21");
+    expect(markup).toContain("Reports · Week 25 · Jun 15–21");
     expect(markup).not.toContain("reports-split");
 
     const summary = renderToStaticMarkup(
@@ -237,7 +237,7 @@ describe("ReportsView", () => {
       />
     );
     expect(summary).toContain("page-header");
-    expect(summary).toContain("REPORTS · WEEK 25 · JUN 15–21");
+    expect(summary).toContain("Reports · Week 25 · Jun 15–21");
     expect(summary).toContain("Write the recap");
 
     const focus = renderToStaticMarkup(
@@ -306,9 +306,9 @@ describe("ReportsView", () => {
     );
 
     expect(markup).toContain("/ 3");
-    expect(markup).toContain("MON");
-    expect(markup).toContain("WED");
-    expect(markup).toContain("SUN");
+    expect(markup).toContain("Mon");
+    expect(markup).toContain("Wed");
+    expect(markup).toContain("Sun");
   });
 
   it("adds a review teaser without changing the existing weekly totals", () => {
@@ -347,15 +347,15 @@ describe("ReportsView", () => {
       />
     );
 
-    expect(markup).toContain("REVIEW · WEEK 25 · JUN 15–21");
-    expect(markup).toContain("REVIEW EFFORT BY DAY");
-    expect(markup).toContain("MOST INVOLVED");
-    expect(markup).toContain("PULL REQUEST ACTIVITY");
+    expect(markup).toContain("Review · Week 25 · Jun 15–21");
+    expect(markup).toContain("Review effort by day");
+    expect(markup).toContain("Most involved");
+    expect(markup).toContain("Pull request activity");
     expect(markup).toContain("Interrupt-safe queue draining");
     expect(markup).toContain("https://bitbucket.org/team/explorer-core/pull-requests/226");
     expect(markup).toContain("https://example.atlassian.net/browse/YLOG-410");
     expect(markup).toContain("1h logged + 0h 20m estimated");
-    expect(markup).toContain("OWN PR");
+    expect(markup).toContain("Own PR");
     expect(markup).toContain("not added to weekly tracked time");
   });
 
@@ -394,7 +394,7 @@ describe("ReportsView", () => {
     );
 
     expect(markup).toContain("This week only contains activity on your own pull requests");
-    expect(markup).toContain("OWN PR");
+    expect(markup).toContain("Own PR");
     expect(markup).toContain("0 reviewed / 1 own PR");
   });
 
@@ -410,7 +410,7 @@ describe("ReportsView", () => {
       />
     );
 
-    expect(markup).toContain("BY TICKET");
+    expect(markup).toContain("By ticket");
     expect(markup).not.toContain("Code review summary");
   });
 });

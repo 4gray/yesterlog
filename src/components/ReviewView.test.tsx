@@ -166,12 +166,12 @@ describe("ReviewView", () => {
       />
     );
 
-    expect(markup).toContain("REVIEW · WEEK 25");
+    expect(markup).toContain("Review · Week 25");
     expect(markup).toContain("PR #214");
     expect(markup).toContain("Reviewed by me");
     expect(markup).toContain("My PRs");
     expect(markup).toContain("How review time is estimated");
-    expect(markup).toContain("APPROVED");
+    expect(markup).toContain("Approved");
     expect(markup).toContain("Active interrupt handling for poller");
     expect(markup).toContain("author: Feature Author");
     expect(markup).toContain("YLOG-328");
@@ -206,7 +206,7 @@ describe("ReviewView", () => {
       />
     );
 
-    expect(markup).toContain("LOGGED");
+    expect(markup).toContain("Logged");
     expect(markup).toContain("Review session for PR 214 logged");
     expect(markup).toContain("1h 00m");
     expect(markup).toContain("suggested 45m");
@@ -284,10 +284,10 @@ describe("ReviewView", () => {
     });
 
     expect(container.querySelectorAll(".review-dialog-item")).toHaveLength(1);
-    expect(getButtonByText("CREATE 1 WORKLOG").disabled).toBe(false);
+    expect(getButtonByText("Create 1 worklog").disabled).toBe(false);
 
     await act(async () => {
-      getButtonByText("CREATE 1 WORKLOG").click();
+      getButtonByText("Create 1 worklog").click();
     });
 
     expect(onLogSessions).toHaveBeenCalledWith(
@@ -327,7 +327,7 @@ describe("ReviewView", () => {
     const timeInput = container.querySelector<HTMLInputElement>('input[aria-label="Start time for PR 214"]');
     expect(dialogItem?.classList.contains("has-schedule")).toBe(true);
     expect(schedule?.parentElement).toBe(dialogItem);
-    expect(schedule?.getAttribute("aria-label")).toBe("Worklog schedule: TUE, JUN 16 · 14:15–15:00");
+    expect(schedule?.getAttribute("aria-label")).toBe("Worklog schedule: Tue, Jun 16 · 14:15–15:00");
     expect(dateInput?.value).toBe("2026-06-16");
     expect(timeInput?.value).toBe("14:15");
     expect(getDialogPanel().textContent).toContain(
@@ -346,12 +346,12 @@ describe("ReviewView", () => {
     });
 
     editedStarted.setDate(18);
-    expect(schedule?.getAttribute("aria-label")).toBe("Worklog schedule: THU, JUN 18 · 13:30–14:30");
+    expect(schedule?.getAttribute("aria-label")).toBe("Worklog schedule: Thu, Jun 18 · 13:30–14:30");
     expect(dateInput?.value).toBe("2026-06-18");
     expect(container.querySelector(".review-session-time span")?.textContent).toBe("13:30-14:30");
 
     await act(async () => {
-      getButtonByText("CREATE 1 WORKLOG").click();
+      getButtonByText("Create 1 worklog").click();
     });
 
     expect(onLogSessions).toHaveBeenCalledWith(

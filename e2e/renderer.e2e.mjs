@@ -246,14 +246,14 @@ test("demo shell navigates every primary view", { timeout: 60_000 }, async () =>
     assert.ok(await page.getByText("Review time", { exact: true }).isVisible());
 
     await clickNav(page, "Tickets", "tickets");
-    assert.ok(await page.getByText("IN PROGRESS · 2").isVisible());
+    assert.ok(await page.getByText("In progress · 2").isVisible());
 
     await clickNav(page, "Reports", "reports");
-    assert.ok(await page.getByText("BY TICKET").isVisible());
+    assert.ok(await page.getByText("By ticket").isVisible());
 
     await clickNav(page, "Recap", "recap");
     await page.locator(".recap-workspace").waitFor();
-    assert.ok(await page.locator(".recap-header").getByText(/^RECAP · /).isVisible());
+    assert.ok(await page.locator(".recap-header").getByText(/^Recap · /).isVisible());
 
     await clickNav(page, "Settings", "settings");
     assert.ok(await page.getByRole("heading", { name: "Jira connection" }).isVisible());

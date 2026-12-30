@@ -66,7 +66,7 @@ export const ReportsComposition = ({
       <div className="report-body">
         <div className="report-columns">
           {/* Where the week went */}
-          <ReportPanel className="is-wide" title={`WHERE THE WEEK WENT · ${formatDuration(report.totalHours)}`}>
+          <ReportPanel className="is-wide" title={`Where the week went · ${formatDuration(report.totalHours)}`}>
             <div className="comp-hbar">
               {report.categories
                 .filter((category) => category.hours > 0)
@@ -100,7 +100,7 @@ export const ReportsComposition = ({
 
           {/* Composition by day */}
           <ReportPanel
-            title="COMPOSITION BY DAY"
+            title="Composition by day"
             aux="share of visible vs invisible"
           >
             <div className="comp-days">

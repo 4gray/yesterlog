@@ -164,7 +164,7 @@ export const RecapCard = ({ daySummary, settings }: RecapCardProps) => {
                   title="Copy (Alt-click for Markdown)"
                 >
                   {copied ? <Check size={13} strokeWidth={2} /> : <Copy size={13} strokeWidth={1.9} />}
-                  {copied ? "COPIED" : "COPY"}
+                  {copied ? "Copied" : "Copy"}
                 </button>
                 <span className="recap-spacer" />
                 {aiOn && (
@@ -184,7 +184,7 @@ export const RecapCard = ({ daySummary, settings }: RecapCardProps) => {
                     ) : (
                       <Sparkles size={13} strokeWidth={1.8} />
                     )}
-                    {isPolishing ? "POLISHING…" : polished ? "POLISHED" : "POLISH"}
+                    {isPolishing ? "Polishing…" : polished ? "Polished" : "Polish"}
                   </button>
                 )}
               </div>

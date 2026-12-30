@@ -234,7 +234,7 @@ export const ReportsTrends = ({
         <div className="report-columns">
           <ReportPanel
             className="is-wide"
-            title="HOURS PER DAY"
+            title="Hours per day"
             legend={
               <>
                 <LegendChip color="var(--blue)">this week</LegendChip>
@@ -255,7 +255,7 @@ export const ReportsTrends = ({
             </div>
           </ReportPanel>
 
-          <ReportPanel title="4-WEEK TREND">
+          <ReportPanel title="4-week trend">
             <div className="spark-list">
               {report.sparklines.map((metric) => (
                 <div className="spark-metric" key={metric.key}>
@@ -289,7 +289,7 @@ export const ReportsTrends = ({
         </div>
 
         {history && history.hasBaseline ? (
-          <ReportPanel title="WEEK OVER WEEK" aux={`${history.trend.length} WEEKS · TRACKED VS TARGET`}>
+          <ReportPanel title="Week over week" aux={`${history.trend.length} weeks · TRACKED VS TARGET`}>
             <TrendChart points={history.trend} />
           </ReportPanel>
         ) : history ? (

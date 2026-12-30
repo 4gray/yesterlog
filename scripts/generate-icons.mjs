@@ -1,15 +1,13 @@
 import { existsSync } from "node:fs";
-import { mkdir, rm, writeFile } from "node:fs/promises";
-import { execFile } from "node:child_process";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 import sharp from "sharp";
 import pngToIcoModule from "png-to-ico";
+import { APP_ICONS, DEFAULT_APP_ICON } from "../shared/appIcons.ts";
 
-const execFileAsync = promisify(execFile);
 const pngToIco = pngToIcoModule.default ?? pngToIcoModule;
-const source = new URL("../assets/app-icon.png", import.meta.url);
-const sourcePath = fileURLToPath(source);
+const artworkDir = new URL("../src/assets/app-icons/", import.meta.url);
+const classicPath = fileURLToPath(new URL("../assets/app-icon.png", import.meta.url));
 const markSource = new URL(
   "../assets/app-icon-variants/legacy-flat/flat-cobalt-mark.png",
   import.meta.url
@@ -19,24 +17,60 @@ const buildDir = new URL("../build/", import.meta.url);
 const rendererAssetsDir = new URL("../src/assets/", import.meta.url);
 const docsAssetsDir = new URL("../docs/", import.meta.url);
 const linuxIconsDir = new URL("../build/icons/", import.meta.url);
+const appIconsDir = new URL("../build/app-icons/", import.meta.url);
 const iconsetDir = new URL("../build/icon.iconset/", import.meta.url);
 const icoPngDir = new URL("../build/ico-png/", import.meta.url);
 
-const renderPng = async (size, outputUrl) => {
-  const cornerRadius = Math.max(1, (size * 190) / 1254);
-  const alphaMask = Buffer.from(
-    `<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${cornerRadius}" fill="#fff"/></svg>`
+/** The previous artwork is full-bleed; it gets the same margin and corners as the drawn icons. */
+const renderClassic = async (size) => {
+  const inner = Math.round((size * 824) / 1024);
+  const radius = Math.round(inner * 0.2237);
+  const mask = Buffer.from(
+    `<svg width="${inner}" height="${inner}"><rect width="${inner}" height="${inner}" rx="${radius}" fill="#fff"/></svg>`
   );
-
-  await sharp(sourcePath)
-    .resize(size, size, {
-      fit: "fill",
-      kernel: sharp.kernel.lanczos3
-    })
+  const artwork = await sharp(classicPath)
+    .resize(inner, inner)
     .ensureAlpha()
-    .composite([{ input: alphaMask, blend: "dest-in" }])
-    .png({ compressionLevel: 9 })
-    .toFile(fileURLToPath(outputUrl));
+    .composite([{ input: mask, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+  return sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([
+    { input: artwork, gravity: "centre" }
+  ]);
+};
+
+/** `edgeToEdge` drops the macOS margin for Windows, Linux and the web. */
+const renderIcon = async (id, size, outputUrl, edgeToEdge = false) => {
+  let image;
+  if (id === "classic") {
+    image = await renderClassic(1024);
+  } else {
+    const small = new URL(`${id}-small.svg`, artworkDir);
+    const file = size <= 48 && existsSync(small) ? small : new URL(`${id}.svg`, artworkDir);
+    image = sharp(fileURLToPath(file));
+  }
+  let pixels = sharp(await image.png().toBuffer());
+  if (edgeToEdge) pixels = pixels.extract({ left: 80, top: 80, width: 864, height: 864 });
+  await pixels.resize(size, size, { kernel: sharp.kernel.lanczos3 }).png({ compressionLevel: 9 }).toFile(fileURLToPath(outputUrl));
+};
+
+const renderPng = (size, outputUrl) => renderIcon(DEFAULT_APP_ICON, size, outputUrl, true);
+
+/** An .icns file is a list of PNGs with a four-letter type and a length each. */
+const writeIcns = async (entries, outputUrl) => {
+  const chunks = [];
+  for (const [type, file] of entries) {
+    const png = await readFile(file);
+    const head = Buffer.alloc(8);
+    head.write(type, 0, "ascii");
+    head.writeUInt32BE(png.length + 8, 4);
+    chunks.push(head, png);
+  }
+  const body = Buffer.concat(chunks);
+  const head = Buffer.alloc(8);
+  head.write("icns", 0, "ascii");
+  head.writeUInt32BE(body.length + 8, 4);
+  await writeFile(outputUrl, Buffer.concat([head, body]));
 };
 
 const renderTransparentPng = async (inputPath, size, outputUrl) => {
@@ -55,6 +89,7 @@ await mkdir(rendererAssetsDir, { recursive: true });
 await mkdir(docsAssetsDir, { recursive: true });
 await rm(linuxIconsDir, { recursive: true, force: true });
 await mkdir(linuxIconsDir, { recursive: true });
+await mkdir(appIconsDir, { recursive: true });
 await mkdir(iconsetDir, { recursive: true });
 await mkdir(icoPngDir, { recursive: true });
 
@@ -106,8 +141,8 @@ await writeFile(
           type: "image/png"
         }
       ],
-      theme_color: "#0b8fbd",
-      background_color: "#061325",
+      theme_color: "#4d6b55",
+      background_color: "#fdfcf8",
       display: "standalone"
     },
     null,
@@ -115,34 +150,31 @@ await writeFile(
   )}\n`
 );
 
-const iconsetSizes = [
-  [16, "icon_16x16.png"],
-  [32, "icon_16x16@2x.png"],
-  [32, "icon_32x32.png"],
-  [64, "icon_32x32@2x.png"],
-  [128, "icon_128x128.png"],
-  [256, "icon_128x128@2x.png"],
-  [256, "icon_256x256.png"],
-  [512, "icon_256x256@2x.png"],
-  [512, "icon_512x512.png"],
-  [1024, "icon_512x512@2x.png"]
+const icnsSizes = [
+  ["icp4", 16],
+  ["icp5", 32],
+  ["ic11", 32],
+  ["ic12", 64],
+  ["ic07", 128],
+  ["ic13", 256],
+  ["ic08", 256],
+  ["ic14", 512],
+  ["ic09", 512],
+  ["ic10", 1024]
 ];
 
-for (const [size, filename] of iconsetSizes) {
-  await renderPng(size, new URL(filename, iconsetDir));
+for (const [, size] of icnsSizes) {
+  await renderIcon(DEFAULT_APP_ICON, size, new URL(`${size}.png`, iconsetDir));
 }
+await writeIcns(
+  icnsSizes.map(([type, size]) => [type, new URL(`${size}.png`, iconsetDir)]),
+  new URL("../build/icon.icns", import.meta.url)
+);
 
-if (existsSync("/usr/bin/iconutil")) {
-  await execFileAsync("iconutil", [
-    "-c",
-    "icns",
-    fileURLToPath(iconsetDir),
-    "-o",
-    fileURLToPath(new URL("../build/icon.icns", import.meta.url))
-  ]);
-} else {
-  console.warn("iconutil not found; skipping build/icon.icns generation.");
+for (const { id } of APP_ICONS) {
+  await renderIcon(id, 512, new URL(`${id}.png`, appIconsDir));
 }
+await renderIcon("classic", 256, new URL("classic.png", artworkDir));
 
 const icoSizes = [16, 24, 32, 48, 64, 128, 256];
 const icoPngPaths = [];
