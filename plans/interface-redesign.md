@@ -46,3 +46,11 @@ One pass over every view, dialog and popover after 4.0.0, because older controls
 - Done: `docs/index.html` in the calm style, light and dark by system setting, with the app's font served from `docs/fonts/` instead of Google Fonts. The hero draws the week the way the icon does; "Log Tuesday" fills the empty day.
 - Done: landing screenshots come from the `landing` demo seed (see `docs/releasing.md`). Recap is no longer promoted there because it is off by default.
 - Checked at 1440, 820 and 390px, light and dark. Not done: the marketing banners in `docs/media/` still use the previous icon.
+
+## Feedback on 4.1.0 (2026-12-31)
+
+- Done: the collapsed sidebar is 84px, the width of the macOS window buttons, with 44px square items, so the sheet starts to the right of the buttons.
+- Done: one preview card (`src/components/TicketPreview.tsx`) for timeline blocks, suggestions, planned meetings, notes, and the ticket rows on Today. It opens after a short pause or on keyboard focus and adds the status and the start of the Jira description, one read-only request per ticket, kept for ten minutes.
+- Done: "Touched today, not logged" and "Suggested, no free time" show the ticket title.
+- Open: a replacement for dashed borders on proposed and planned time. Options were shown; no code until one is chosen.
+- Not planned: zooming the timeline.

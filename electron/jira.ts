@@ -1645,6 +1645,18 @@ const fetchAllIssueWorklogs = async (settings: AppSettings, issueKey: string) =>
   return worklogs;
 };
 
+const toIssueDetails = (
+  settings: AppSettings,
+  issue: JiraTicketIssue,
+  myWorklogs: { timeSpentSeconds: number }[]
+): JiraIssueDetails => ({
+  ...toTicket(settings, issue),
+  description: adfToPlainText(issue.fields?.description) || undefined,
+  descriptionAdf: issue.fields?.description,
+  myLoggedSecondsTotal: myWorklogs.reduce((sum, worklog) => sum + worklog.timeSpentSeconds, 0),
+  myWorklogCount: myWorklogs.length
+});
+
 export const fetchJiraIssueDetails = async (request: IssueDetailsRequest): Promise<IssueDetailsResult> => {
   const { settings } = request;
   const issueKey = request.issueKey.trim().toUpperCase();
@@ -1657,23 +1669,20 @@ export const fetchJiraIssueDetails = async (request: IssueDetailsRequest): Promi
     fields: ISSUE_DETAILS_FIELDS
   });
 
-  const [currentUser, issue] = await Promise.all([
-    fetchCurrentUser(settings),
-    jiraRequest<JiraTicketIssue>(settings, `/rest/api/3/issue/${encodeURIComponent(issueKey)}?${params.toString()}`)
-  ]);
+  const issueRequest = jiraRequest<JiraTicketIssue>(
+    settings,
+    `/rest/api/3/issue/${encodeURIComponent(issueKey)}?${params.toString()}`
+  );
+
+  if (request.withoutWorklogs) {
+    return toIssueDetails(settings, await issueRequest, []);
+  }
+
+  const [currentUser, issue] = await Promise.all([fetchCurrentUser(settings), issueRequest]);
 
   const worklogs = await fetchAllIssueWorklogs(settings, issue.key);
   const myWorklogs = worklogs.filter((worklog) => worklog.author?.accountId === currentUser.accountId);
-  const myLoggedSecondsTotal = myWorklogs.reduce((sum, worklog) => sum + worklog.timeSpentSeconds, 0);
-  const details: JiraIssueDetails = {
-    ...toTicket(settings, issue),
-    description: adfToPlainText(issue.fields?.description) || undefined,
-    descriptionAdf: issue.fields?.description,
-    myLoggedSecondsTotal,
-    myWorklogCount: myWorklogs.length
-  };
-
-  return details;
+  return toIssueDetails(settings, issue, myWorklogs);
 };
 
 const OPEN_TICKETS_JQL = "statusCategory != Done ORDER BY statusCategory DESC, updated DESC";

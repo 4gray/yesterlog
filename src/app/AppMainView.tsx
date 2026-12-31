@@ -2,6 +2,8 @@ import type { ComponentProps } from "react";
 import type { SavedRecap, WeekState } from "../../shared/types";
 import { LoadingView } from "../components/LoadingView";
 import type { AppView, ReportTab, ReviewTab } from "../components/Sidebar";
+import { TicketPreviewProvider } from "../components/TicketPreview";
+import { useTicketPreviewDetails } from "./useTicketPreviewDetails";
 import { TicketDetailsProvider, type OpenTicketDetails } from "../components/TicketDetailsContext";
 import { AppMonthRoute } from "./AppMonthRoute";
 import { AppReconRoute } from "./AppReconRoute";
@@ -268,6 +270,7 @@ export const AppMainView = ({
   onOpenSavedRecap,
   onRecapSaved
 }: AppMainViewProps) => {
+  const loadPreviewDetails = useTicketPreviewDetails(settings, isDemo);
   let content;
 
   if (isBooting) {
@@ -490,7 +493,9 @@ export const AppMainView = ({
 
   return (
     <TicketDetailsProvider value={openTicketDetails}>
-      <main className="main-area">{content}</main>
+      <TicketPreviewProvider loadDetails={loadPreviewDetails}>
+        <main className="main-area">{content}</main>
+      </TicketPreviewProvider>
     </TicketDetailsProvider>
   );
 };
