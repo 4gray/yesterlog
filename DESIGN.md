@@ -262,7 +262,7 @@ Flat by default. Depth comes from tonal steps (canvas → raised → card → ac
 
 ## Shapes
 
-Text buttons are pills and icon buttons are round; everything else is gently rounded. Radii come only from the scale: `xs` 4px (chips, micro elements), `sm` 6px (icon buttons, segments, menu items), `md` 8px (buttons, inputs, nav items, menus), `lg` 10px (large buttons, framed empty states), `xl` 14px (modals), `2xl` 20px (large sheets), `pill` for switches. 2–3px micro-bars stay literal. Borders are 1px; dashed borders mean "empty slot".
+Text buttons are pills and icon buttons are round; everything else is gently rounded. Radii come only from the scale: `xs` 4px (chips, micro elements), `sm` 6px (icon buttons, segments, menu items), `md` 8px (buttons, inputs, nav items, menus), `lg` 10px (large buttons, framed empty states), `xl` 14px (modals), `2xl` 20px (large sheets), `pill` for switches. 2–3px micro-bars stay literal. Borders are 1px; a dashed border means an empty slot, or time that is proposed and not logged.
 
 The diagonal hatch (`--local-hatch`, amber stripes at 115°) is the one recurring pattern. It always means "logged locally, not yet in Jira".
 
@@ -308,9 +308,11 @@ Primary actions and the search field are pills (17px radius on a 34px control). 
 Same pattern as the week toolbar: a 44px ring, a 20px sentence-case title (weekday with the date beside it, or "June 2026"), and one 12.5px line of figures under it ("8h of 8h", then what is left; hours that still need a Jira ticket in `--owed`). No bottom border and no uppercase mono eyebrow. Month shows its two extra figures as small `--bg-soft` chips under the head. Month day cells are ring-edged cards: a gap day keeps a white card and shows its hours in `--owed`, today gets a 1.5px accent ring, upcoming days are flat `--bg-soft` cells, and weeks are separated by space, with a `--bg-wash` band behind the current week. Today timeline blocks are cards tinted by the kind of time; the rail uses soft cards and a round add button on `--accent-soft`.
 
 ### Suggestions and drag
-The timelines show at most one suggestion per ticket and day, as a dashed block at its true height; a quarter hour gets one small row (`.is-tiny`) and never grows over its neighbour. A suggestion with no free time near its activity stays off the timeline.
+The timelines show at most one suggestion per ticket and day, as a quiet dashed block at its true height; a quarter hour gets one small row (`.is-tiny`) and never grows over its neighbour. A suggestion with no free time near its activity stays off the timeline.
 
-A suggestion is an `--accent-soft` card without a border: sparkle and key, the title, one line of meta (time, duration, confidence) and a round accept button on the right. Low confidence is a paler wash, never a dotted border. While a dock card is dragged, its place in the tray stays as an outlined hole and the lifted copy is tilted 2 degrees. The week Timeline uses the Summary day heads and has no rules between columns.
+On a timeline, proposed time (suggestions and planned meetings that are not confirmed) has a 1px dash at 42% of its colour over an opaque 5% wash, stronger only on hover. The dash must stay fainter than any logged block. A solid outline or a plain tint reads as logged, so neither is used for proposed time.
+
+In the Week summary a suggestion is an `--accent-soft` card without a border: sparkle and key, the title, one line of meta (time, duration, confidence) and a round accept button on the right. Low confidence is a paler wash, never a dotted border. While a dock card is dragged, its place in the tray stays as an outlined hole and the lifted copy is tilted 2 degrees. The week Timeline uses the Summary day heads and has no rules between columns.
 
 ### Log time dialog
 Fields sit on `--bg-soft` with no border until focused. Choices (entry type, day, duration) are soft chips; the chosen one is solid accent, or a raised segment for the entry type. The right-hand pane is the day map: the day as it will be with this entry. Its head gives the range, then "logged → with this entry / target" over a two-tone bar. Existing entries are quiet cards; the new entry is the one solid accent block, dragged to move, with a short bar on each edge to resize. The footer has no fill: a text Cancel and one pill for the action.

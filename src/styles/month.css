@@ -506,8 +506,9 @@
   background: var(--blue);
 }
 
-.month-legend-swatch.is-dashed {
-  border: 1px dashed var(--border-strong);
+.month-legend-swatch.is-upcoming {
+  background: var(--bg-soft);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
 .month-legend-spacer {

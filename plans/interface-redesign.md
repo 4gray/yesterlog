@@ -52,5 +52,5 @@ One pass over every view, dialog and popover after 4.0.0, because older controls
 - Done: the collapsed sidebar is 84px, the width of the macOS window buttons, with 44px square items, so the sheet starts to the right of the buttons.
 - Done: one preview card (`src/components/TicketPreview.tsx`) for timeline blocks, suggestions, planned meetings, notes, and the ticket rows on Today. It opens after a short pause or on keyboard focus and adds the status and the start of the Jira description, one read-only request per ticket, kept for ten minutes.
 - Done: "Touched today, not logged" and "Suggested, no free time" show the ticket title.
-- Open: a replacement for dashed borders on proposed and planned time. Options were shown; no code until one is chosen.
+- Done: proposed and planned time on the timelines keeps its dash, but thin and faint over an almost empty block. Solid outlines, plain tints, hatching, dots, transparency and a fade were compared and not chosen.
 - Not planned: zooming the timeline.
