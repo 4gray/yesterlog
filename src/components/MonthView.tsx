@@ -260,7 +260,7 @@ export const MonthView = ({
           <span className="month-legend-swatch status-today" /> today
         </span>
         <span className="month-legend-item">
-          <span className="month-legend-swatch is-dashed" /> upcoming / other month
+          <span className="month-legend-swatch is-upcoming" /> upcoming / other month
         </span>
         <span className="month-legend-spacer" />
         <span className="month-legend-hint">Click any day to open its week</span>
