@@ -242,7 +242,7 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 
 ## Layout
 
-A fixed 196px sidebar (`sidebar-sepia`, hairline right border, collapsing to a 53px icon rail) beside a single scrolling main view. The week view opens with the compact toolbar (see Components); the other views still use the taller headers described here until they are migrated. Each view opens with a header padded by `--header-pad-x` (48px, tightening to 28px under ~1200px on dense views) and separated from content by a `rule-line` border; header controls sit right-aligned and wrap under the figure when space runs out.
+A fixed 196px sidebar (`sidebar-sepia`, hairline right border, collapsing to an 84px icon rail as wide as the macOS window buttons) beside a single scrolling main view. The week view opens with the compact toolbar (see Components); the other views still use the taller headers described here until they are migrated. Each view opens with a header padded by `--header-pad-x` (48px, tightening to 28px under ~1200px on dense views) and separated from content by a `rule-line` border; header controls sit right-aligned and wrap under the figure when space runs out.
 
 Spacing follows the 4px-based scale `--space-1…8` (4, 8, 12, 16, 24, 32, 48, 64). New and edited rules use it; older literal values are not rewritten retroactively. Settings panels stack with 18px gaps and are separated by a 28px top pad plus a hairline.
 
@@ -285,7 +285,7 @@ One `Button` component (`src/components/Button.tsx`) with four variants, three s
 - **Settings fields autosave**; there is no Save button, only a quiet "Changes save automatically" / "Saving…" status.
 
 ### Navigation
-- **Sidebar:** 196px, 32px rows, `sm` radius, 13px/500 labels with a leading 16px icon and the row's ⌘-number in mono at the end. Idle `text-muted`; hover `hover-sepia` + `text-strong`; active `active-sepia` + `text-bright` at 600. Collapsed, only the icons remain, each with a side tooltip. The last row is the sync status and doubles as "Sync now". No badges or counters. Reports, Review and Recap are Labs features and stay out of a fresh install's sidebar.
+- **Sidebar:** 196px, 32px rows, `sm` radius, 13px/500 labels with a leading 16px icon and the row's ⌘-number in mono at the end. Idle `text-muted`; hover `hover-sepia` + `text-strong`; active `active-sepia` + `text-bright` at 600. Collapsed, only the 20px icons remain in 44px squares, each with a side tooltip. The last row is the sync status and doubles as "Sync now". No badges or counters. Reports, Review and Recap are Labs features and stay out of a fresh install's sidebar.
 - **Tabs (`ViewTabs`):** a segmented track above the page head, the same control as any other single choice.
 
 ### Segmented control and Switch
@@ -297,6 +297,8 @@ One row (`src/styles/toolbar.css`, restyled in `src/styles/calm.css`) with no ru
 
 ### Calm workspace
 The app has one style, calm workspace, in light and dark. Every view is a rounded sheet (`--bg`, `xl` radius, `--ring-sheet`) lying on the window (`--bg-sidebar`); the sidebar sits on the window with no border. Surfaces are separated by tone and air, not by rules. Resting cards get `--ring-card` instead of a border, and lift with `--shadow-card` on hover. `--bg-soft` is for quiet rows, trays and inset fields; `--bg-wash` is the accent diluted, used for today.
+
+**Preview card** (`TicketPreview`, on `HoverCard`): a short block or row shows its key and title; hovering for a moment, or focusing it, opens a 320px card beside it with the full title, time, note and the first lines of the Jira description. It is read-only and never a click target. Use it instead of a native `title` for anything that stands for a ticket, note or meeting.
 
 There is one accent, a muted sage. It lives on the `--blue` token (the name is historical) with `--accent-soft` behind accent text and `--on-accent` on solid fills. It marks the primary action, progress, focus and today. `--owed` is a warm rust and is only for time that still has to be logged or sent to Jira. Ticket colors appear as small round dots and as the color of the ticket key, never as fills.
 

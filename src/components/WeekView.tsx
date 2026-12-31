@@ -47,6 +47,7 @@ import { buildDockColorMap, DOCK_PALETTE } from "./activeWork";
 import { TimeSplit } from "./TimeSplit";
 import { QuickLogSheet, type QuickLogContext, type QuickLogTarget } from "./QuickLogSheet";
 import { TicketKeyLink } from "./TicketKeyLink";
+import { useTicketPreview } from "./TicketPreview";
 import { useActiveWorkDrag, type DropTarget } from "./useActiveWorkDrag";
 import { useActiveWorkDock } from "./useActiveWorkDock";
 import { WeekHeader } from "./WeekHeader";
@@ -292,6 +293,7 @@ const DayColumn = ({
   const [pop, setPop] = useState<{ key: string; anchor: HTMLElement } | null>(null);
   const openPop = (key: string, anchor: HTMLElement) => setPop({ key, anchor });
   const closePop = () => setPop(null);
+  const previewProps = useTicketPreview();
   const activeEntry = pop ? logEntries.find((entry) => entry.issue.key === pop.key && entry.hasPop) : undefined;
   const popId = useId();
 
@@ -477,7 +479,16 @@ const DayColumn = ({
                 </div>
               ))}
               {day.personalNotes.map((note) => (
-                <div className="day-note-row" key={note.id}>
+                <div
+                  className="day-note-row"
+                  key={note.id}
+                  {...previewProps({
+                    title: note.title?.trim() || "Note",
+                    duration: formatDuration(note.timeSpentSeconds / 3600),
+                    meta: `${hm(new Date(note.startedISO))} · kept on this device`,
+                    note: note.text
+                  })}
+                >
                   <div className="day-log-head">
                     <PenLine size={12} stroke="var(--dim)" strokeWidth={1.9} />
                     <span className="local-note-label">Note</span>

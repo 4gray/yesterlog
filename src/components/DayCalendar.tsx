@@ -26,6 +26,7 @@ import type { ReconstructSignal } from "../domain/reconstruct";
 import type { RecurringConfirmPayload } from "../app/useRecurringActions";
 import type { RecurringMovePatch } from "../app/useRecurringActions";
 import type { AddTimePrefill } from "./AddTimeModal";
+import { useTicketPreview } from "./TicketPreview";
 import { blockSizeClass, CalendarBlock } from "./CalendarBlock";
 import {
   useDayCalendarInteraction,
@@ -137,6 +138,7 @@ export const DayCalendar = ({
   onEditWorklog,
   onEditPersonalNote
 }: DayCalendarProps) => {
+  const cardProps = useTicketPreview();
   const items = useMemo(() => buildCommittedItems(worklogs, notes, recurring), [worklogs, notes, recurring]);
   const pendingItems = useMemo(() => buildPendingRecurringItems(pending), [pending]);
   const positioned = useMemo(() => layoutColumns(items), [items]);
@@ -479,7 +481,15 @@ export const DayCalendar = ({
                   tabIndex={0}
                   className={`cal-block cal-block--meeting cal-block--recurring-pending${blockSizeClass(blockHeight)}`}
                   style={{ top: `${rect.top}px`, height: `${blockHeight}px`, left: "4px", width: "calc(100% - 14px)" }}
-                  title={`Confirm ${occurrence.title} · ${durationLabel}`}
+                  title=""
+                  aria-label={`Confirm ${occurrence.title}, ${durationLabel}`}
+                  {...cardProps({
+                    title: occurrence.title,
+                    duration: durationLabel,
+                    meta: `${minuteToLabel(item.startMin)}–${minuteToLabel(item.endMin)} · planned meeting`,
+                    note: occurrence.defaultNote,
+                    hint: "Click to confirm it, or skip it with ×"
+                  })}
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={() => confirmPending(occurrence)}
                   onKeyDown={(event) => {

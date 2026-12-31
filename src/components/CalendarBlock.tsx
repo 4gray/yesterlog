@@ -2,6 +2,7 @@ import { memo, type PointerEvent as ReactPointerEvent } from "react";
 import { formatClock } from "../utils/date";
 import { minuteToLabel, type CalendarItem } from "../domain/dayCalendar";
 import { CONFIDENCE_LABEL } from "./ghostPrefill";
+import { useTicketPreview, type TicketPreviewContent } from "./TicketPreview";
 import type { DragKind } from "./useDayCalendarInteraction";
 
 interface CalendarBlockProps {
@@ -70,6 +71,41 @@ const detailFor = (item: CalendarItem) => {
   return undefined;
 };
 
+const previewFor = (item: CalendarItem, startMin: number, endMin: number): TicketPreviewContent => {
+  const duration = formatClock(Math.round((endMin - startMin) * 60));
+  const range = `${minuteToLabel(startMin)}–${minuteToLabel(endMin)}`;
+  const { worklog, signal } = item;
+  if (worklog) {
+    const allocation = worklog.allocation;
+    return {
+      issueKey: worklog.issueKey,
+      title: worklog.issueSummary,
+      duration,
+      meta: allocation
+        ? `${range} · ${allocation.isApproximate ? "estimated" : "chosen"} part ${allocation.partIndex} of ${allocation.partCount} of one worklog`
+        : `${range} · in Jira`,
+      note: worklog.comment
+    };
+  }
+  if (signal) {
+    return {
+      issueKey: signal.key || undefined,
+      title: signal.title,
+      duration: `~${duration}`,
+      meta: `${range} · suggested, ${CONFIDENCE_LABEL[signal.confidence]}`,
+      note: signal.sub,
+      hint: "Click to review and log, or drag to another time"
+    };
+  }
+  const isMeeting = item.colorRole === "meeting";
+  return {
+    title: titleFor(item),
+    duration,
+    meta: `${range} · ${isMeeting ? "meeting" : "note"}, kept on this device`,
+    note: detailFor(item)
+  };
+};
+
 /**
  * A single positioned block on the day grid. Worklogs and confirmed recurring events
  * are draggable (move) with top/bottom resize handles; ghosts can be dragged or clicked to
@@ -105,6 +141,7 @@ const CalendarBlockImpl = ({
   const canResize = canResizeStart || canResizeEnd;
   const allocation = item.worklog?.allocation;
   const signal = item.signal;
+  const cardProps = useTicketPreview();
 
   return (
     <div
@@ -114,15 +151,9 @@ const CalendarBlockImpl = ({
       className={`cal-block cal-block--${item.colorRole} cal-block--${item.kind}${blockSizeClass(height)}${minimal ? " is-minimal" : ""}${canMove ? " is-draggable" : ""}${canResize ? " is-resizable" : ""}${dragging ? " is-dragging" : ""}${relocating ? " is-relocating" : ""}${preview ? " is-cross-day-preview" : ""}${duplicatePreview ? " is-duplicate-preview" : ""}${signal ? ` is-confidence-${signal.confidence}` : ""}`}
       style={{ top: `${top}px`, height: `${Math.max(height, 1)}px`, left, width }}
       data-worklog-id={item.worklog && !allocation && !preview ? item.worklog.id : undefined}
-      title={
-        allocation
-          ? `${title} · ${detail ?? "Jira worklog"} · ${allocation.isApproximate ? "estimated" : "chosen"} bulk allocation ${allocation.partIndex}/${allocation.partCount}`
-          : signal
-            ? `Suggested: ${title} · ${signal.title} · ${signal.sub} · ${CONFIDENCE_LABEL[signal.confidence]}`
-            : detail
-              ? `${title} · ${detail}`
-              : title
-      }
+      // Empty on purpose: without it the track's own tooltip would show over the block.
+      title=""
+      {...(preview || dragging ? undefined : cardProps(previewFor(item, labelStartMin, labelEndMin)))}
       // Draggable blocks start a move on pointerdown; static blocks (notes) still
       // stop propagation so the pointerdown doesn't reach the track and start a create.
       onPointerDown={canMove ? (event) => onBlockDrag!(event, item, "move") : (event) => event.stopPropagation()}

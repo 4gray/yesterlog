@@ -662,6 +662,8 @@ export interface SearchTicketsResult {
 export interface IssueDetailsRequest {
   settings: AppSettings;
   issueKey: string;
+  /** Skip counting the user's own time, which reads every worklog on the ticket. */
+  withoutWorklogs?: boolean;
 }
 
 export type IssueDetailsResult = JiraIssueDetails;

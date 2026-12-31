@@ -355,9 +355,9 @@
   top: 0;
   height: 100%;
 }
+/* No room for "+ log" beside the duration; the preview card says what a click does. */
 .cal-block.is-tiny.cal-block--ghost::after {
-  top: 0;
-  line-height: 1.1;
+  display: none;
 }
 
 .cal-block.is-draggable {
