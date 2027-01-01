@@ -21,7 +21,7 @@ It opens with sample data. Settings connects a real Jira; entries are then reall
 
 ## Connect it to the computer
 
-1. On the computer, run `npm run dev` and open **Settings › Phone**, then **Show code**. Released builds hide this section until the phone app is published.
+1. On the computer, turn on **Phone companion** in Settings › Labs, then open **Settings › Phone** and choose **Show code**.
 2. On the phone, open Settings, choose **Scan the code** and type the four characters the computer then shows.
 
 Both devices need to be on the same network, and the computer's firewall has to let Yesterlog accept connections. Jira details can also be entered by hand.

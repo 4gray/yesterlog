@@ -11,7 +11,7 @@ Connect the phone companion without typing a Jira token on the phone: scan a cod
 - **Encrypted HTTP.** The phone runtime cannot open raw sockets to an address it learns at run time, so messages are sealed with X25519, HKDF and AES-GCM and sent over plain HTTP.
 - **The key appears after the scan**, so a code on a shared screen does not show it.
 - **Optional token for the phone**, so a lost phone can be revoked alone.
-- **Hidden in released builds** (`IS_PHONE_OFFERED` in `SettingsView.tsx`) until the phone app is published.
+- **Off by default**: the section shows after turning on "Phone companion" in Settings › Labs, until the phone app is published.
 
 ## Files
 

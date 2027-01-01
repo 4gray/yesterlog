@@ -293,7 +293,7 @@ describe("SettingsView", () => {
   it("lists every Labs feature with its current state", () => {
     const markup = renderSettings({
       initialSection: "labs",
-      labs: { reconstruct: true, codeReview: true, reports: true, recap: true, insightReports: false }
+      labs: { reconstruct: true, codeReview: true, reports: true, recap: true, insightReports: false, phone: false }
     });
 
     expect(markup).toContain("Day reconstruction");
@@ -306,6 +306,13 @@ describe("SettingsView", () => {
     expect(markup).toContain("Shows up once Bitbucket is connected.");
     expect(markup).not.toContain("Save settings");
     expect(markup).toContain("Changes save automatically");
+  });
+
+  it("offers the Phone section only with the phone companion on", () => {
+    const labs = { reconstruct: true, codeReview: true, reports: true, recap: true, insightReports: true };
+
+    expect(renderSettings({ initialSection: "jira", labs: { ...labs, phone: false } })).not.toContain("Phone");
+    expect(renderSettings({ initialSection: "jira", labs: { ...labs, phone: true } })).toContain("Phone");
   });
 
   it("renders sections as flat groups without a rail icon or hint", () => {

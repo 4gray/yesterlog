@@ -145,10 +145,7 @@ interface SectionMeta {
   subtitle: string;
 }
 
-/** The phone app is not published yet, so released builds do not offer to connect one. */
-const IS_PHONE_OFFERED = import.meta.env.DEV;
-
-const ALL_SECTIONS: SectionMeta[] = [
+const SECTIONS: SectionMeta[] = [
   {
     id: "jira",
     label: "Jira",
@@ -210,8 +207,6 @@ const ALL_SECTIONS: SectionMeta[] = [
     subtitle: "Check your version and look for updates."
   }
 ];
-
-const SECTIONS = ALL_SECTIONS.filter(({ id }) => id !== "phone" || IS_PHONE_OFFERED);
 
 const API_TOKEN_URL = "https://id.atlassian.com/manage-profile/security/api-tokens";
 const BITBUCKET_SCOPES_URL = "https://support.atlassian.com/bitbucket-cloud/docs/api-token-permissions/";
@@ -476,7 +471,8 @@ export const SettingsView = ({
     closeRecurringForm();
   };
 
-  const active = SECTIONS.find((section) => section.id === activeSection) ?? SECTIONS[0];
+  const sections = SECTIONS.filter(({ id }) => id !== "phone" || labs.phone);
+  const active = sections.find((section) => section.id === activeSection) ?? sections[0];
 
   const renderJira = () => (
     <form className="settings-panel" onSubmit={(event) => event.preventDefault()}>
@@ -1363,7 +1359,7 @@ export const SettingsView = ({
 
       <div className="settings-body">
         <nav className="settings-rail" aria-label="Settings sections">
-          {SECTIONS.map((section) => {
+          {sections.map((section) => {
             const isActive = section.id === activeSection;
 
             return (
