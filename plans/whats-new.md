@@ -11,13 +11,14 @@ Tell people about new features in words and pictures a non-technical user unders
 - **Content ships in the build** (`src/domain/whatsNew.ts`): works offline and matches the version. GitHub release notes stay available from the dialog and from the update prompt.
 - **Pictures are drawn with theme tokens**, not screenshots: they fit all 18 themes and need no files. `npm run screenshots -- --whats-new` exports them as PNGs.
 - **Phone hint in the sidebar**, a phone icon with a dot when collapsed. It waits until time has been logged and the card is closed, and goes for good when closed or when a phone connects.
-- **The hint is off until the phone app can be downloaded**: `PHONE_APP_PUBLISHED` in `src/domain/phoneApp.ts`. Preview it with `?demo=1&phoneHint=1`.
+- **The hint is off until the phone app can be downloaded**: it turns on when `PHONE_APP_LINKS` in `src/domain/phoneApp.ts` is filled in. Preview it with `?demo=1&phoneHint=1`.
+- **Settings › Phone** says what the app is for, then where to get it, then connects it. The download step shows only with `PHONE_APP_LINKS`, so testers see just the connection. What is sent is named next to "Show code"; the full list, "Include Bitbucket" and the separate token are in the two foldouts below.
 
 ## Open, for the release that publishes the phone app
 
-- Settings › Phone as in the mockups: what the app does, store links with a code, then connecting. Waits for PR 96, which changes the same section.
+- Fill in `PHONE_APP_LINKS`. `download` needs a page that opens the right store for the phone; it does not exist yet.
 - "New" label next to Phone in the settings list until it is opened.
-- Remove the Phone companion switch from Labs and set `PHONE_APP_PUBLISHED` to true.
+- Remove the Phone companion switch from Labs.
 - A What's new item for the phone app.
 
 ## Verification

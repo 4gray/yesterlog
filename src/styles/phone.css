@@ -1,0 +1,358 @@
+/* Settings › Phone */
+.phone-settings h2,
+.phone-settings h3 {
+  margin: 0;
+  color: var(--text-bright);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.phone-settings p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* ------------------------------ what it is for ------------------------------ */
+.phone-intro {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 0 40px 0 28px;
+  border-radius: 20px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+
+.phone-intro > div:first-child {
+  flex: 1;
+  padding: 28px 0;
+}
+
+.phone-intro h2 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.phone-intro ul {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phone-intro li {
+  display: flex;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.phone-intro li svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--blue-soft);
+}
+
+.phone-intro strong {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.phone-intro-device {
+  flex: none;
+  align-self: flex-end;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  width: 196px;
+  height: 204px;
+  margin-top: 24px;
+  padding: 26px 12px 0;
+  border: 5px solid color-mix(in srgb, #000000 70%, var(--accent-soft));
+  border-bottom: none;
+  border-radius: 30px 30px 0 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.phone-intro-device b {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-bright);
+}
+
+.phone-intro-days {
+  display: flex;
+  justify-content: space-between;
+}
+
+.phone-intro-days span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 30px;
+  padding: 5px 0;
+  border-radius: 8px;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.phone-intro-days .is-today {
+  background: var(--accent-soft);
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.phone-intro-days i {
+  width: 13px;
+  height: 28px;
+  border-radius: 4px;
+  background: linear-gradient(to top, var(--blue) var(--share), var(--line) var(--share));
+}
+
+.phone-intro-device p {
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+.phone-intro-entry {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.phone-intro-entry code {
+  font-size: 9px;
+  color: var(--ticket-2-text);
+}
+
+.phone-intro-entry em {
+  padding: 5px 9px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--blue-soft);
+}
+
+/* ------------------------------ the two steps ------------------------------ */
+.phone-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.phone-step {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  justify-items: start;
+  padding: 20px 22px 22px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+}
+
+.phone-step.is-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 10px 22px;
+}
+
+.phone-step p strong {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.phone-step-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.phone-step-title span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--blue-soft);
+  font-size: 13px;
+}
+
+.phone-step-title .is-done {
+  background: var(--blue);
+  color: var(--bg-card);
+}
+
+.phone-get {
+  display: flex;
+  gap: 18px;
+}
+
+.phone-get .phone-code {
+  flex: none;
+  width: 124px;
+  height: 124px;
+  border-radius: 12px;
+  box-shadow: var(--ring-card);
+}
+
+.phone-get > div {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+/* Dark on white in every theme: cameras read that best. */
+.phone-code {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-xl);
+  background: #ffffff;
+  fill: #1f1e1b;
+}
+
+/* ------------------------------ connecting ------------------------------ */
+.phone-pairing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  padding: 20px 22px 24px;
+  border-radius: 20px;
+  background: var(--accent-soft);
+}
+
+.phone-pairing .phone-step-title {
+  flex-basis: 100%;
+}
+
+.phone-pairing .phone-step-title span {
+  background: var(--bg-card);
+}
+
+.phone-pairing-code {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 248px;
+  height: 248px;
+}
+
+.phone-key {
+  align-self: start;
+  display: flex;
+  gap: 8px;
+}
+
+.phone-key span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 76px;
+  border-radius: 17px;
+  background: var(--bg-card);
+  box-shadow: var(--ring-card);
+  color: var(--text-bright);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.phone-pairing-steps {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.phone-pairing-steps > div:first-child {
+  display: grid;
+  gap: 14px;
+}
+
+.phone-pairing-steps ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.phone-pairing-steps li::marker {
+  color: var(--blue-soft);
+  font-weight: 600;
+}
+
+.phone-pairing-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------ details ------------------------------ */
+.phone-options details {
+  padding: 13px 0;
+}
+
+.phone-options details + details {
+  border-top: 1px solid var(--line);
+}
+
+.phone-options summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-bright);
+  font-size: 13.5px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.phone-options summary::-webkit-details-marker {
+  display: none;
+}
+
+.phone-options [open] > summary svg {
+  transform: rotate(90deg);
+}
+
+.phone-options details > :not(summary) {
+  margin: 10px 0 0 22px;
+}
+
+@media (max-width: 700px) {
+  .phone-intro {
+    padding-right: 28px;
+  }
+
+  .phone-intro-device {
+    display: none;
+  }
+}

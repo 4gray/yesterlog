@@ -95,6 +95,30 @@ describe("PhonePairing", () => {
     root = createRoot(container);
   });
 
+  it("leads to the stores first, once the app is published", async () => {
+    await render();
+    expect(container.textContent).not.toContain("Get the app");
+
+    const links = { download: "https://example.com/phone", appStore: "https://example.com/ios", googlePlay: "https://example.com/android" };
+    await act(async () => root.render(<PhonePairing login={login} tokenUrl="https://example.com" links={links} />));
+    expect(container.querySelector("[aria-label='QR code that opens the download page']")).toBeTruthy();
+    const hrefs = Array.from(container.querySelectorAll("a"), (link) => link.getAttribute("href"));
+    expect(hrefs).toEqual(expect.arrayContaining([links.appStore, links.googlePlay]));
+
+    await act(async () => button("Show code")!.click());
+    expect(container.querySelector("[aria-label='QR code that opens the download page']")).toBeNull();
+    await act(async () => button("Show again")!.click());
+    expect(container.querySelector("[aria-label='QR code that opens the download page']")).toBeTruthy();
+  });
+
+  it("names what is sent next to the button", async () => {
+    const bitbucket = { email: "me@example.com", token: "bitbucket-token", workspace: "team", repositories: "web" };
+    await render({ ...login, bitbucket });
+    expect(container.textContent).toContain("Sends your Jira login and Bitbucket access to the phone");
+    await act(async () => container.querySelector<HTMLButtonElement>("[role='switch']")!.click());
+    expect(container.textContent).toContain("Sends your Jira login to the phone");
+  });
+
   it("says what is missing", async () => {
     await render({ ...login, site: "" });
     expect(button("Show code")!.disabled).toBe(true);
