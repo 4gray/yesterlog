@@ -151,7 +151,7 @@ export const App = () => {
     releaseHistoryError,
     openReleasePage,
     checkForUpdatesFromSettings,
-    openCurrentReleaseNotes,
+    openReleaseNotesForVersion,
     selectReleaseNotesVersion,
     refreshReleaseHistory,
     closeReleaseNotes,
@@ -230,9 +230,9 @@ export const App = () => {
   );
   const welcomeFlow = useWelcomeFlow({ isDemo, isBooting, isConfigured, setView });
   const whatsNew = useWhatsNew({ appVersion: APP_VERSION, isDemo, demoOpen: demoConfig?.whatsNew, isBooting, isConfigured });
-  const showFullReleaseNotes = () => {
+  const showFullReleaseNotes = (version: string) => {
     whatsNew.closeAll();
-    openCurrentReleaseNotes();
+    openReleaseNotesForVersion(version);
   };
   const {
     goToPreviousWeek,

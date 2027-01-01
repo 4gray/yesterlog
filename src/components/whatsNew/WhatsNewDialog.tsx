@@ -9,7 +9,7 @@ interface WhatsNewDialogProps {
   /** Newest first. */
   releases: WhatsNewRelease[];
   onClose: () => void;
-  onShowReleaseNotes: () => void;
+  onShowReleaseNotes: (version: string) => void;
 }
 
 /** Settings › About › What's new: the same novelties for every version, plus the small changes. */
@@ -59,7 +59,7 @@ export const WhatsNewDialog = ({ releases, onClose, onShowReleaseNotes }: WhatsN
                   </ul>
                 </>
               )}
-              <Button variant="secondary" onClick={onShowReleaseNotes}>
+              <Button variant="secondary" onClick={() => onShowReleaseNotes(release.version)}>
                 <FileText size={16} />
                 Full release notes
               </Button>

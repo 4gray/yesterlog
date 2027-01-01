@@ -533,9 +533,11 @@ test("settings handles theme changes and update release notes", { timeout: 60_00
     await page.getByRole("button", { name: /About/i }).click();
     assert.ok(await page.getByText("v1.3.0 is available.").isVisible());
     await page.getByRole("button", { name: "What's new" }).click();
-    await page.getByRole("dialog", { name: "What's new" }).getByRole("button", { name: "Full release notes" }).click();
+    const whatsNew = page.getByRole("dialog", { name: "What's new" });
+    await whatsNew.getByRole("navigation", { name: "Versions" }).getByRole("button", { name: /^4\.1/ }).click();
+    await whatsNew.getByRole("button", { name: "Full release notes" }).click();
     await page.getByRole("dialog", { name: "Release notes" }).waitFor();
-    assert.ok(await page.getByRole("heading", { name: "Yesterlog v1.0.0" }).isVisible());
+    assert.equal(await page.locator(".release-notes-panel .modal-day").innerText(), "v4.1.0");
     await page.locator(".release-notes-version-list").getByRole("button", { name: /v1.3.0/ }).click();
     assert.ok(await page.getByRole("heading", { name: "Highlights" }).isVisible());
     assert.ok(await page.locator(".release-notes-image").isVisible());
