@@ -77,6 +77,12 @@ export const Settings = () => {
   const problem = signal("");
   const isTyping = signal(false);
 
+  const bitbucketText = () => {
+    const { bitbucket } = store();
+    if (!bitbucket) return "Commits and reviews can become suggestions too: connect Bitbucket on your computer, then scan its code again.";
+    return bitbucket.problem() || `Commits and reviews from Bitbucket (${bitbucket.workspace}) become suggestions.`;
+  };
+
   const isComplete = () => Boolean(site() && email() && token());
 
   const connect = async () => {
@@ -107,9 +113,14 @@ export const Settings = () => {
         <If
           when={isDemo()}
           else={
-            <Notice title={store().clientName} detail={isLoginKept() ? "Signed in on this phone." : "Connected until the app is closed."}>
-              <Pill label="Disconnect" onPress={() => void leaveJira()} />
-            </Notice>
+            <View style={{ gap: 8 }}>
+              <Notice title={store().clientName} detail={isLoginKept() ? "Signed in on this phone." : "Connected until the app is closed."}>
+                <Pill label="Disconnect" onPress={() => void leaveJira()} />
+              </Notice>
+              <Text testID="bitbucket" style={{ paddingHorizontal: 2, fontSize: 13.5, color: store().bitbucket?.problem() ? color.owed : color.muted }}>
+                {bitbucketText()}
+              </Text>
+            </View>
           }
         >
           <Notice

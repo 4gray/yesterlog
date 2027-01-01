@@ -9,12 +9,13 @@ import {
 } from "../../electron/jira";
 import { adfToPlainText } from "../../shared/adf";
 import type { PhoneLogin } from "../../shared/phonePairing";
-import type { AppSettings, JiraActivitySyncResult, JiraTicket, JiraWorklog, SyncRequest } from "../../shared/types";
+import type { AppSettings, JiraTicket, JiraWorklog, SyncRequest } from "../../shared/types";
 import { buildCommittedItems } from "../../src/domain/dayCalendar";
 import { buildDaySuggestions } from "../../src/domain/daySuggestions";
 import { buildDaySignals } from "../../src/domain/todaySignals";
 import { DEFAULT_SETTINGS } from "../../src/domain/week";
-import { addDays, startOfWeekMonday, toLocalDateKey } from "../../src/utils/date";
+import { addDays, fromLocalDateKey, startOfWeekMonday, toLocalDateKey } from "../../src/utils/date";
+import { createBitbucket, isComplete } from "./bitbucket";
 import type { Client, Suggestion } from "./client";
 import type { Entry } from "./outbox";
 import { ticketJql, type Ticket } from "./ticketSearch";
@@ -103,9 +104,11 @@ export const createJira = (login: SavedLogin): Client => {
   };
 
   let raw: JiraWorklog[] = [];
+  const bitbucket = isComplete(login.bitbucket) ? createBitbucket(login.bitbucket, settings) : undefined;
 
   return {
     name: siteUrl(login.site).replace("https://", ""),
+    bitbucket,
     dayTarget: Math.round((settings.weeklyTargetHours * 60) / settings.workingDays.length),
 
     async entries() {
@@ -125,11 +128,15 @@ export const createJira = (login: SavedLogin): Client => {
     async suggestions(_, isDismissed) {
       const now = new Date();
       const todayKey = toLocalDateKey(now);
-      const activity: JiraActivitySyncResult = await syncJiraActivity(weekRequest(settings, startOfWeekMonday(now)));
-      return previousDays(todayKey, 2).flatMap((dateKey): Suggestion[] => {
+      const days = previousDays(todayKey, 2);
+      const [activity, review] = await Promise.all([
+        syncJiraActivity(weekRequest(settings, startOfWeekMonday(now))),
+        bitbucket?.read(fromLocalDateKey(days[0]), addDays(fromLocalDateKey(todayKey), 1))
+      ]);
+      return days.flatMap((dateKey): Suggestion[] => {
         const worklogs = raw.filter((worklog) => toLocalDateKey(new Date(worklog.started)) === dateKey);
         return buildDaySuggestions(
-          buildDaySignals(dateKey, undefined, activity).filter(({ key }) => !key || !isDismissed(dateKey, key)),
+          buildDaySignals(dateKey, review, activity).filter(({ key }) => !key || !isDismissed(dateKey, key)),
           worklogs,
           buildCommittedItems(worklogs, []),
           dateKey === todayKey ? minuteOf(now) : undefined

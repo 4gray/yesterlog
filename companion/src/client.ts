@@ -16,6 +16,8 @@ export interface Client extends Remote {
   name: string;
   /** Minutes to log on a working day. */
   dayTarget: number;
+  /** Handed over by the computer together with the Jira login. */
+  bitbucket?: { workspace: string; problem: () => string };
   /** My worklogs of last week and this one. */
   entries(): Promise<Entry[]>;
   tickets(): Promise<Ticket[]>;

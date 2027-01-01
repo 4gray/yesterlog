@@ -66,6 +66,25 @@ describe("PhonePairing", () => {
     expect(nativeApi.startPhonePairing).toHaveBeenCalledWith({ ...login, token: "phone-token" });
   });
 
+  it("hands Bitbucket over unless it is switched off", async () => {
+    const bitbucket = { email: "me@example.com", token: "bitbucket-token", workspace: "team", repositories: "web" };
+    await render({ ...login, bitbucket });
+    expect(container.textContent).toContain("plus your Bitbucket email, token, workspace and repositories");
+    await act(async () => button("Show code")!.click());
+    expect(nativeApi.startPhonePairing).toHaveBeenLastCalledWith({ ...login, bitbucket });
+    await act(async () => button("Cancel")!.click());
+
+    await act(async () => container.querySelector<HTMLButtonElement>("[role='switch']")!.click());
+    expect(container.textContent).not.toContain("plus your Bitbucket");
+    await act(async () => button("Show code")!.click());
+    expect(nativeApi.startPhonePairing).toHaveBeenLastCalledWith({ ...login, bitbucket: undefined });
+  });
+
+  it("does not offer Bitbucket when it is not connected", async () => {
+    await render();
+    expect(container.querySelector("[role='switch']")).toBeNull();
+  });
+
   it("stops listening when Settings is left or the pairing is cancelled", async () => {
     await render();
     await act(async () => button("Show code")!.click());

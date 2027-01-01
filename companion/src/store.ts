@@ -210,15 +210,21 @@ export const createStore = (client: Client, scope: string) => {
         seen = writes;
         fresh = await client.entries();
       }
-      const freshTickets = await client.tickets().catch(() => tickets());
-      const freshSuggestions = await client.suggestions(fresh, isDismissed).catch(() => suggestions());
+      // Shown at once: suggestions may have to wait for Bitbucket as well.
       batch(() => {
         loaded.set(fresh);
-        tickets.set(freshTickets);
-        suggestions.set(freshSuggestions);
         loadedAt.set(Date.now());
         problem.set(undefined);
         needsSignIn.set(false);
+      });
+      void saveCache();
+      const [freshTickets, freshSuggestions] = await Promise.all([
+        client.tickets().catch(() => tickets()),
+        client.suggestions(fresh, isDismissed).catch(() => suggestions())
+      ]);
+      batch(() => {
+        tickets.set(freshTickets);
+        suggestions.set(freshSuggestions);
       });
       await saveCache();
     } catch (error) {
@@ -321,6 +327,7 @@ export const createStore = (client: Client, scope: string) => {
 
   return {
     clientName: client.name,
+    bitbucket: client.bitbucket,
     dayTarget: client.dayTarget,
     dayBlocks,
     waiting,

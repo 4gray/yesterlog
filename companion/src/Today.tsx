@@ -183,7 +183,9 @@ export const Today = () => {
             </View>
             <If when={suggestions().length === 0}>
               <Text testID="nothing" style={{ paddingHorizontal: 2, fontSize: 15, color: color.muted }}>
-                {store().isLoading() ? "Looking in Jira…" : "Nothing right now. Suggestions come from your comments and changes in Jira."}
+                {store().isLoading()
+                  ? `Looking in ${store().bitbucket ? "Jira and Bitbucket" : "Jira"}…`
+                  : `Nothing right now. Suggestions come from your ${store().bitbucket ? "commits, reviews and changes in Jira" : "comments and changes in Jira"}.`}
               </Text>
             </If>
           </View>

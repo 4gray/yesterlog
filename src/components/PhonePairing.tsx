@@ -5,6 +5,7 @@ import type { PhoneLogin, PhonePairingStart, PhonePairingState } from "../../sha
 import { nativeApi } from "../api/native";
 import { APP_LOCALE } from "../utils/locale";
 import { Button } from "./Button";
+import { Switch } from "./Switch";
 
 const PhoneCode = ({ code }: { code: string }) => {
   const { size, path } = useMemo(() => {
@@ -33,7 +34,7 @@ const RESULT: Partial<Record<PhonePairingState["status"], (device: string) => { 
 };
 
 interface PhonePairingProps {
-  /** The login of this computer; the phone gets it unless it has a token of its own. */
+  /** The login of this computer; the phone gets it unless it has a token of its own or Bitbucket is switched off. */
   login: PhoneLogin;
   tokenUrl: string;
 }
@@ -41,6 +42,7 @@ interface PhonePairingProps {
 /** Settings › Phone: hands the Jira login to the phone app over the local network. */
 export const PhonePairing = ({ login, tokenUrl }: PhonePairingProps) => {
   const [phoneToken, setPhoneToken] = useState("");
+  const [withBitbucket, setWithBitbucket] = useState(true);
   const [open, setOpen] = useState<PhonePairingStart>();
   const [state, setState] = useState<PhonePairingState>();
   const [isStarting, setIsStarting] = useState(false);
@@ -61,7 +63,11 @@ export const PhonePairing = ({ login, tokenUrl }: PhonePairingProps) => {
     setIsStarting(true);
     setProblem("");
     try {
-      const pairing = await nativeApi.startPhonePairing({ ...login, token: phoneToken.trim() || login.token });
+      const pairing = await nativeApi.startPhonePairing({
+        ...login,
+        token: phoneToken.trim() || login.token,
+        bitbucket: withBitbucket ? login.bitbucket : undefined
+      });
       // Left while it was starting: nothing may keep listening.
       if (isMounted.current) setOpen(pairing);
       else await nativeApi.stopPhonePairing();
@@ -101,6 +107,16 @@ export const PhonePairing = ({ login, tokenUrl }: PhonePairingProps) => {
           Optional. With a token of its own you can revoke a lost phone and keep this computer connected.
         </small>
       </label>
+
+      {login.bitbucket && (
+        <label className="switch-row">
+          <span>
+            <strong>Include Bitbucket</strong>
+            <small>Hands over the Bitbucket token too, so the phone can suggest time from your commits and reviews.</small>
+          </span>
+          <Switch label="Include Bitbucket" checked={withBitbucket} disabled={Boolean(isPairing)} onCheckedChange={setWithBitbucket} />
+        </label>
+      )}
 
       {isPairing ? (
         <div className="phone-pairing">
@@ -165,8 +181,9 @@ export const PhonePairing = ({ login, tokenUrl }: PhonePairingProps) => {
       )}
 
       <p className="settings-note">
-        The phone gets your Jira site, email, token and weekly target. Drafts, private notes and AI settings stay on this
-        computer.
+        The phone gets your Jira site, email, token and weekly target
+        {login.bitbucket && withBitbucket ? ", plus your Bitbucket email, token, workspace and repositories" : ""}. Drafts,
+        private notes and AI settings stay on this computer.
       </p>
     </div>
   );
