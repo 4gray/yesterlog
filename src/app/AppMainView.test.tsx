@@ -186,7 +186,7 @@ const baseProps = (): AppMainViewProps => ({
   handleTestConnection: noop,
   handleTestBitbucketConnection: noop,
   checkForUpdatesFromSettings: noop,
-  openCurrentReleaseNotes: noop,
+  openWhatsNew: noop,
   downloadCurrentUpdate: noop,
   installDownloadedUpdate: noop,
   openReleasePage: noop,

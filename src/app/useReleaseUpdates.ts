@@ -169,13 +169,11 @@ export const useReleaseUpdates = ({
     [appVersion]
   );
 
-  const makeCurrentReleasePlaceholder = useCallback((): AppUpdateInfo => {
-    const currentVersion = updateInfoRef.current?.currentVersion ?? appVersion;
-
+  const makeReleasePlaceholder = useCallback((version: string): AppUpdateInfo => {
     return {
-      currentVersion,
-      latestVersion: currentVersion,
-      releaseName: `Yesterlog ${formatReleaseVersion(currentVersion)}`,
+      currentVersion: updateInfoRef.current?.currentVersion ?? appVersion,
+      latestVersion: version,
+      releaseName: `Yesterlog ${formatReleaseVersion(version)}`,
       releasePageUrl: GITHUB_RELEASES_URL,
       checkedAt: new Date().toISOString(),
       updateAvailable: false
@@ -520,23 +518,21 @@ export const useReleaseUpdates = ({
     void checkForUpdates({ force: true, notifyWhenCurrent: true });
   }, [checkForUpdates]);
 
-  const openCurrentReleaseNotes = useCallback(() => {
-    const currentVersion = updateInfoRef.current?.currentVersion ?? appVersion;
-    const knownCurrentRelease = releaseHistoryRef.current.find((release) =>
-      sameReleaseVersion(release.version, currentVersion)
-    );
+  /** Opens the notes of one version, which may not be loaded yet. */
+  const openReleaseNotesForVersion = useCallback((version: string) => {
+    const knownRelease = releaseHistoryRef.current.find((release) => sameReleaseVersion(release.version, version));
 
     setReleaseNotesDialogInfo(
-      knownCurrentRelease ? makeUpdateInfoFromRelease(knownCurrentRelease) : makeCurrentReleasePlaceholder()
+      knownRelease ? makeUpdateInfoFromRelease(knownRelease) : makeReleasePlaceholder(version)
     );
 
     void loadReleaseHistory().then((releases) => {
-      const currentRelease = releases.find((release) => sameReleaseVersion(release.version, currentVersion));
-      if (currentRelease) {
-        setReleaseNotesDialogInfo(makeUpdateInfoFromRelease(currentRelease));
+      const loadedRelease = releases.find((release) => sameReleaseVersion(release.version, version));
+      if (loadedRelease) {
+        setReleaseNotesDialogInfo(makeUpdateInfoFromRelease(loadedRelease));
       }
     });
-  }, [appVersion, loadReleaseHistory, makeCurrentReleasePlaceholder, makeUpdateInfoFromRelease]);
+  }, [loadReleaseHistory, makeReleasePlaceholder, makeUpdateInfoFromRelease]);
 
   const downloadCurrentUpdateFromSettings = useCallback(() => {
     downloadCurrentUpdate(updateInfoRef.current);
@@ -562,7 +558,7 @@ export const useReleaseUpdates = ({
     checkForUpdatesFromSettings,
     openReleasePage,
     openReleaseNotes,
-    openCurrentReleaseNotes,
+    openReleaseNotesForVersion,
     selectReleaseNotesVersion,
     refreshReleaseHistory,
     closeReleaseNotes,

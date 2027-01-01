@@ -81,7 +81,7 @@ const baseProps = (): AppSettingsRouteProps => ({
   updateInfo,
   isCheckingUpdates: false,
   checkForUpdatesFromSettings: noop,
-  openCurrentReleaseNotes: noop,
+  openWhatsNew: noop,
   downloadCurrentUpdate: noop,
   installDownloadedUpdate: noop,
   openReleasePage: noop,

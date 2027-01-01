@@ -278,7 +278,7 @@ describe("useReleaseUpdates", () => {
       await getApi().checkForUpdates({ force: true });
     });
 
-    act(() => getApi().openCurrentReleaseNotes());
+    act(() => getApi().openReleaseNotesForVersion("1.3.2"));
     expect(getApi().releaseNotesDialogInfo).toMatchObject({
       latestVersion: "1.3.2",
       releaseName: "Yesterlog v1.3.2",
@@ -474,7 +474,7 @@ describe("useReleaseUpdates", () => {
     expect(getApi().isCheckingUpdates).toBe(false);
 
     await act(async () => {
-      getApi().openCurrentReleaseNotes();
+      getApi().openReleaseNotesForVersion(APP_VERSION);
       await Promise.resolve();
     });
     await flushAsync();

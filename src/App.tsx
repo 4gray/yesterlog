@@ -54,6 +54,8 @@ import { useWeekStorage } from "./app/useWeekStorage";
 import { useWeekState } from "./app/useWeekState";
 import { useWeekViewMode } from "./components/useWeekViewMode";
 import { useWelcomeFlow } from "./app/useWelcomeFlow";
+import { useWhatsNew } from "./app/useWhatsNew";
+import { usePhoneHint } from "./app/usePhoneHint";
 import type { RecapInterval, RecapPeriod, SavedRecap } from "../shared/types";
 import { fromLocalDateKey, toLocalDateKey } from "./utils/date";
 import { getSavedRecaps, saveSettings as persistSettings } from "./storage/db";
@@ -149,7 +151,7 @@ export const App = () => {
     releaseHistoryError,
     openReleasePage,
     checkForUpdatesFromSettings,
-    openCurrentReleaseNotes,
+    openReleaseNotesForVersion,
     selectReleaseNotesVersion,
     refreshReleaseHistory,
     closeReleaseNotes,
@@ -227,6 +229,11 @@ export const App = () => {
     [isDemo, labs, setSettings, setSettingsDraft, settings, showError]
   );
   const welcomeFlow = useWelcomeFlow({ isDemo, isBooting, isConfigured, setView });
+  const whatsNew = useWhatsNew({ appVersion: APP_VERSION, isDemo, demoOpen: demoConfig?.whatsNew, isBooting, isConfigured });
+  const showFullReleaseNotes = (version: string) => {
+    whatsNew.closeAll();
+    openReleaseNotesForVersion(version);
+  };
   const {
     goToPreviousWeek,
     goToCurrentWeek,
@@ -250,6 +257,16 @@ export const App = () => {
   const [settingsSection, setSettingsSection] = useState<SettingsSection>("jira");
   const openAiSettings = useCallback(() => {
     setSettingsSection("reconstruct");
+    handleViewChange("settings");
+  }, [handleViewChange]);
+  const phoneHint = usePhoneHint({
+    isDemo,
+    demoOpen: demoConfig?.phoneHint,
+    hasLoggedTime: Object.values(syncResult?.daySummaries ?? {}).some((day) => day.worklogs.length > 0),
+    isHeldBack: whatsNew.isCardOpen || view === "settings"
+  });
+  const openPhoneSettings = useCallback(() => {
+    setSettingsSection("phone");
     handleViewChange("settings");
   }, [handleViewChange]);
   const handleShellViewChange = useCallback(
@@ -809,6 +826,7 @@ export const App = () => {
       onSync={handleSync}
       canSync={isConfigured}
       hiddenViews={hiddenViews}
+      phoneHint={phoneHint.isVisible ? { onOpen: openPhoneSettings, onDismiss: phoneHint.dismiss } : undefined}
       overlays={
         <AppOverlays
           commandPaletteOpen={commandPalette.open}
@@ -866,6 +884,20 @@ export const App = () => {
           releaseHistoryError={releaseHistoryError}
           onSelectReleaseNotesVersion={selectReleaseNotesVersion}
           onRefreshReleaseHistory={refreshReleaseHistory}
+          whatsNewCard={
+            whatsNew.isCardOpen && whatsNew.release
+              ? { release: whatsNew.release, onClose: whatsNew.closeCard, onShowAll: whatsNew.openAll }
+              : undefined
+          }
+          whatsNewDialog={
+            whatsNew.isDialogOpen
+              ? {
+                  releases: whatsNew.releases,
+                  onClose: whatsNew.closeAll,
+                  onShowReleaseNotes: showFullReleaseNotes
+                }
+              : undefined
+          }
           notifications={snackbars}
           onDismissNotification={dismissSnackbar}
         />
@@ -955,7 +987,7 @@ export const App = () => {
         handleTestConnection={handleTestConnection}
         handleTestBitbucketConnection={handleTestBitbucketConnection}
         checkForUpdatesFromSettings={checkForUpdatesFromSettings}
-        openCurrentReleaseNotes={openCurrentReleaseNotes}
+        openWhatsNew={whatsNew.openAll}
         downloadCurrentUpdate={downloadCurrentUpdate}
         installDownloadedUpdate={installDownloadedUpdate}
         openReleasePage={openReleasePage}

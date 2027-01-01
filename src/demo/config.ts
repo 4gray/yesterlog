@@ -12,6 +12,9 @@ export interface DemoConfig {
   seed: string;
   today: Date;
   updateAvailable: boolean;
+  /** Opens the What's new card or the dialog with every version. */
+  whatsNew?: "card" | "all";
+  phoneHint?: boolean;
 }
 
 const DEFAULT_SEED = "release";
@@ -76,6 +79,7 @@ export const getDemoConfig = (): DemoConfig | undefined => {
   const reviewTab = params.get("reviewTab");
   const theme = params.get("theme");
   const update = params.get("update");
+  const whatsNew = params.get("whatsNew");
 
   return {
     enabled: true,
@@ -85,6 +89,8 @@ export const getDemoConfig = (): DemoConfig | undefined => {
     theme: isDemoTheme(theme) ? theme : "dark",
     seed: params.get("seed")?.trim() || DEFAULT_SEED,
     today: parseDemoToday(params.get("today")),
-    updateAvailable: update === "available"
+    updateAvailable: update === "available",
+    whatsNew: whatsNew === "card" || whatsNew === "all" ? whatsNew : undefined,
+    phoneHint: params.get("phoneHint") === "1"
   };
 };

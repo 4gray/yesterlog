@@ -4,6 +4,8 @@ import { ReleaseNotesDialog } from "../components/ReleaseNotesDialog";
 import { SnackbarStack } from "../components/SnackbarStack";
 import { TicketDetailsDialog } from "../components/TicketDetailsDialog";
 import { TimeEntryModalLayer } from "../components/TimeEntryModalLayer";
+import { WhatsNewCard } from "../components/whatsNew/WhatsNewCard";
+import { WhatsNewDialog } from "../components/whatsNew/WhatsNewDialog";
 
 type TimeEntryModalLayerProps = ComponentProps<typeof TimeEntryModalLayer>;
 type ReleaseNotesDialogProps = ComponentProps<typeof ReleaseNotesDialog>;
@@ -26,6 +28,9 @@ export interface AppOverlaysProps extends TimeEntryModalLayerProps {
   onOpenReleasePage: ReleaseNotesDialogProps["onOpenReleasePage"];
   onSelectReleaseNotesVersion: ReleaseNotesDialogProps["onSelectRelease"];
   onRefreshReleaseHistory: ReleaseNotesDialogProps["onRefreshReleaseHistory"];
+  /** Set while the card after an update shows. */
+  whatsNewCard?: ComponentProps<typeof WhatsNewCard>;
+  whatsNewDialog?: ComponentProps<typeof WhatsNewDialog>;
   notifications: SnackbarStackProps["notifications"];
   onDismissNotification: SnackbarStackProps["onDismiss"];
 }
@@ -45,6 +50,8 @@ export const AppOverlays = ({
   onOpenReleasePage,
   onSelectReleaseNotesVersion,
   onRefreshReleaseHistory,
+  whatsNewCard,
+  whatsNewDialog,
   notifications,
   onDismissNotification,
   ...timeEntryModalLayerProps
@@ -71,6 +78,9 @@ export const AppOverlays = ({
         onRefreshReleaseHistory={onRefreshReleaseHistory}
       />
     )}
+
+    {whatsNewCard && <WhatsNewCard {...whatsNewCard} />}
+    {whatsNewDialog && <WhatsNewDialog {...whatsNewDialog} />}
 
     <SnackbarStack notifications={notifications} onDismiss={onDismissNotification} />
   </>

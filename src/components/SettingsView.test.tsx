@@ -52,7 +52,7 @@ const renderSettings = (overrides: Partial<ComponentProps<typeof SettingsView>> 
       updateInfo={updateInfo}
       isCheckingUpdates={false}
       onCheckForUpdates={() => undefined}
-      onShowReleaseNotes={() => undefined}
+      onShowWhatsNew={() => undefined}
       onDownloadUpdate={() => undefined}
       onInstallUpdate={() => undefined}
       onOpenReleasePage={() => undefined}
@@ -146,7 +146,7 @@ describe("SettingsView", () => {
     expect(markup).toContain("v1.1.0");
     expect(markup).toContain("v1.1.0 is available.");
     expect(markup).toContain("GitHub Releases");
-    expect(markup).toContain("Current notes");
+    expect(markup).toContain("What&#x27;s new");
     expect(markup).toContain("Download");
   });
 

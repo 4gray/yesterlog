@@ -16,7 +16,7 @@ export interface AppSettingsRouteProps {
   updateInfo: SettingsViewProps["updateInfo"];
   isCheckingUpdates: SettingsViewProps["isCheckingUpdates"];
   checkForUpdatesFromSettings: SettingsViewProps["onCheckForUpdates"];
-  openCurrentReleaseNotes: SettingsViewProps["onShowReleaseNotes"];
+  openWhatsNew: SettingsViewProps["onShowWhatsNew"];
   downloadCurrentUpdate: SettingsViewProps["onDownloadUpdate"];
   installDownloadedUpdate: SettingsViewProps["onInstallUpdate"];
   openReleasePage: SettingsViewProps["onOpenReleasePage"];
@@ -47,7 +47,7 @@ export const AppSettingsRoute = ({
   updateInfo,
   isCheckingUpdates,
   checkForUpdatesFromSettings,
-  openCurrentReleaseNotes,
+  openWhatsNew,
   downloadCurrentUpdate,
   installDownloadedUpdate,
   openReleasePage,
@@ -77,7 +77,7 @@ export const AppSettingsRoute = ({
     updateInfo={updateInfo}
     isCheckingUpdates={isCheckingUpdates}
     onCheckForUpdates={checkForUpdatesFromSettings}
-    onShowReleaseNotes={openCurrentReleaseNotes}
+    onShowWhatsNew={openWhatsNew}
     onDownloadUpdate={downloadCurrentUpdate}
     onInstallUpdate={installDownloadedUpdate}
     onOpenReleasePage={openReleasePage}

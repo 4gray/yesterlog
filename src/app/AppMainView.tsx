@@ -111,7 +111,7 @@ export interface AppMainViewProps {
   handleTestConnection: AppSettingsRouteProps["handleTestConnection"];
   handleTestBitbucketConnection: AppSettingsRouteProps["handleTestBitbucketConnection"];
   checkForUpdatesFromSettings: AppSettingsRouteProps["checkForUpdatesFromSettings"];
-  openCurrentReleaseNotes: AppSettingsRouteProps["openCurrentReleaseNotes"];
+  openWhatsNew: AppSettingsRouteProps["openWhatsNew"];
   downloadCurrentUpdate: AppSettingsRouteProps["downloadCurrentUpdate"];
   installDownloadedUpdate: AppSettingsRouteProps["installDownloadedUpdate"];
   openReleasePage: AppSettingsRouteProps["openReleasePage"];
@@ -234,7 +234,7 @@ export const AppMainView = ({
   handleTestConnection,
   handleTestBitbucketConnection,
   checkForUpdatesFromSettings,
-  openCurrentReleaseNotes,
+  openWhatsNew,
   downloadCurrentUpdate,
   installDownloadedUpdate,
   openReleasePage,
@@ -471,7 +471,7 @@ export const AppMainView = ({
         updateInfo={updateInfo}
         isCheckingUpdates={isCheckingUpdates}
         checkForUpdatesFromSettings={checkForUpdatesFromSettings}
-        openCurrentReleaseNotes={openCurrentReleaseNotes}
+        openWhatsNew={openWhatsNew}
         downloadCurrentUpdate={downloadCurrentUpdate}
         installDownloadedUpdate={installDownloadedUpdate}
         openReleasePage={openReleasePage}

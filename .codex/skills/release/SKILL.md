@@ -51,6 +51,24 @@ npm run screenshots -- --seed release --today 2026-06-17 --views today --out doc
 - Commit the PNG(s) under `docs/screenshots/v<NEW>/`. If you refreshed the whole set, also bump the `screenshots/v…/` paths in `README.md` and `docs/index.html` so they don't point at the old version.
 - Reference the shot in the notes (step 7) via its public Pages URL — it renders inline: `https://4gray.github.io/yesterlog/screenshots/v<NEW>/<theme>-<view>.png` (e.g. `.../v2.1.0/dark-today.png`). Confirm it's live with `curl -sI <url>` (expect `200`) once `main` is pushed.
 
+### 2c. Write the in-app "What's new" entry (before the bump)
+After an update the app shows a corner card with up to three novelties, and Settings › About › What's new lists every version. Both read `src/domain/whatsNew.ts`, which ships inside the build, so the entry must be committed **before** the tag.
+
+1. Collect the `## Release note` lines of the merged pull requests (see step 7) and pick at most three that people will notice on their first day. Everything else worth a mention goes into `also`, one plain sentence each. A release with only fixes gets **no entry**: then no card appears.
+2. Write for someone who is not a developer:
+   - `title`: the benefit, at most 45 characters. Words from the interface (ticket, Jira, Sync) are fine, technology names are not.
+   - `text`: when it helps or what it saves, at most 110 characters.
+   - Only claim what the released build does for everyone. Features still in Labs or not yet downloadable stay out.
+3. Draw one picture per item in `src/components/whatsNew/WhatsNewPicture.tsx` (styles in `src/styles/whats-new.css`): a close-up of the real interface on sample data, one idea, no arrows or captions, colors only from theme tokens. Items of older releases may drop their pictures.
+4. Put the entry first in `WHATS_NEW` with the version you are about to release. `src/domain/whatsNew.test.ts` checks the limits.
+5. Look at it in light and dark at `http://127.0.0.1:5173/?demo=1&theme=light&whatsNew=card` and `…&whatsNew=all`.
+6. Show the texts and pictures to the user and wait for their approval before tagging.
+
+Save the same pictures as PNGs for the release notes and the landing page:
+```bash
+npm run screenshots -- --whats-new --out docs/screenshots/v<NEW>
+```
+
 ### 3. Bump version + create the tag
 Run the project script for the chosen bump type (default `patch`):
 ```bash
@@ -124,7 +142,7 @@ gh pr view "$PR_NUMBER" --repo 4gray/yesterlog --json title,body,url
 - Omit entries marked exactly `None`. For older pull requests without the section, fall back to their title and body.
 - Cross-check `git log "$PREV..$TAG"` and the full compare link so direct commits, stale pull request descriptions, and meaningful changes omitted by generated notes are caught. Resolve mismatches from the actual shipped diff rather than blindly trusting the pull request field.
 
-Write `/tmp/notes.md` (group changes under headings like **Highlights**, **Fixes**, **Improvements** — describe user-visible impact, not raw commit subjects). For a feature release, embed the screenshot captured in step 2b via its public Pages URL (it renders inline; a committed private-repo raw/asset URL would NOT). ALWAYS end with the compare link:
+Open the notes with the same novelties, words and pictures as the in-app entry (step 2c). Write `/tmp/notes.md` (group changes under headings like **Highlights**, **Fixes**, **Improvements** — describe user-visible impact, not raw commit subjects). For a feature release, embed the screenshot captured in step 2b via its public Pages URL (it renders inline; a committed private-repo raw/asset URL would NOT). ALWAYS end with the compare link:
 ```markdown
 ## What's new in vX.Y.Z
 

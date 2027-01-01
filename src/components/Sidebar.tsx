@@ -1,5 +1,6 @@
 import { Fragment, type ReactElement } from "react";
 import type { AppSyncState } from "../app/useSyncControls";
+import { PhoneHint } from "./PhoneHint";
 import { Tooltip } from "./Tooltip";
 import {
   Calendar,
@@ -83,6 +84,8 @@ interface SidebarProps {
   /** Jira is connected, so a sync can run. */
   canSync?: boolean;
   hiddenViews?: ReadonlySet<AppView>;
+  /** Set while the hint about the phone app should show. */
+  phoneHint?: { onOpen: () => void; onDismiss: () => void };
 }
 
 export const Sidebar = ({
@@ -94,7 +97,8 @@ export const Sidebar = ({
   syncState,
   onSync,
   canSync = false,
-  hiddenViews = NO_HIDDEN_VIEWS
+  hiddenViews = NO_HIDDEN_VIEWS,
+  phoneHint
 }: SidebarProps) => {
   const isSyncing = syncState === "syncing";
   const syncTitle = canSync ? "Sync now" : "Connect Jira in settings to sync";
@@ -140,6 +144,8 @@ export const Sidebar = ({
       </nav>
 
       <div className="sb-spacer" />
+
+      {phoneHint && <PhoneHint collapsed={collapsed} {...phoneHint} />}
 
       {withRailTip(
         <button

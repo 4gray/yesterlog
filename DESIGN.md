@@ -285,6 +285,7 @@ One `Button` component (`src/components/Button.tsx`) with four variants, three s
 - **Settings fields autosave**; there is no Save button, only a quiet "Changes save automatically" / "Saving…" status.
 
 ### Navigation
+- **What's new card:** 364px at the bottom right, above the active work tray, on `bg-card` with the modal shadow. Shows once after an update, takes no focus and blocks nothing. At most three novelties, each with one picture drawn from theme tokens, a benefit as the title and one sentence.
 - **Sidebar:** 196px, 32px rows, `sm` radius, 13px/500 labels with a leading 16px icon and the row's ⌘-number in mono at the end. Idle `text-muted`; hover `hover-sepia` + `text-strong`; active `active-sepia` + `text-bright` at 600. Collapsed, only the 20px icons remain in 44px squares, each with a side tooltip. The last row is the sync status and doubles as "Sync now". No badges or counters. Reports, Review and Recap are Labs features and stay out of a fresh install's sidebar.
 - **Tabs (`ViewTabs`):** a segmented track above the page head, the same control as any other single choice.
 
