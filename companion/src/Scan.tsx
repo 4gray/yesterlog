@@ -48,7 +48,7 @@ export const Scan = () => {
             <Text role="header" style={{ flex: 1, fontSize: 25, fontWeight: "600", letterSpacing: -0.25, color: dark.text }}>Scan the code</Text>
             <IconButton src={closeIcon} label="Close" tint={dark.muted} onPress={() => nav.pop()} />
           </View>
-          <Text style={{ fontSize: 15, color: dark.muted }}>In Yesterlog on your computer, open Settings, then Phone.</Text>
+          <Text style={{ fontSize: 15, color: dark.muted }}>In Yesterlog on your computer, open Settings › Phone. If it is missing, turn on Phone companion in Labs.</Text>
         </View>
         <View style={{ flex: 1, borderRadius: 24, overflow: "hidden", backgroundColor: dark.camera, justifyContent: "center" }}>
           <If

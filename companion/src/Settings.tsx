@@ -30,10 +30,13 @@ export const Settings = () => {
     if (isBusy() || !isComplete()) return;
     isBusy.set(true);
     problem.set("");
+    const login = { site: site(), email: email(), token: token() };
+    // Cleared before the screen closes, or iOS offers to save the token in Passwords, which syncs.
+    token.set("");
     try {
-      await signIn({ site: site(), email: email(), token: token() });
-      token.set("");
+      await signIn(login);
     } catch (error) {
+      token.set(login.token);
       problem.set(error instanceof Error ? error.message : String(error));
     } finally {
       isBusy.set(false);
@@ -78,7 +81,7 @@ export const Settings = () => {
           <View style={{ gap: 10 }}>
             <Heading>Your Jira</Heading>
             <Text style={{ fontSize: 15, color: color.text, paddingHorizontal: 2 }}>
-              In Yesterlog on your computer, open Settings, then Phone, and scan the code it shows.
+              In Yesterlog on your computer, turn on Phone companion in Settings › Labs. Then open Settings › Phone and scan the code it shows.
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
               <Pill strong label="Scan the code" onPress={() => nav.push({ name: "scan" })} />
@@ -91,7 +94,6 @@ export const Settings = () => {
           <View style={{ gap: 10 }}>
             <Input accessibilityLabel="Jira site" value={site()} onChange={({ value }) => site.set(value)} placeholder="company.atlassian.net" keyboardType="url" autoCapitalize="none" autoCorrect={false} style={field} />
             <Input accessibilityLabel="Email" value={email()} onChange={({ value }) => email.set(value)} placeholder="Email" keyboardType="email-address" autoComplete="email" autoCapitalize="none" autoCorrect={false} style={field} />
-            {/* As a one-time code, or iOS offers to save the token in Passwords, which syncs. */}
             <Input accessibilityLabel="API token" value={token()} onChange={({ value }) => token.set(value)} placeholder="API token" masked autoComplete="one-time-code" returnKeyType="go" onSubmit={() => void connect()} autoCapitalize="none" autoCorrect={false} style={field} />
             <Text style={{ fontSize: 13.5, color: color.muted, paddingHorizontal: 2 }}>
               {hasVault

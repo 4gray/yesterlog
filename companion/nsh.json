@@ -1,6 +1,6 @@
 {
   "name": "Yesterlog",
-  "id": "com.4gray.yesterlog.companion",
+  "id": "io.github.fourgray.yesterlog.companion",
   "version": "0.1.0",
   "build": 1,
   "nsh": ">=0.12, <0.13",

@@ -214,7 +214,8 @@ export const createStore = (client: Client, scope: string) => {
       await saveCache();
     } catch (error) {
       if ((error as { status?: number }).status === 401) needsSignIn.set(true);
-      problem.set(error instanceof Error ? error.message : String(error));
+      // Without an answer from Jira the system only has technical words for it.
+      problem.set((error as { status?: number }).status ? (error as Error).message : "Check your connection and try again.");
     } finally {
       isLoading.set(false);
     }

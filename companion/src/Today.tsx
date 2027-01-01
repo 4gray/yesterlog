@@ -165,7 +165,7 @@ export const Today = () => {
         </If>
         <If when={store().problem() && !store().needsSignIn()}>
           <Text style={{ marginTop: 12, paddingHorizontal: 2, fontSize: 13.5, color: color.muted }}>
-            {store().loadedAt() ? "Jira can't be reached, showing the last known state." : `Jira can't be reached: ${store().problem()}`}
+            {store().loadedAt() ? "Jira can't be reached, showing the last known state." : `Jira can't be reached. ${store().problem()}`}
           </Text>
         </If>
 

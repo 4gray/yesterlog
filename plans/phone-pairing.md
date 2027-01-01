@@ -25,10 +25,11 @@ Connect the phone companion without typing a Jira token on the phone: scan a cod
 - `npm run test`, `npm run build`, `nsh test companion`.
 - Desktop window and phone app together over the network, with a photographed code (done on Linux with a simulated camera).
 - iPhone 18 Pro simulator (iOS 27.2): all screens, dragging, pairing by link, a wrong key, and the Keychain across a restart.
+- Android 16 emulator: the same screens, pairing by link, a wrong key, and the login across a restart, Disconnect and a reinstall.
 
 ## Open
 
 - A real iPhone: camera, local network prompt, real Jira login.
 - Before publishing: `nsh package` signs with the wildcard Keychain group of the profile (`<team>.*`), so other apps of the same team could read the login. Name the app's own group in `ios.entitlements`.
-- Android: first run on an emulator and a phone, including the Keystore.
+- A real Android phone.
 - Firewall prompts on macOS and Windows.
