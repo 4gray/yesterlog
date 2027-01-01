@@ -52,6 +52,14 @@ The home screen widget shows what is left to log today. Its button opens a new e
 - It always has Yesterlog's own colors, in the phone's light or dark mode.
 - A signed iOS build needs a second `--profile` for `io.github.fourgray.yesterlog.companion.today`, unless one wildcard profile covers both.
 
+In the iOS simulator `nsh` 0.12 signs the widget in a way macOS refuses to start. After `nsh package … --target ios-simulator`, sign it again and install:
+
+```sh
+codesign -f -s - .nsh/out/Yesterlog.app/PlugIns/TodayWidget.appex
+codesign -f -s - .nsh/out/Yesterlog.app
+xcrun simctl install booted .nsh/out/Yesterlog.app
+```
+
 ## Themes
 
 The app follows the phone's light or dark appearance; Settings › Theme can fix one of them and offers the desktop themes that exist in both modes (`src/theme.ts`, palettes from `../src/domain/themes.ts`).

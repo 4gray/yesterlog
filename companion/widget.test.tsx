@@ -44,3 +44,15 @@ test("the widget gets what Jira has and what still waits on the phone", async ()
   expect(sent.readAt > 0).toBe(true);
   expect(JSON.stringify(sent).includes("secret-token")).toBe(false);
 });
+
+test("an entry sent just before the app was closed is still there without a connection", async () => {
+  const isOnline = signal(true);
+  const before = createStore(createDemo(isOnline), "widget-closed");
+  await before.refresh();
+  await before.add({ key: "WEB-88", title: "" }, before.todayKey(), { start: 720, length: 45 });
+  while (before.hasUnsent()) await new Promise((resolve) => setTimeout(resolve, 50));
+  isOnline.set(false);
+  const after = createStore(createDemo(isOnline), "widget-closed");
+  await after.ready;
+  expect(after.dayBlocks(after.todayKey()).filter(({ key, entry }) => key === "WEB-88" && entry).length).toBe(1);
+});

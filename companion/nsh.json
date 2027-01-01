@@ -26,13 +26,13 @@
       {
         "path": "widget/out/iphoneos/TodayWidget.appex",
         "simulatorPath": "widget/out/iphonesimulator/TodayWidget.appex",
-        "entitlements": { "keychain-access-groups": ["TEAMID.io.github.fourgray.yesterlog.companion.widget"] }
+        "entitlements": { "keychain-access-groups": ["CSX8YFB2DM.io.github.fourgray.yesterlog.companion.widget"] }
       }
     ],
     "entitlements": {
       "keychain-access-groups": [
-        "TEAMID.io.github.fourgray.yesterlog.companion",
-        "TEAMID.io.github.fourgray.yesterlog.companion.widget"
+        "CSX8YFB2DM.io.github.fourgray.yesterlog.companion",
+        "CSX8YFB2DM.io.github.fourgray.yesterlog.companion.widget"
       ]
     },
     "launchScreen": { "background": { "light": "#f8f7f4", "dark": "#201f1c" } },

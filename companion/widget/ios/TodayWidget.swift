@@ -60,13 +60,13 @@ struct Provider: TimelineProvider {
     }
 }
 
-/// The colors of src/theme.ts.
+/// The colors of src/theme.ts, with a lighter track in the dark, where iOS lightens the page.
 private struct Palette {
     let page, strong, muted, line, accent, onAccent: Color
 
     init(_ scheme: ColorScheme) {
         let colors: [UInt32] = scheme == .dark
-            ? [0x201F1C, 0xF3F1EC, 0xA8A59D, 0x33312D, 0xA9C4AD, 0x18201A]
+            ? [0x201F1C, 0xF3F1EC, 0xA8A59D, 0x4D4A43, 0xA9C4AD, 0x18201A]
             : [0xF8F7F4, 0x1F1E1B, 0x6A6861, 0xE4E2DC, 0x4F6B55, 0xFFFFFF]
         let all = colors.map { Color(red: Double($0 >> 16) / 255, green: Double($0 >> 8 & 0xFF) / 255, blue: Double($0 & 0xFF) / 255) }
         (page, strong, muted, line, accent, onAccent) = (all[0], all[1], all[2], all[3], all[4], all[5])
@@ -99,7 +99,7 @@ struct TodayView: View {
                 Text(reading.caption).font(.system(size: 14)).foregroundColor(color.muted)
                 bar(reading.progress, color).padding(.top, 10)
                 Spacer(minLength: 6)
-                HStack(alignment: .bottom, spacing: 8) {
+                HStack(alignment: .bottom, spacing: 4) {
                     updated(reading).font(.system(size: 12)).foregroundColor(color.muted)
                     Spacer(minLength: 0)
                     if family == .systemSmall { button(color) } else { Link(destination: logLink) { button(color) } }

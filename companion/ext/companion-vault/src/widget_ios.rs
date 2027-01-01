@@ -11,7 +11,7 @@ use security_framework::{
 };
 
 /// Also in nsh.json: the app's and the widget's `keychain-access-groups`.
-const GROUP: &str = "TEAMID.io.github.fourgray.yesterlog.companion.widget";
+const GROUP: &str = "CSX8YFB2DM.io.github.fourgray.yesterlog.companion.widget";
 /// Also in widget/ios/Shared.swift.
 const SERVICE: &str = "io.github.fourgray.yesterlog.companion.widget";
 const DAY: &str = "day";

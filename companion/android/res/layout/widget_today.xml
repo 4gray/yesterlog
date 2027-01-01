@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The numbers are samples for the widget picker; TodayWidget.java replaces them all. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -14,6 +15,7 @@
         android:ellipsize="end"
         android:fontFamily="sans-serif-medium"
         android:maxLines="1"
+        android:text="2h 15m"
         android:textColor="@color/widget_strong"
         android:textSize="24sp" />
 
@@ -22,6 +24,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:maxLines="2"
+        android:text="to log today"
         android:textColor="@color/widget_muted"
         android:textSize="14sp" />
 
@@ -31,6 +34,8 @@
         android:layout_width="match_parent"
         android:layout_height="6dp"
         android:layout_marginTop="10dp"
+        android:max="480"
+        android:progress="345"
         android:progressDrawable="@drawable/widget_bar" />
 
     <LinearLayout

@@ -22,6 +22,7 @@ export interface Done {
 
 interface Saved {
   entries: Entry[];
+  sent?: Sent[];
   tickets: Ticket[];
   suggestions: Suggestion[];
   loadedAt?: number;
@@ -126,7 +127,7 @@ export const createStore = (client: Client, scope: string) => {
   const projects = computed(() => [...new Set(index().map((ticket) => ticket.key.split("-")[0]))].slice(0, 10));
 
   const saveCache = () => {
-    const saved: Saved = { entries: loaded(), tickets: tickets(), suggestions: suggestions(), loadedAt: loadedAt() };
+    const saved: Saved = { entries: loaded(), sent: sent(), tickets: tickets(), suggestions: suggestions(), loadedAt: loadedAt() };
     return Storage.setItem(cacheKey, JSON.stringify(saved)).catch((error) => console.warn("cache", error));
   };
   const setQueue = (next: Pending[]) => {
@@ -140,6 +141,7 @@ export const createStore = (client: Client, scope: string) => {
       if (cache) {
         const saved = JSON.parse(cache) as Saved;
         loaded.set(saved.entries);
+        sent.set(saved.sent ?? []);
         tickets.set(saved.tickets);
         suggestions.set(saved.suggestions);
         loadedAt.set(saved.loadedAt);
@@ -161,8 +163,11 @@ export const createStore = (client: Client, scope: string) => {
       const entry = { id: outcome.id, key, title, started, seconds, comment };
       delivered.set(pending.localId, entry);
       return batch(() => {
+        loaded.update((all) => [...all, entry]);
         sent.update((all) => [...all, { ...entry, sentAt: Date.now() }]);
         knownAt.set(Date.now());
+        // Before it leaves the queue, or a closed app would forget it until Jira is read again.
+        void saveCache();
         return setQueue(without);
       });
     }

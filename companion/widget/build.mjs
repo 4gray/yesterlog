@@ -2,7 +2,7 @@
 //   node companion/widget/build.mjs ios      # needs Xcode
 //   node companion/widget/build.mjs android  # needs a JDK and the Android SDK
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -15,6 +15,15 @@ const fresh = (folder) => {
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(folder, { recursive: true });
   return folder;
+};
+
+// The simulator reads entitlements from this section: macOS does not start a program signed with them but without a profile.
+const simulatedEntitlements = () => {
+  const { ios } = JSON.parse(readFileSync(join(here, "../nsh.json"), "utf8"));
+  const file = join(out, "simulator.entitlements");
+  writeFileSync(file, JSON.stringify(ios.extensions[0].entitlements));
+  run("plutil", ["-convert", "xml1", file]);
+  return ["-sectcreate", "__TEXT", "__entitlements", file].flatMap((argument) => ["-Xlinker", argument]);
 };
 
 const buildIos = () => {
@@ -34,6 +43,7 @@ const buildIos = () => {
       "-target", `arm64-apple-ios${oldest}${suffix}`,
       // An extension starts in Foundation's main, which then runs the widget.
       "-Xlinker", "-e", "-Xlinker", "_NSExtensionMain",
+      ...(suffix ? simulatedEntitlements() : []),
       "-o", join(bundle, "TodayWidget"), ...sources(join(here, "ios"), ".swift")
     ]);
   }
