@@ -1,37 +1,15 @@
 import { Image, Text, View, type ImageAsset, type JSX } from "nsh";
 import mono from "../assets/ibm-plex-mono-latin-400-normal.woff2";
 import sans from "../assets/archivo-latin-wght-normal.woff2";
-
-/** The desktop app's calm light theme. */
-export const color = {
-  page: "#f8f7f4",
-  card: "#ffffff",
-  soft: "#f0efea",
-  line: "#e4e2dc",
-  strong: "#1f1e1b",
-  text: "#2f2e2a",
-  muted: "#6a6861",
-  accent: "#4f6b55",
-  accentSoft: "#dfe8df",
-  wash: "#eef2ec",
-  owed: "#a8552f"
-};
+import { color } from "./theme";
 
 export { mono, sans };
-
-const PROJECTS = [
-  { dot: "#8fcfc5", ink: "#2f7d72" },
-  { dot: "#9db1ea", ink: "#4a66b8" },
-  { dot: "#c1b0ec", ink: "#7359b8" },
-  { dot: "#e6c98e", ink: "#8a6420" },
-  { dot: "#eeb3c3", ink: "#b04f6c" }
-];
 
 export const projectColor = (key: string) => {
   const project = key.split("-")[0];
   let hash = 0;
   for (const letter of project) hash = (hash * 29 + letter.charCodeAt(0)) % 9973;
-  return PROJECTS[hash % PROJECTS.length];
+  return color.projects[hash % color.projects.length];
 };
 
 export const Icon = (props: { src: ImageAsset; size?: number; tint?: string }) => (
@@ -69,7 +47,7 @@ export const Pill = (props: { label: string; id?: string; strong?: boolean; disa
       backgroundColor: props.strong ? color.accent : color.accentSoft
     }}
   >
-    <Text style={{ fontSize: 14, fontWeight: "600", color: props.strong ? "#ffffff" : color.accent, fontVariant: ["tabular-nums"] }}>
+    <Text style={{ fontSize: 14, fontWeight: "600", color: props.strong ? color.onAccent : color.accentText, fontVariant: ["tabular-nums"] }}>
       {props.label}
     </Text>
   </View>
@@ -93,7 +71,7 @@ export const Notice = (props: { title: string; detail?: string; icon?: ImageAsse
     accessibilityLiveRegion="polite"
     style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, paddingVertical: 6, paddingLeft: 14, paddingRight: 6, borderRadius: 16, backgroundColor: color.wash }}
   >
-    {props.icon ? <Icon src={props.icon} size={18} tint={color.accent} /> : null}
+    {props.icon ? <Icon src={props.icon} size={18} tint={color.accentText} /> : null}
     <View style={{ flex: 1, minWidth: 0 }}>
       <Text style={{ fontSize: 14, fontWeight: "600", color: color.strong }}>{props.title}</Text>
       {props.detail ? <Text style={{ fontSize: 13, color: color.muted, marginTop: 1 }}>{props.detail}</Text> : null}
@@ -104,12 +82,12 @@ export const Notice = (props: { title: string; detail?: string; icon?: ImageAsse
 
 export const TextButton = (props: { label: string; danger?: boolean; onPress: () => void }) => (
   <View role="button" onPress={() => props.onPress()} activeStyle={{ opacity: 0.5 }} style={{ height: 44, paddingHorizontal: 14, justifyContent: "center" }}>
-    <Text style={{ fontSize: 14, fontWeight: "600", color: props.danger ? color.owed : color.accent }}>{props.label}</Text>
+    <Text style={{ fontSize: 14, fontWeight: "600", color: props.danger ? color.owed : color.accentText }}>{props.label}</Text>
   </View>
 );
 
-export const page = {
+export const page = () => ({
   flex: 1,
   backgroundColor: color.page,
   paddingTop: "env(safe-area-inset-top)"
-} as const;
+}) as const;

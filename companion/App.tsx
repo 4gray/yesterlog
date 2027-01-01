@@ -9,7 +9,7 @@ import { Scan } from "./src/Scan";
 import { Search } from "./src/Search";
 import { Settings } from "./src/Settings";
 import { Today } from "./src/Today";
-import { color } from "./src/ui";
+import { color, isThemeRead, readTheme, shownMode } from "./src/theme";
 
 const RETRY_MS = 30_000;
 
@@ -31,6 +31,7 @@ const pageFor = (route: Route) => {
 };
 
 const App = () => {
+  void readTheme();
   if (!isRestored()) void restoreLogin();
   UrlScheme.on("open", ({ url }) => {
     const code = parsePairingCode(url);
@@ -50,10 +51,10 @@ const App = () => {
 
   return (
     <View class="font-app" style={{ flex: 1, backgroundColor: color.page }}>
-      <If when={isRestored()}>
+      <If when={isRestored() && isThemeRead()}>
         <NavStack state={nav} style={{ flex: 1, width: "100%", maxWidth: 480, alignSelf: "center" }}>
           {(route) => (
-            <NavPage headerVisible={false} statusBar={{ foreground: route.name === "scan" ? "light" : "dark" }}>
+            <NavPage headerVisible={false} statusBar={{ foreground: route.name === "scan" || shownMode() === "dark" ? "light" : "dark" }}>
               {pageFor(route)}
             </NavPage>
           )}

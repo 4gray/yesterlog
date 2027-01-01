@@ -178,7 +178,7 @@ export const contrastRatio = (a: string, b: string) => {
 };
 
 /** Moves `color` toward `toward` in small steps until it reaches `min` contrast on `bg`. */
-const ensureContrast = (color: string, bg: string, toward: string, min: number) => {
+export const ensureContrast = (color: string, bg: string, toward: string, min: number) => {
   let result = color;
   for (let step = 1; step <= 20 && contrastRatio(result, bg) < min; step += 1) {
     result = mixColors(color, toward, step * 0.05);

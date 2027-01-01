@@ -4,7 +4,7 @@ import type { Client, Suggestion } from "./client";
 import { changedInJira, deliver, withRecentlySent, type Entry, type Outcome, type Pending, type Sent } from "./outbox";
 import { rankTickets, type Ticket } from "./ticketSearch";
 import { suggestSlot, type Slot } from "./timeline";
-import { at, DAY, minuteOf } from "./time";
+import { at, DAY, minuteOf, shiftDay } from "./time";
 
 export interface Block extends Slot {
   id: string;
@@ -29,6 +29,7 @@ interface Saved {
 
 const CACHE = "cache";
 const QUEUE = "queue";
+const DISMISSED = "dismissed";
 /** Same rule as the desktop window: coming back refreshes data older than this. */
 export const REFRESH_MS = 2 * 60_000;
 
@@ -41,11 +42,14 @@ export type Store = ReturnType<typeof createStore>;
 export const createStore = (client: Client, scope: string) => {
   const cacheKey = `${scope}:${CACHE}`;
   const queueKey = `${scope}:${QUEUE}`;
+  const dismissedKey = `${scope}:${DISMISSED}`;
   const loaded = signal<Entry[]>([]);
   const sent = signal<Sent[]>([]);
   const queue = signal<Pending[]>([]);
   const tickets = signal<Ticket[]>([]);
   const suggestions = signal<Suggestion[]>([]);
+  /** `day:ticket` of suggestions swiped away. They stay away for that day. */
+  const dismissed = signal<string[]>([]);
   const loadedAt = signal<number | undefined>(undefined);
   const isLoading = signal(false);
   const problem = signal<string | undefined>(undefined);
@@ -91,9 +95,13 @@ export const createStore = (client: Client, scope: string) => {
   const hasUnsent = computed(() => queue().some((pending) => !pending.problem));
   const waiting = computed(() => queue().filter((pending) => !pending.undone));
 
-  /** Suggestions still worth showing: nothing logged or queued on that ticket that day. */
+  const isDismissed = (dateKey: string, key: string) => dismissed().includes(`${dateKey}:${key}`);
+
+  /** Suggestions still worth showing: not dismissed, and nothing logged or queued on that ticket that day. */
   const open = computed(() =>
-    suggestions().filter((item) => !dayBlocks(item.dateKey).some((block) => block.key === item.key))
+    suggestions().filter(
+      (item) => !isDismissed(item.dateKey, item.key) && !dayBlocks(item.dateKey).some((block) => block.key === item.key)
+    )
   );
 
   /** My tickets, topped up with whatever I logged time on, latest first. */
@@ -125,7 +133,7 @@ export const createStore = (client: Client, scope: string) => {
   };
 
   const restore = async () => {
-    const [cache, queued] = await Promise.all([Storage.getItem(cacheKey), Storage.getItem(queueKey)]);
+    const [cache, queued, away] = await Promise.all([cacheKey, queueKey, dismissedKey].map((key) => Storage.getItem(key)));
     batch(() => {
       if (cache) {
         const saved = JSON.parse(cache) as Saved;
@@ -135,6 +143,7 @@ export const createStore = (client: Client, scope: string) => {
         loadedAt.set(saved.loadedAt);
       }
       if (queued) queue.set(JSON.parse(queued) as Pending[]);
+      if (away) dismissed.set(JSON.parse(away) as string[]);
     });
   };
   /** Nothing may read or write the queue before the stored one is back. */
@@ -201,23 +210,50 @@ export const createStore = (client: Client, scope: string) => {
         seen = writes;
         fresh = await client.entries();
       }
-      const freshTickets = await client.tickets().catch(() => tickets());
-      const freshSuggestions = await client.suggestions(fresh).catch(() => suggestions());
+      // Shown at once: suggestions may have to wait for Bitbucket as well.
       batch(() => {
         loaded.set(fresh);
-        tickets.set(freshTickets);
-        suggestions.set(freshSuggestions);
         loadedAt.set(Date.now());
         problem.set(undefined);
         needsSignIn.set(false);
       });
+      void saveCache();
+      const [freshTickets, freshSuggestions] = await Promise.all([
+        client.tickets().catch(() => tickets()),
+        client.suggestions(fresh, isDismissed).catch(() => suggestions())
+      ]);
+      batch(() => {
+        tickets.set(freshTickets);
+        suggestions.set(freshSuggestions);
+      });
       await saveCache();
     } catch (error) {
       if ((error as { status?: number }).status === 401) needsSignIn.set(true);
-      problem.set(error instanceof Error ? error.message : String(error));
+      // Without an answer from Jira the system only has technical words for it.
+      problem.set((error as { status?: number }).status ? (error as Error).message : "Check your connection and try again.");
     } finally {
       isLoading.set(false);
     }
+  };
+
+  const setDismissed = (next: string[]) => {
+    dismissed.set(next);
+    Storage.setItem(dismissedKey, JSON.stringify(next)).catch((error) => console.warn("dismissed", error));
+  };
+
+  /** At once, so the list and the notice change in one step. Returns the way back. */
+  const dismiss = (item: Suggestion) => {
+    const id = `${item.dateKey}:${item.key}`;
+    // Only this week's days are ever suggested, so older ones can go.
+    const oldest = shiftDay(todayKey(), -7);
+    setDismissed([...dismissed().filter((other) => other !== id && other >= oldest), id]);
+    return () => {
+      // A refresh in between has left it out.
+      if (!suggestions().some(({ key, dateKey }) => key === item.key && dateKey === item.dateKey)) {
+        suggestions.update((all) => [...all, item].sort((a, b) => a.start - b.start));
+      }
+      setDismissed(dismissed().filter((other) => other !== id));
+    };
   };
 
   const undo = async (localId: string) => {
@@ -291,11 +327,13 @@ export const createStore = (client: Client, scope: string) => {
 
   return {
     clientName: client.name,
+    bitbucket: client.bitbucket,
     dayTarget: client.dayTarget,
     dayBlocks,
     waiting,
     hasUnsent,
     open,
+    dismiss,
     recent,
     index,
     isLoading,

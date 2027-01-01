@@ -70,15 +70,16 @@ export const createDemo = (isConnected: () => boolean): Client => {
     dayTarget: 8 * 60,
     entries: () => answer(() => entries.map((item) => ({ ...item }))),
     tickets: () => answer(() => TICKETS),
-    suggestions: (current) =>
+    suggestions: (current, isDismissed) =>
       answer(() => {
         const logged = (key: string) =>
           current.some((item) => item.key === key && toLocalDateKey(new Date(item.started)) === today);
         const all: Suggestion[] = [
           { key: "WEB-88", title: titleOf("WEB-88"), dateKey: today, start: 765, length: 105, reason: "Moved to In progress, 2 comments" },
-          { key: "OPS-77", title: titleOf("OPS-77"), dateKey: today, start: 870, length: 30, reason: "2 comments in Jira" }
+          { key: "OPS-77", title: titleOf("OPS-77"), dateKey: today, start: 870, length: 30, reason: "2 comments in Jira" },
+          { key: "OPS-81", title: titleOf("OPS-81"), dateKey: today, start: 720, length: 45, reason: "Changed in Jira" }
         ];
-        return all.filter((item) => !logged(item.key));
+        return all.filter((item) => !logged(item.key) && !isDismissed(today, item.key)).slice(0, 2);
       }),
     find: (words) => answer(() => rankTickets(words, ELSEWHERE)),
     onTicket: (key) => answer(() => entries.filter((item) => item.key === key).map((item) => ({ ...item }))),
