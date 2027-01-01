@@ -78,7 +78,7 @@ export const EnterKey = () => {
       await computer()?.report(true);
     } catch (error) {
       const status = (error as { status?: number }).status;
-      if (status === 401 || status === 403) {
+      if (status === 401 || status === 403 || status === 404) {
         received.set(undefined);
         await computer()?.report(false);
       }

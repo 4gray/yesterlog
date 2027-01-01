@@ -82,7 +82,10 @@ const settingsFor = (login: Login): AppSettings => ({
 export const verifyLogin = async (login: Login): Promise<SavedLogin> => {
   const me = await testJiraConnection(settingsFor(login));
   if (!me.accountId) {
-    throw fail(me.status ? me.message : `${siteUrl(login.site).replace("https://", "")} did not answer. Check the address and your connection.`, me.status);
+    const host = siteUrl(login.site).replace("https://", "");
+    // Atlassian answers 404 for a site that does not exist.
+    if (me.status === 404) throw fail(`There is no Jira at ${host}. Check the address.`, 404);
+    throw fail(me.status ? me.message : `${host} did not answer. Check the address and your connection.`, me.status);
   }
   return { ...login, accountId: me.accountId };
 };
