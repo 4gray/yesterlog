@@ -7,7 +7,7 @@ import type { PairingCode } from "../../shared/phonePairing";
 import { createStore, type Block, type Store } from "./store";
 import type { Slot } from "./timeline";
 import { dayName, duration, span } from "./time";
-import { openVault } from "./vault";
+import { hasVault, openVault } from "./vault";
 
 export type Route = { name: "today" } | { name: "search"; forDraft: boolean } | { name: "log" } | { name: "settings" } | { name: "scan" } | { name: "key" };
 
@@ -31,7 +31,7 @@ export const isDemo = () => store() === demoStore;
 export const selectedDay = signal(demoStore.todayKey());
 
 /** False while a stored login is read, so the sample data does not flash by. */
-export const isRestored = signal(platform.os !== "ios");
+export const isRestored = signal(!hasVault);
 /** Whether the login survives a restart of the app. */
 export const isLoginKept = signal(false);
 /** The code scanned last; its computer is asked for the key next. */

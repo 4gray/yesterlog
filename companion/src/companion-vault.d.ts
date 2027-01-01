@@ -1,4 +1,4 @@
-/** ext/companion-vault, linked on iOS only (nsh.json). */
+/** ext/companion-vault, linked on iOS and Android only (nsh.json). */
 declare module "companion-vault" {
   export const Vault: {
     read(): Promise<string | null | undefined>;

@@ -4,10 +4,15 @@
   "version": "0.1.0",
   "build": 1,
   "nsh": ">=0.12, <0.13",
+  "icon": {
+    "ios": "icon/icon.svg",
+    "android": { "foreground": "icon/foreground.svg", "background": "icon/background.svg", "monochrome": "icon/monochrome.svg" },
+    "web": "icon/icon.svg"
+  },
   "schemes": ["yesterlog"],
   "tailwind": { "fontFamily": { "app": "Archivo SemiBold" } },
   "dependencies": {
-    "companion-vault": { "path": "ext/companion-vault", "targets": ["ios"] }
+    "companion-vault": { "path": "ext/companion-vault", "targets": ["ios", "android"] }
   },
   "capabilities": {
     "network": { "hosts": ["*"] },

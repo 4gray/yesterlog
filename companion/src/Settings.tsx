@@ -3,6 +3,7 @@ import { Input } from "nsh/base";
 import closeIcon from "../assets/close.svg";
 import { demoOnline, isDemo, isLoginKept, leaveJira, nav, signIn, store } from "./app";
 import { color, Heading, IconButton, Notice, page, Pill, TextButton } from "./ui";
+import { hasVault } from "./vault";
 
 const field = {
   height: 48,
@@ -93,8 +94,8 @@ export const Settings = () => {
             {/* As a one-time code, or iOS offers to save the token in Passwords, which syncs. */}
             <Input accessibilityLabel="API token" value={token()} onChange={({ value }) => token.set(value)} placeholder="API token" masked autoComplete="one-time-code" returnKeyType="go" onSubmit={() => void connect()} autoCapitalize="none" autoCorrect={false} style={field} />
             <Text style={{ fontSize: 13.5, color: color.muted, paddingHorizontal: 2 }}>
-              {platform.os === "ios"
-                ? "The token is kept in this phone's Keychain and goes only to your Jira."
+              {hasVault
+                ? "The token is kept encrypted on this phone and goes only to your Jira."
                 : "The token goes only to your Jira. It is not stored, so the app asks again after a restart."}
             </Text>
             <If when={problem()}>

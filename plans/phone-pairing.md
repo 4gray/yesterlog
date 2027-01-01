@@ -17,7 +17,7 @@ Connect the phone companion without typing a Jira token on the phone: scan a cod
 
 - `shared/phonePairing.ts`: messages, code format, encryption.
 - `electron/phonePairing.ts`: the listener; `src/components/PhonePairing.tsx`: Settings › Phone.
-- `companion/src/pairing.ts`, `Scan.tsx`, `EnterKey.tsx`, `vault.ts`; `companion/ext/companion-vault`: Keychain access.
+- `companion/src/pairing.ts`, `Scan.tsx`, `EnterKey.tsx`, `vault.ts`; `companion/ext/companion-vault`: Keychain and Keystore access.
 - `companion/scanner/`: the camera page, built into `companion/src/scannerPage.ts`.
 
 ## Verification
@@ -30,5 +30,5 @@ Connect the phone companion without typing a Jira token on the phone: scan a cod
 
 - A real iPhone: camera, local network prompt, real Jira login.
 - Before publishing: `nsh package` signs with the wildcard Keychain group of the profile (`<team>.*`), so other apps of the same team could read the login. Name the app's own group in `ios.entitlements`.
-- Android: keep the login in the Keystore.
+- Android: first run on an emulator and a phone, including the Keystore.
 - Firewall prompts on macOS and Windows.
