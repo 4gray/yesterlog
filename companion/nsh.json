@@ -22,11 +22,16 @@
     "application": true
   },
   "ios": {
+    "launchScreen": { "background": { "light": "#f8f7f4", "dark": "#201f1c" } },
     "infoPlist": {
       "NSCameraUsageDescription": "Scans the code Yesterlog shows on your computer.",
       "NSLocalNetworkUsageDescription": "Gets your Jira login from Yesterlog on your computer.",
       "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }
     }
   },
-  "android": { "usesCleartextTraffic": true, "allowBackup": false }
+  "android": {
+    "launchScreen": { "background": { "light": "#f8f7f4", "dark": "#201f1c" } },
+    "usesCleartextTraffic": true,
+    "allowBackup": false
+  }
 }

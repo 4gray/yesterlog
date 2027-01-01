@@ -41,7 +41,7 @@ export const Scan = () => {
   };
 
   return (
-    <View style={{ ...page, backgroundColor: dark.page, paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)" }}>
+    <View style={{ ...page(), backgroundColor: dark.page, paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)" }}>
       <View style={{ flex: 1, paddingTop: 8, paddingHorizontal: 20, gap: 18 }}>
         <View style={{ gap: 8 }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginRight: -10 }}>

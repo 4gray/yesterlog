@@ -38,6 +38,10 @@ Jira is the only shared state. The phone shows its last copy at once, reads Jira
 - A new entry is stored on the phone before it is sent. After a lost answer the ticket's worklogs are read first, so the entry is not logged twice.
 - A change is compared with Jira's current version and asks before overwriting a newer one.
 
+## Themes
+
+The app follows the phone's light or dark appearance; Settings › Theme can fix one of them and offers the desktop themes that exist in both modes (`src/theme.ts`, palettes from `../src/domain/themes.ts`).
+
 ## Not there yet
 
 - The desktop's private notes and commit suggestions.

@@ -8,7 +8,8 @@ import { draft, logNow, nav, store, type Draft } from "./app";
 import type { Entry } from "./outbox";
 import { at, clock, DAY, dayName, duration, minuteOf, previousDays, shiftDay, span } from "./time";
 import { dragSlot, overlapping, type Grip, type Slot } from "./timeline";
-import { color, Icon, IconButton, page, TextButton, TicketKey } from "./ui";
+import { Icon, IconButton, page, TextButton, TicketKey } from "./ui";
+import { color } from "./theme";
 
 const HOUR = 52;
 const PAD = 12;
@@ -119,7 +120,7 @@ const Timeline = (props: { value: Draft; onSlot: (slot: Slot) => void }) => {
           </Each>
           <Each of={others()} key={(block) => block.id}>
             {(block) => (
-              <View style={{ position: "absolute", left: GUTTER, right: 0, top: toY(block().start) + 1, height: Math.max(12, (block().length * HOUR) / 60 - 2), paddingHorizontal: 12, paddingVertical: block().length < 45 ? 2 : 6, borderRadius: 10, backgroundColor: color.card, boxShadow: "0 1px 2px rgba(60,54,40,0.10)", overflow: "hidden" }}>
+              <View style={{ position: "absolute", left: GUTTER, right: 0, top: toY(block().start) + 1, height: Math.max(12, (block().length * HOUR) / 60 - 2), paddingHorizontal: 12, paddingVertical: block().length < 45 ? 2 : 6, borderRadius: 10, backgroundColor: color.card, boxShadow: color.shadow, overflow: "hidden" }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                   <TicketKey value={block().key} />
                   <Text style={{ fontSize: 13, color: color.muted, fontVariant: ["tabular-nums"] }}>{duration(block().length)}</Text>
@@ -138,19 +139,19 @@ const Timeline = (props: { value: Draft; onSlot: (slot: Slot) => void }) => {
                 flexDirection: "row", justifyContent: "space-between", alignItems: slot().length < 45 ? "center" : "flex-start",
                 paddingHorizontal: 12, paddingVertical: slot().length < 45 ? 0 : 10,
                 borderRadius: 10, backgroundColor: color.accent,
-                boxShadow: isHeld() ? "0 12px 26px rgba(60,54,40,0.30)" : "0 5px 14px rgba(60,54,40,0.18)"
+                boxShadow: isHeld() ? color.heldShadow : color.blockShadow
               }}
             >
               <If when={slot().length >= 30}>
-                <Text style={{ fontSize: 13.5, fontWeight: "600", color: "#ffffff" }}>{props.value.ticket.key}</Text>
-                <Text style={{ fontSize: 13.5, color: "#ffffff", fontVariant: ["tabular-nums"] }}>{span(slot().start, slot().length)}</Text>
+                <Text style={{ fontSize: 13.5, fontWeight: "600", color: color.onAccent }}>{props.value.ticket.key}</Text>
+                <Text style={{ fontSize: 13.5, color: color.onAccent, fontVariant: ["tabular-nums"] }}>{span(slot().start, slot().length)}</Text>
               </If>
             </View>
             <View {...top} testID="grip:top" style={{ position: "absolute", left: 0, right: 0, top: -28, height: 38, alignItems: "center", justifyContent: "flex-end", paddingBottom: 4 }}>
-              <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.75)" }} />
+              <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: color.onAccent, opacity: 0.75 }} />
             </View>
             <View {...bottom} testID="grip:bottom" style={{ position: "absolute", left: 0, right: 0, bottom: -28, height: 38, alignItems: "center", paddingTop: 4 }}>
-              <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.75)" }} />
+              <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: color.onAccent, opacity: 0.75 }} />
             </View>
           </View>
         </View>
@@ -224,7 +225,7 @@ export const Log = () => {
 
   const isEdit = () => Boolean(value().editing);
   return (
-    <View style={{ ...page, paddingBottom: "env(keyboard-inset-height)" }}>
+    <View style={{ ...page(), paddingBottom: "env(keyboard-inset-height)" }}>
       <View style={{ flex: 1, paddingTop: 8, paddingHorizontal: 20, paddingBottom: isWriting() ? 12 : "calc(env(safe-area-inset-bottom) + 12px)" }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginRight: -10 }}>
           <Text role="header" style={{ fontSize: 21, fontWeight: "600", color: color.strong }}>{isEdit() ? "Change entry" : "Log time"}</Text>
@@ -243,7 +244,7 @@ export const Log = () => {
           disabled={Boolean(value().editing?.entry)}
           onPress={() => nav.push({ name: "search", forDraft: true })}
           activeStyle={{ opacity: 0.6 }}
-          style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6, paddingVertical: 11, paddingLeft: 14, paddingRight: 12, borderRadius: 16, backgroundColor: color.card, boxShadow: "0 1px 2px rgba(60,54,40,0.10)" }}
+          style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 6, paddingVertical: 11, paddingLeft: 14, paddingRight: 12, borderRadius: 16, backgroundColor: color.card, boxShadow: color.shadow }}
         >
           <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
             <TicketKey value={value().ticket.key} />
@@ -270,7 +271,7 @@ export const Log = () => {
                   onPress={() => change({ slot: { start: Math.min(value().slot.start, DAY - length()), length: length() } })}
                   style={{ flex: 1, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: isOn() ? color.accent : color.soft }}
                 >
-                  <Text style={{ fontSize: 15, fontWeight: "600", color: isOn() ? "#ffffff" : color.text }}>{duration(length())}</Text>
+                  <Text style={{ fontSize: 15, fontWeight: "600", color: isOn() ? color.onAccent : color.text }}>{duration(length())}</Text>
                 </View>
               );
             }}
@@ -312,7 +313,7 @@ export const Log = () => {
               disabledStyle={{ opacity: 0.5 }}
               style={{ height: 54, marginTop: 12, borderRadius: 27, alignItems: "center", justifyContent: "center", backgroundColor: color.accent }}
             >
-              <Text style={{ fontSize: 16, fontWeight: "600", color: "#ffffff", fontVariant: ["tabular-nums"] }}>
+              <Text style={{ fontSize: 16, fontWeight: "600", color: color.onAccent, fontVariant: ["tabular-nums"] }}>
                 {isEdit() ? "Save" : `Log ${duration(value().slot.length)} to ${value().ticket.key}`}
               </Text>
             </View>

@@ -8,7 +8,8 @@ import searchIcon from "../assets/search.svg";
 import { draft, logNow, nav, selectedDay, store } from "./app";
 import type { Block } from "./store";
 import { dayName, duration, span } from "./time";
-import { color, Heading, Icon, IconButton, Notice, page, Pill, TextButton, TicketKey } from "./ui";
+import { Heading, Icon, IconButton, Notice, page, Pill, TextButton, TicketKey } from "./ui";
+import { color } from "./theme";
 
 const target = () => store().dayTarget;
 const BAR = 56;
@@ -105,7 +106,7 @@ export const Today = () => {
   const left = () => Math.max(0, target() - logged());
   const suggestions = () => store().open().filter((item) => item.dateKey === day());
   return (
-    <View style={page}>
+    <View style={page()}>
       <Scroll
         style={{ flex: 1 }}
         contentStyle={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: 24 }}
@@ -133,7 +134,7 @@ export const Today = () => {
             <Text testID="logged" style={{ fontSize: 16, fontWeight: "600", color: color.strong, fontVariant: ["tabular-nums"] }}>{duration(logged())}</Text>
             <Text style={{ fontSize: 16, color: color.muted }}>of {duration(target())}</Text>
           </View>
-          <Text testID="left" style={{ fontSize: 16, fontWeight: "600", color: left() ? color.owed : color.accent, fontVariant: ["tabular-nums"] }}>
+          <Text testID="left" style={{ fontSize: 16, fontWeight: "600", color: left() ? color.owed : color.accentText, fontVariant: ["tabular-nums"] }}>
             {left() ? `${duration(left())} to log` : "All logged"}
           </Text>
         </View>
@@ -174,7 +175,7 @@ export const Today = () => {
             <Heading>Suggested</Heading>
             <Each of={suggestions()} key={(item) => item.key}>
               {(item) => (
-                <View style={{ gap: 10, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 16, backgroundColor: color.card, boxShadow: "0 1px 2px rgba(60,54,40,0.10)" }}>
+                <View style={{ gap: 10, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 16, backgroundColor: color.card, boxShadow: color.shadow }}>
                   <View style={{ gap: 4 }}>
                     <TicketKey value={item().key} />
                     <Text style={{ fontSize: 15, fontWeight: "500", color: color.strong, numberOfLines: 1 }}>{item().title}</Text>
@@ -220,12 +221,13 @@ export const Today = () => {
         </View>
         <View
           role="button"
+          testID="log"
           onPress={startLog}
           activeStyle={{ opacity: 0.8 }}
           style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 52, paddingLeft: 16, paddingRight: 20, borderRadius: 26, backgroundColor: color.accent }}
         >
-          <Icon src={plusIcon} size={18} tint="#ffffff" />
-          <Text style={{ fontSize: 15, fontWeight: "600", color: "#ffffff" }}>Log time</Text>
+          <Icon src={plusIcon} size={18} tint={color.onAccent} />
+          <Text style={{ fontSize: 15, fontWeight: "600", color: color.onAccent }}>Log time</Text>
         </View>
       </View>
     </View>

@@ -5,7 +5,8 @@ import leftIcon from "../assets/left.svg";
 import { PAIRING_KEY_LENGTH, type PhoneLogin } from "../../shared/phonePairing";
 import { nav, scanned, signIn } from "./app";
 import { findComputer, type Computer } from "./pairing";
-import { color, IconButton, page, Pill } from "./ui";
+import { IconButton, page, Pill } from "./ui";
+import { color } from "./theme";
 
 type Step = "finding" | "key" | "checking" | "failed";
 
@@ -88,7 +89,7 @@ export const EnterKey = () => {
   void find();
 
   return (
-    <View style={{ ...page, paddingBottom: "env(keyboard-inset-height)" }}>
+    <View style={{ ...page(), paddingBottom: "env(keyboard-inset-height)" }}>
       <View style={{ paddingTop: 8, paddingHorizontal: 20 }}>
         <View style={{ marginLeft: -12 }}>
           <IconButton src={leftIcon} label="Back" onPress={() => nav.pop()} />
@@ -113,8 +114,8 @@ export const EnterKey = () => {
             accessibilityLabel="Key from your computer, 4 letters or digits"
             style={{ marginTop: 24 }}
             groupStyle={{ flexDirection: "row", justifyContent: "space-between", gap: 10 }}
-            cellStyle={{ flex: 1, maxWidth: 80, height: 104, alignItems: "center", justifyContent: "center", borderRadius: 24, fontSize: 46, fontWeight: "600", color: color.accent }}
-            cellClass="bg-[#f0efea] data-filled:bg-[#dfe8df]"
+            cellStyle={{ flex: 1, maxWidth: 80, height: 104, alignItems: "center", justifyContent: "center", borderRadius: 24, fontSize: 46, fontWeight: "600", color: color.accentText }}
+            cellClass={`bg-[${color.soft}] data-filled:bg-[${color.accentSoft}]`}
             caretStyle={{ width: 2, height: 44, backgroundColor: color.accent }}
           />
           <If when={step() === "checking"}>
