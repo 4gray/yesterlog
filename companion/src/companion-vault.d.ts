@@ -5,4 +5,8 @@ declare module "companion-vault" {
     write(text: string): Promise<void>;
     clear(): Promise<void>;
   };
+  export const Widget: {
+    read(): Promise<string | null | undefined>;
+    write(day: string, login: string): Promise<void>;
+  };
 }

@@ -1,8 +1,8 @@
 import { batch, LayoutAnimation, platform, signal } from "nsh";
 import { createNavStack } from "nsh/base";
-import type { Client, Suggestion } from "./client";
+import type { Suggestion } from "./client";
 import { createDemo } from "./demo";
-import { createJira, verifyLogin, type Login } from "./jira";
+import { createJira, verifyLogin, type Login, type SavedLogin } from "./jira";
 import type { PairingCode } from "../../shared/phonePairing";
 import { createStore, type Block, type Store } from "./store";
 import type { Slot } from "./timeline";
@@ -34,21 +34,25 @@ export const selectedDay = signal(demoStore.todayKey());
 export const isRestored = signal(!hasVault);
 /** Whether the login survives a restart of the app. */
 export const isLoginKept = signal(false);
+/** Whose Jira is open, for the widget. */
+export const login = signal<SavedLogin | undefined>(undefined);
 /** The code scanned last; its computer is asked for the key next. */
 export const scanned = signal<PairingCode | undefined>(undefined);
 
-const openStore = async (client: Client) => {
+const openJira = async (saved: SavedLogin) => {
+  const client = createJira(saved);
   const next = createStore(client, client.name);
   batch(() => {
     store.set(next);
+    login.set(saved);
     selectedDay.set(next.todayKey());
   });
   await next.refresh();
 };
 
 /** Checks the login with Jira, keeps it on this phone and opens it. */
-export const signIn = async (login: Login) => {
-  const saved = await verifyLogin(login);
+export const signIn = async (entered: Login) => {
+  const saved = await verifyLogin(entered);
   const vault = await openVault();
   isLoginKept.set(
     await (vault?.write(saved) ?? Promise.resolve(false)).catch((error) => {
@@ -57,7 +61,7 @@ export const signIn = async (login: Login) => {
     })
   );
   nav.popToRoot();
-  void openStore(createJira(saved));
+  void openJira(saved);
 };
 
 /** From the scanner, or from the phone's own camera app through the code's link. */
@@ -72,15 +76,42 @@ export const restoreLogin = async () => {
   const saved = await vault?.read().catch((error) => console.warn("login not read", error));
   if (saved) {
     isLoginKept.set(true);
-    void openStore(createJira(saved));
+    void openJira(saved);
   }
   isRestored.set(true);
 };
 
 export const leaveJira = async () => {
-  store.set(demoStore);
+  batch(() => {
+    store.set(demoStore);
+    login.set(undefined);
+  });
   isLoginKept.set(false);
   await (await openVault())?.clear();
+};
+
+/** Opens a new entry for the selected day, on the ticket most likely meant. */
+export const startLog = () => {
+  const current = store();
+  const suggested = current.open().find((item) => item.dateKey === selectedDay());
+  const ticket = suggested ?? current.recent()[0] ?? current.index()[0];
+  if (!ticket) return nav.push({ name: "search", forDraft: false });
+  draft.set({
+    ticket: { key: ticket.key, title: ticket.title },
+    dateKey: selectedDay(),
+    slot: suggested ? { start: suggested.start, length: suggested.length } : current.slotFor(selectedDay(), 60),
+    note: suggested?.note ?? ""
+  });
+  nav.push({ name: "log" });
+};
+
+/** From the widget: today, whatever day and page were open before. An entry being written stays. */
+export const logToday = async () => {
+  if (nav.routes().some(({ name }) => name === "log")) return;
+  await store().ready;
+  nav.popToRoot();
+  selectedDay.set(store().todayKey());
+  startLog();
 };
 
 export const logNow = async (ticket: { key: string; title: string }, dateKey: string, slot: Slot, note?: string) => {

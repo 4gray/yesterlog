@@ -22,6 +22,19 @@
     "application": true
   },
   "ios": {
+    "extensions": [
+      {
+        "path": "widget/out/iphoneos/TodayWidget.appex",
+        "simulatorPath": "widget/out/iphonesimulator/TodayWidget.appex",
+        "entitlements": { "keychain-access-groups": ["TEAMID.io.github.fourgray.yesterlog.companion.widget"] }
+      }
+    ],
+    "entitlements": {
+      "keychain-access-groups": [
+        "TEAMID.io.github.fourgray.yesterlog.companion",
+        "TEAMID.io.github.fourgray.yesterlog.companion.widget"
+      ]
+    },
     "launchScreen": { "background": { "light": "#f8f7f4", "dark": "#201f1c" } },
     "infoPlist": {
       "NSCameraUsageDescription": "Scans the code Yesterlog shows on your computer.",
@@ -30,6 +43,11 @@
     }
   },
   "android": {
+    "libraries": ["widget/out/widget.jar"],
+    "application": [
+      "<receiver android:name=\"io.github.fourgray.yesterlog.TodayWidget\" android:exported=\"false\" android:label=\"Today\"><intent-filter><action android:name=\"android.appwidget.action.APPWIDGET_UPDATE\"/></intent-filter><meta-data android:name=\"android.appwidget.provider\" android:resource=\"@xml/widget_today\"/></receiver>",
+      "<service android:name=\"io.github.fourgray.yesterlog.RefreshJob\" android:exported=\"true\" android:permission=\"android.permission.BIND_JOB_SERVICE\"/>"
+    ],
     "launchScreen": { "background": { "light": "#f8f7f4", "dark": "#201f1c" } },
     "usesCleartextTraffic": true,
     "allowBackup": false

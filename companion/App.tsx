@@ -1,8 +1,8 @@
-import { effect, lifecycle, mount, network, untracked, UrlScheme, View } from "nsh";
+import { effect, lifecycle, mount, network, signal, untracked, UrlScheme, View } from "nsh";
 import { NavPage, NavStack } from "nsh/base";
 import { Window } from "nsh/desktop";
 import { parsePairingCode } from "../shared/phonePairing";
-import { demoOnline, isDemo, isRestored, nav, restoreLogin, store, useCode, type Route } from "./src/app";
+import { demoOnline, isDemo, isRestored, logToday, nav, restoreLogin, store, useCode, type Route } from "./src/app";
 import { EnterKey } from "./src/EnterKey";
 import { Log } from "./src/Log";
 import { Scan } from "./src/Scan";
@@ -10,6 +10,7 @@ import { Search } from "./src/Search";
 import { Settings } from "./src/Settings";
 import { Today } from "./src/Today";
 import { color, isThemeRead, readTheme, shownMode } from "./src/theme";
+import { keepWidget, LOG_LINK } from "./src/widget";
 
 const RETRY_MS = 30_000;
 
@@ -33,10 +34,20 @@ const pageFor = (route: Route) => {
 const App = () => {
   void readTheme();
   if (!isRestored()) void restoreLogin();
+  const wantsLog = signal(false);
   UrlScheme.on("open", ({ url }) => {
+    if (url === LOG_LINK) return wantsLog.set(true);
     const code = parsePairingCode(url);
     if (code) useCode(code);
   });
+
+  // The link may have started the app: first the day it logs to has to be there.
+  effect(() => {
+    if (!wantsLog() || !isRestored()) return;
+    wantsLog.set(false);
+    untracked(() => void logToday());
+  });
+  keepWidget();
 
   // Coming back to the app or to a connection shows what changed elsewhere and sends what waits.
   effect(() => {

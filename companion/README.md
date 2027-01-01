@@ -6,6 +6,7 @@ A phone app for logging time after work, built with [Native Shell](https://nsh.d
 
 ```sh
 curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=v0.12.0 sh
+node companion/widget/build.mjs ios         # once, and after changing widget/; `android` for Android
 nsh run companion/App.tsx --target ios      # needs Xcode with an iOS simulator
 nsh run companion/App.tsx --target android  # needs the Android SDK
 nsh test companion                          # headless tests
@@ -41,6 +42,15 @@ Jira is the only shared state. The phone shows its last copy at once, reads Jira
 ## Suggestions
 
 They are worked out on the phone from your own comments and changes in Jira and, once the computer has handed Bitbucket over, from your commits and reviews of today and yesterday, with the desktop's rules. Swipe one to either side to dismiss it for that day; the refresh button reads both again and fills the freed time. When Bitbucket is slow or refuses the token, Jira's suggestions still appear and Settings says what is wrong (`src/bitbucket.ts`). A phone connected before this existed has to scan the code again.
+
+## Widget
+
+The home screen widget shows what is left to log today. Its button opens a new entry (`yesterlog://log`). Native Shell only packs widgets, so this one is written in Swift (`widget/ios`) and Java (`widget/android`, `android/res`); `nsh.json` lists what `widget/build.mjs` makes of them.
+
+- The app hands over today's numbers whenever they change (`src/widget.ts`). About every half hour, as far as the system allows, the widget also reads today's worklogs from Jira itself, so time logged on the computer counts too.
+- On iOS the widget is a program of its own: it gets a copy of the Jira site, email and token in a Keychain group it shares with the app, and nothing else of the login. On Android it runs inside the app. Disconnecting Jira removes both.
+- It always has Yesterlog's own colors, in the phone's light or dark mode.
+- A signed iOS build needs a second `--profile` for `io.github.fourgray.yesterlog.companion.today`, unless one wildcard profile covers both.
 
 ## Themes
 

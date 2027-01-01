@@ -6,7 +6,7 @@ import gearIcon from "../assets/gear.svg";
 import refreshIcon from "../assets/refresh.svg";
 import plusIcon from "../assets/plus.svg";
 import searchIcon from "../assets/search.svg";
-import { draft, nav, selectedDay, store } from "./app";
+import { draft, nav, selectedDay, startLog, store } from "./app";
 import type { Block } from "./store";
 import { dayName, duration, span } from "./time";
 import { Heading, Icon, IconButton, Notice, page, TextButton, TicketKey } from "./ui";
@@ -80,20 +80,6 @@ const LoggedRow = (props: { block: Block }) => (
     <Text style={{ fontSize: 14.5, fontWeight: "600", color: color.strong, fontVariant: ["tabular-nums"] }}>{duration(props.block.length)}</Text>
   </View>
 );
-
-const startLog = () => {
-  const current = store();
-  const suggested = current.open().find((item) => item.dateKey === selectedDay());
-  const ticket = suggested ?? current.recent()[0] ?? current.index()[0];
-  if (!ticket) return nav.push({ name: "search", forDraft: false });
-  draft.set({
-    ticket: { key: ticket.key, title: ticket.title },
-    dateKey: selectedDay(),
-    slot: suggested ? { start: suggested.start, length: suggested.length } : current.slotFor(selectedDay(), 60),
-    note: suggested?.note ?? ""
-  });
-  nav.push({ name: "log" });
-};
 
 const syncedText = () => {
   const { loadedAt, isLoading } = store();
