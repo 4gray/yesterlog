@@ -2,7 +2,7 @@ import { batch, computed, signal, Storage } from "nsh";
 import { toLocalDateKey } from "../../src/utils/date";
 import type { Client, Suggestion } from "./client";
 import { changedInJira, deliver, withRecentlySent, type Entry, type Outcome, type Pending, type Sent } from "./outbox";
-import { rankTickets, type Ticket } from "./search";
+import { rankTickets, type Ticket } from "./ticketSearch";
 import { suggestSlot, type Slot } from "./timeline";
 import { at, DAY, minuteOf } from "./time";
 

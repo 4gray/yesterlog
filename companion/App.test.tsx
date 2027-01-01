@@ -108,3 +108,18 @@ test("a block held at the edge of the timeline keeps scrolling", async () => {
   await app.clock!.runFor(1000);
   expect(app.texts("id:span")[0]).toBe(last);
 });
+
+test("writing a note leaves the timeline and the button above the keyboard", async () => {
+  for (const [height, keyboard, top, bottom] of [[874, 336, 59, 34], [667, 260, 20, 0]]) {
+    const app = await open("./App.tsx", { clock: evening.clock, width: 390, height, safeArea: { top, bottom }, keyboardHeight: keyboard });
+    await app.waitFor("text:Log 1h 45m");
+    await app.press("text:Log time");
+    await app.type("id:note", "Standup");
+    await app.clock!.runFor(1000);
+    const save = app.layout("id:save")!;
+    expect(save.y + save.height).toBe(height - keyboard - 12);
+    const timeline = app.layout("id:timeline")!;
+    expect(timeline.height).toBeGreaterThan(height > 700 ? 130 : 40);
+    expect(app.layout("id:slot")!.y - timeline.y).toBeLessThan(20);
+  }
+});

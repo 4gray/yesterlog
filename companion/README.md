@@ -13,13 +13,15 @@ node companion/scanner/build.mjs            # after changing scanner/scanner.js
 nsh package companion/App.tsx --target web  # browser preview, sample data only
 ```
 
-An iOS build also needs a [Rust toolchain](https://rustup.rs) with the `aarch64-apple-ios` and `aarch64-apple-ios-sim` targets: `ext/companion-vault` keeps the login in the Keychain.
+`nsh run` does not register the `yesterlog://` link. To open a pairing link in a simulator, which has no camera, install the app with `nsh package companion/App.tsx --target ios-simulator --run`, then `xcrun simctl openurl booted '<link>'`.
+
+Phone builds also need a [Rust toolchain](https://rustup.rs) with the targets `aarch64-apple-ios` and `aarch64-apple-ios-sim`, or `aarch64-linux-android` and `armv7-linux-androideabi` with the Android NDK: `ext/companion-vault` keeps the login.
 
 It opens with sample data. Settings connects a real Jira; entries are then really logged there.
 
 ## Connect it to the computer
 
-1. On the computer, run `npm run dev` and open **Settings › Phone**, then **Show code**. Released builds hide this section until the phone app is published.
+1. On the computer, turn on **Phone companion** in Settings › Labs, then open **Settings › Phone** and choose **Show code**.
 2. On the phone, open Settings, choose **Scan the code** and type the four characters the computer then shows.
 
 Both devices need to be on the same network, and the computer's firewall has to let Yesterlog accept connections. Jira details can also be entered by hand.
@@ -27,7 +29,7 @@ Both devices need to be on the same network, and the computer's firewall has to 
 - The code holds the computer's local address and a public key made for this one pairing, never the token. Messages are encrypted between the two devices (X25519, HKDF, AES-GCM; `shared/phonePairing.ts`).
 - The computer listens only while the code is shown: at most five minutes, five wrong keys or one phone.
 - The phone gets the Jira site, email, token, weekly target and working days. A separate token for the phone can be entered first, so a lost phone can be revoked alone.
-- On iOS the login is kept in the Keychain, on this device only. On Android it stays in memory and is asked for again after a restart.
+- The login stays on this phone only: in the Keychain on iOS, and on Android in a file encrypted with a key from the Android Keystore and left out of backups.
 
 ## How it stays in step with the computer
 
@@ -39,5 +41,4 @@ Jira is the only shared state. The phone shows its last copy at once, reads Jira
 ## Not there yet
 
 - The desktop's private notes and commit suggestions.
-- Keeping the login on Android.
-- Checks on an iPhone or Android device, including the camera and the Keychain, and against a real Jira site.
+- Checks on a real iPhone or Android device, including the camera, and against a real Jira site.

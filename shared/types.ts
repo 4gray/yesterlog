@@ -53,7 +53,7 @@ export interface AppSettings {
   labs?: Partial<LabsSettings>;
 }
 
-export type LabsFeature = "reconstruct" | "codeReview" | "reports" | "recap" | "insightReports";
+export type LabsFeature = "reconstruct" | "codeReview" | "reports" | "recap" | "insightReports" | "phone";
 export type LabsSettings = Record<LabsFeature, boolean>;
 
 export interface WeekOverride {

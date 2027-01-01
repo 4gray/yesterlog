@@ -1,4 +1,4 @@
-import { PanResponder, Scroll, signal, Text, View, type ScrollRef, type ViewRef } from "nsh";
+import { computed, effect, keyboardFrame, PanResponder, Scroll, signal, Text, untracked, View, type ScrollRef, type ViewRef } from "nsh";
 import { Input } from "nsh/base";
 import { Haptics } from "nsh/mobile";
 import closeIcon from "../assets/close.svg";
@@ -18,6 +18,8 @@ const EDGE = 24;
 const SCROLL_STEP = 1.5;
 const CHOICES = [30, 60, 90, 120];
 
+/** The keyboard is only for the note. */
+const isWriting = () => keyboardFrame().height > 0;
 const toY = (minutes: number) => PAD + (minutes * HOUR) / 60;
 
 const Timeline = (props: { value: Draft; onSlot: (slot: Slot) => void }) => {
@@ -26,6 +28,14 @@ const Timeline = (props: { value: Draft; onSlot: (slot: Slot) => void }) => {
   let frame: ViewRef | undefined;
   let offset = Math.max(0, toY(props.value.slot.start) - 110);
   let box = { top: 0, height: 0 };
+
+  // Little of the timeline is left above the keyboard: show the entry in it.
+  const isShort = computed(isWriting);
+  effect(() => {
+    if (!isShort()) return;
+    offset = Math.max(0, toY(untracked(() => props.value.slot.start)) - 14);
+    scroller?.scrollTo({ y: offset, animated: true });
+  });
 
   const others = () => store().dayBlocks(props.value.dateKey).filter((block) => block.id !== props.value.editing?.id);
 
@@ -87,7 +97,7 @@ const Timeline = (props: { value: Draft; onSlot: (slot: Slot) => void }) => {
   const slot = () => props.value.slot;
 
   return (
-    <View ref={(view) => (frame = view)} style={{ flex: 1, minHeight: 120, borderTopWidth: 1, borderColor: color.line }}>
+    <View ref={(view) => (frame = view)} style={{ flex: 1, borderTopWidth: 1, borderColor: color.line }}>
       <Scroll
         ref={(scroll) => (scroller = scroll)}
         testID="timeline"
@@ -215,7 +225,7 @@ export const Log = () => {
   const isEdit = () => Boolean(value().editing);
   return (
     <View style={{ ...page, paddingBottom: "env(keyboard-inset-height)" }}>
-      <View style={{ flex: 1, paddingTop: 8, paddingHorizontal: 20, paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)" }}>
+      <View style={{ flex: 1, paddingTop: 8, paddingHorizontal: 20, paddingBottom: isWriting() ? 12 : "calc(env(safe-area-inset-bottom) + 12px)" }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginRight: -10 }}>
           <Text role="header" style={{ fontSize: 21, fontWeight: "600", color: color.strong }}>{isEdit() ? "Change entry" : "Log time"}</Text>
           <View style={{ flexDirection: "row" }}>
@@ -248,7 +258,8 @@ export const Log = () => {
           <Text testID="length" style={{ fontSize: 30, fontWeight: "600", letterSpacing: -0.3, color: color.strong, fontVariant: ["tabular-nums"] }}>{duration(value().slot.length)}</Text>
           <Text testID="span" style={{ fontSize: 17, fontWeight: "500", color: color.text, fontVariant: ["tabular-nums"] }}>{span(value().slot.start, value().slot.length)}</Text>
         </View>
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+        {/* Gives the timeline their room while the note is written. */}
+        <View style={{ display: isWriting() ? "none" : "flex", flexDirection: "row", gap: 8, marginTop: 8 }}>
           <Each of={CHOICES}>
             {(length) => {
               const isOn = () => value().slot.length === length();

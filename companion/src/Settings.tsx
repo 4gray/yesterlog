@@ -3,6 +3,7 @@ import { Input } from "nsh/base";
 import closeIcon from "../assets/close.svg";
 import { demoOnline, isDemo, isLoginKept, leaveJira, nav, signIn, store } from "./app";
 import { color, Heading, IconButton, Notice, page, Pill, TextButton } from "./ui";
+import { hasVault } from "./vault";
 
 const field = {
   height: 48,
@@ -23,7 +24,10 @@ export const Settings = () => {
   const problem = signal("");
   const isTyping = signal(false);
 
+  const isComplete = () => Boolean(site() && email() && token());
+
   const connect = async () => {
+    if (isBusy() || !isComplete()) return;
     isBusy.set(true);
     problem.set("");
     try {
@@ -87,17 +91,18 @@ export const Settings = () => {
           <View style={{ gap: 10 }}>
             <Input accessibilityLabel="Jira site" value={site()} onChange={({ value }) => site.set(value)} placeholder="company.atlassian.net" keyboardType="url" autoCapitalize="none" autoCorrect={false} style={field} />
             <Input accessibilityLabel="Email" value={email()} onChange={({ value }) => email.set(value)} placeholder="Email" keyboardType="email-address" autoComplete="email" autoCapitalize="none" autoCorrect={false} style={field} />
-            <Input accessibilityLabel="API token" value={token()} onChange={({ value }) => token.set(value)} placeholder="API token" masked autoCapitalize="none" autoCorrect={false} style={field} />
+            {/* As a one-time code, or iOS offers to save the token in Passwords, which syncs. */}
+            <Input accessibilityLabel="API token" value={token()} onChange={({ value }) => token.set(value)} placeholder="API token" masked autoComplete="one-time-code" returnKeyType="go" onSubmit={() => void connect()} autoCapitalize="none" autoCorrect={false} style={field} />
             <Text style={{ fontSize: 13.5, color: color.muted, paddingHorizontal: 2 }}>
-              {platform.os === "ios"
-                ? "The token is kept in this phone's Keychain and goes only to your Jira."
+              {hasVault
+                ? "The token is kept encrypted on this phone and goes only to your Jira."
                 : "The token goes only to your Jira. It is not stored, so the app asks again after a restart."}
             </Text>
             <If when={problem()}>
               <Text style={{ fontSize: 13.5, color: color.owed, paddingHorizontal: 2 }}>{problem()}</Text>
             </If>
             <View style={{ flexDirection: "row" }}>
-              <Pill strong label={isBusy() ? "Connecting…" : "Connect"} disabled={isBusy() || !site() || !email() || !token()} onPress={() => void connect()} />
+              <Pill strong label={isBusy() ? "Connecting…" : "Connect"} disabled={isBusy() || !isComplete()} onPress={() => void connect()} />
             </View>
           </View>
           </If>

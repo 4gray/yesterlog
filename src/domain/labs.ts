@@ -38,16 +38,22 @@ export const LABS_FEATURES: LabsFeatureMeta[] = [
     id: "insightReports",
     label: "Focus & composition reports",
     description: "Deep-work share, context switches, and meetings versus ticket work."
+  },
+  {
+    id: "phone",
+    label: "Phone companion",
+    description: "Connect the Yesterlog phone app under Settings › Phone. The app is in early testing."
   }
 ];
 
-/** Every feature on: settings saved before Labs existed, old backups, the demo. */
+/** Every feature on. */
 export const ALL_LABS_ON: LabsSettings = {
   reconstruct: true,
   codeReview: true,
   reports: true,
   recap: true,
-  insightReports: true
+  insightReports: true,
+  phone: true
 };
 
 /** A fresh install starts focused on time logging: Today, Week, Month, Reconstruct, Tickets. */
@@ -56,11 +62,19 @@ export const DEFAULT_LABS: LabsSettings = {
   codeReview: false,
   reports: false,
   recap: false,
-  insightReports: false
+  insightReports: false,
+  phone: false
 };
 
-export const resolveLabs = (settings: Pick<AppSettings, "labs">): LabsSettings =>
-  settings.labs ? { ...ALL_LABS_ON, ...settings.labs } : ALL_LABS_ON;
+/**
+ * Settings saved before Labs existed keep everything they already had. The
+ * phone hands out the Jira login, so it stays off until someone turns it on.
+ */
+export const resolveLabs = (settings: Pick<AppSettings, "labs">): LabsSettings => ({
+  ...ALL_LABS_ON,
+  phone: false,
+  ...settings.labs
+});
 
 type GatedView = "recon" | "review" | "reports" | "recap";
 type GatedReportTab = "composition" | "focus";

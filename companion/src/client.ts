@@ -1,5 +1,5 @@
 import type { Pending, Entry, Remote } from "./outbox";
-import type { Ticket } from "./search";
+import type { Ticket } from "./ticketSearch";
 
 export interface Suggestion {
   key: string;

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "nsh/test";
 import { deliver, withRecentlySent, type Entry, type Pending, type Remote } from "./outbox";
-import { parseQuery, rankTickets, ticketJql, type Ticket } from "./search";
+import { parseQuery, rankTickets, ticketJql, type Ticket } from "./ticketSearch";
 import { dragSlot, overlapping, suggestSlot } from "./timeline";
 import { createVault } from "./vault";
 

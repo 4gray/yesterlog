@@ -25,7 +25,7 @@ const formatTime = (time: number) =>
   new Intl.DateTimeFormat(APP_LOCALE, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(time);
 
 const RESULT: Partial<Record<PhonePairingState["status"], (device: string) => { title: string; detail: string }>> = {
-  sent: (device) => ({ title: `Sent to ${device}`, detail: "Waiting for the phone to sign in to Jira." }),
+  sent: (device) => ({ title: `Sent to ${device}`, detail: "The phone is signing in to Jira and shows the result." }),
   connected: (device) => ({ title: `${device} is connected`, detail: "It talks to Jira directly from now on." }),
   rejected: (device) => ({ title: `Jira did not accept the token on ${device}`, detail: "Check the token above, then show a new code." }),
   blocked: () => ({ title: "Five wrong keys", detail: "The code no longer works. Show a new one to try again." }),

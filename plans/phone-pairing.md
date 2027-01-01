@@ -11,22 +11,24 @@ Connect the phone companion without typing a Jira token on the phone: scan a cod
 - **Encrypted HTTP.** The phone runtime cannot open raw sockets to an address it learns at run time, so messages are sealed with X25519, HKDF and AES-GCM and sent over plain HTTP.
 - **The key appears after the scan**, so a code on a shared screen does not show it.
 - **Optional token for the phone**, so a lost phone can be revoked alone.
-- **Hidden in released builds** (`IS_PHONE_OFFERED` in `SettingsView.tsx`) until the phone app is published.
+- **Off by default**: the section shows after turning on "Phone companion" in Settings › Labs, until the phone app is published.
 
 ## Files
 
 - `shared/phonePairing.ts`: messages, code format, encryption.
 - `electron/phonePairing.ts`: the listener; `src/components/PhonePairing.tsx`: Settings › Phone.
-- `companion/src/pairing.ts`, `Scan.tsx`, `EnterKey.tsx`, `vault.ts`; `companion/ext/companion-vault`: Keychain access.
+- `companion/src/pairing.ts`, `Scan.tsx`, `EnterKey.tsx`, `vault.ts`; `companion/ext/companion-vault`: Keychain and Keystore access.
 - `companion/scanner/`: the camera page, built into `companion/src/scannerPage.ts`.
 
 ## Verification
 
 - `npm run test`, `npm run build`, `nsh test companion`.
 - Desktop window and phone app together over the network, with a photographed code (done on Linux with a simulated camera).
+- iPhone 18 Pro simulator (iOS 27.2): all screens, dragging, pairing by link, a wrong key, and the Keychain across a restart.
 
 ## Open
 
-- iPhone: camera, local network prompt, Keychain, real Jira login.
-- Android: keep the login in the Keystore.
+- A real iPhone: camera, local network prompt, real Jira login.
+- Before publishing: `nsh package` signs with the wildcard Keychain group of the profile (`<team>.*`), so other apps of the same team could read the login. Name the app's own group in `ios.entitlements`.
+- Android: first run on an emulator and a phone, including the Keystore.
 - Firewall prompts on macOS and Windows.

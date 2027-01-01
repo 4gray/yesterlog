@@ -1,6 +1,6 @@
 [package]
 name = "companion-vault"
-description = "Keeps the companion's Jira login in the iOS Keychain."
+description = "Keeps the companion's Jira login in the iOS Keychain or under an Android Keystore key."
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -10,3 +10,7 @@ nsh-core = "0.12"
 
 [target.'cfg(target_os = "ios")'.dependencies]
 security-framework = "3"
+
+[target.'cfg(target_os = "android")'.dependencies]
+ndk-context = "0.1.1"
+nsh = { package = "nsh-platform-android", version = "0.12", default-features = false }

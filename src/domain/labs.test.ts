@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { ALL_LABS_ON, DEFAULT_LABS, isReportTabEnabled, isViewEnabled, resolveLabs } from "./labs";
 
 describe("Labs", () => {
-  it("treats settings without Labs flags as everything on", () => {
-    expect(resolveLabs({})).toEqual(ALL_LABS_ON);
-    expect(resolveLabs({ labs: { recap: false } })).toEqual({ ...ALL_LABS_ON, recap: false });
+  it("keeps everything on for settings without Labs flags, except the phone", () => {
+    expect(resolveLabs({})).toEqual({ ...ALL_LABS_ON, phone: false });
+    expect(resolveLabs({ labs: { recap: false } })).toEqual({ ...ALL_LABS_ON, recap: false, phone: false });
+    expect(resolveLabs({ labs: { phone: true } }).phone).toBe(true);
   });
 
   it("starts a fresh install focused on time logging", () => {
@@ -13,7 +14,8 @@ describe("Labs", () => {
       codeReview: false,
       reports: false,
       recap: false,
-      insightReports: false
+      insightReports: false,
+      phone: false
     });
   });
 

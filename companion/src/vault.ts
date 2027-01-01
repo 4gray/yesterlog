@@ -1,6 +1,7 @@
 import { platform, Storage } from "nsh";
 import type { SavedLogin } from "./jira";
 
+/** The system's store for secrets. */
 export interface Keychain {
   read(): Promise<string | null | undefined>;
   write(text: string): Promise<void>;
@@ -30,16 +31,16 @@ export const createVault = (keychain: Keychain, marks: Pick<typeof Storage, "get
   }
 });
 
-/**
- * The login in the iOS Keychain. Android has no store for it yet: there it
- * lives in memory and the app asks again after a restart.
- */
+/** iOS keeps the login in the Keychain, Android under a Keystore key. A browser has neither. */
+export const hasVault = platform.os === "ios" || platform.os === "android";
+
+/** Without a vault the login lives in memory and the app asks again after a restart. */
 export const openVault = async () => {
-  if (platform.os !== "ios") return undefined;
+  if (!hasVault) return undefined;
   try {
     return createVault((await import("companion-vault")).Vault);
   } catch (error) {
-    console.warn("no keychain", error);
+    console.warn("no store for the login", error);
     return undefined;
   }
 };
