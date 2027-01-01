@@ -1,4 +1,4 @@
-import { batch, platform, signal } from "nsh";
+import { batch, LayoutAnimation, platform, signal } from "nsh";
 import { createNavStack } from "nsh/base";
 import type { Client, Suggestion } from "./client";
 import { createDemo } from "./demo";
@@ -96,15 +96,20 @@ export const logNow = async (ticket: { key: string; title: string }, dateKey: st
   });
 };
 
-export const dismiss = async (item: Suggestion) => {
+export const dismiss = (item: Suggestion) => {
   const current = store();
-  const restore = await current.dismiss(item);
-  current.done.set({
-    title: `Dismissed ${item.key}`,
-    detail: item.dateKey === current.todayKey() ? "Not suggested again today." : "Not suggested again for this day.",
-    undo: async () => {
-      current.done.set(undefined);
-      await restore();
-    }
+  LayoutAnimation.easeInEaseOut();
+  batch(() => {
+    const restore = current.dismiss(item);
+    current.done.set({
+      title: `Dismissed ${item.key}`,
+      detail: item.dateKey === current.todayKey() ? "Not suggested again today." : "Not suggested again for this day.",
+      undo: async () => {
+        batch(() => {
+          current.done.set(undefined);
+          restore();
+        });
+      }
+    });
   });
 };

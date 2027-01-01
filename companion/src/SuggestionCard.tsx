@@ -1,4 +1,4 @@
-import { createAnimatedValue, LayoutAnimation, Text, View, windowSize } from "nsh";
+import { createAnimatedValue, signal, Text, View, windowSize } from "nsh";
 import { dismiss, logNow } from "./app";
 import type { Suggestion } from "./client";
 import { color } from "./theme";
@@ -12,28 +12,33 @@ const ACTIONS = [{ name: "dismiss", label: "Dismiss suggestion" }];
 /** A suggestion to log in one tap, or to swipe away to either side. */
 export const SuggestionCard = (props: { item: Suggestion }) => {
   const x = createAnimatedValue(0);
+  /** The words behind the card are gone before it is, or they would fade out over its neighbours. */
+  const isHeld = signal(false);
   let isLeaving = false;
   const leave = () => {
     isLeaving = true;
-    LayoutAnimation.easeInEaseOut();
-    void dismiss(props.item);
+    isHeld.set(false);
+    dismiss(props.item);
   };
   const settle = (end: { value?: { x?: number }; velocity: { x: number }; cancelled?: boolean }) => {
     if (isLeaving) return;
     const reached = end.cancelled ? 0 : (end.value?.x ?? 0) + end.velocity.x * 0.1;
-    if (Math.abs(reached) < AWAY) return void x.spring(0, { velocity: end.velocity.x });
+    if (Math.abs(reached) < AWAY) return void x.spring(0, { velocity: end.velocity.x }).then(({ finished }) => finished && !isLeaving && isHeld.set(false));
     isLeaving = true;
     void x.timing(Math.sign(reached) * windowSize().width, { duration: 180, easing: "easeOut" }).then(leave);
   };
   return (
     <View>
-      <View style={{ position: "absolute", left: 16, right: 16, top: 0, bottom: 0, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }} accessibilityElementsHidden>
-        <Text style={{ fontSize: 14, fontWeight: "600", color: color.muted }}>Dismiss</Text>
-        <Text style={{ fontSize: 14, fontWeight: "600", color: color.muted }}>Dismiss</Text>
-      </View>
+      <If when={isHeld()}>
+        <View accessibilityElementsHidden style={{ position: "absolute", left: 16, right: 16, top: 0, bottom: 0, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Text style={{ fontSize: 14, fontWeight: "600", color: color.muted }}>Dismiss</Text>
+          <Text style={{ fontSize: 14, fontWeight: "600", color: color.muted }}>Dismiss</Text>
+        </View>
+      </If>
       <View
         testID={`suggestion:${props.item.key}`}
         pan={{ x }}
+        onPanStart={() => isHeld.set(true)}
         onPanEnd={settle}
         style={{ gap: 10, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 16, backgroundColor: color.card, boxShadow: color.shadow, translate: [x, 0] }}
       >

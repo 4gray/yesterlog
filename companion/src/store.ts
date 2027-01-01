@@ -232,22 +232,21 @@ export const createStore = (client: Client, scope: string) => {
 
   const setDismissed = (next: string[]) => {
     dismissed.set(next);
-    return Storage.setItem(dismissedKey, JSON.stringify(next));
+    Storage.setItem(dismissedKey, JSON.stringify(next)).catch((error) => console.warn("dismissed", error));
   };
 
-  /** Resolves with the way back. */
-  const dismiss = async (item: Suggestion) => {
-    await ready;
+  /** At once, so the list and the notice change in one step. Returns the way back. */
+  const dismiss = (item: Suggestion) => {
     const id = `${item.dateKey}:${item.key}`;
     // Only this week's days are ever suggested, so older ones can go.
     const oldest = shiftDay(todayKey(), -7);
-    await setDismissed([...dismissed().filter((other) => other !== id && other >= oldest), id]);
-    return async () => {
+    setDismissed([...dismissed().filter((other) => other !== id && other >= oldest), id]);
+    return () => {
       // A refresh in between has left it out.
       if (!suggestions().some(({ key, dateKey }) => key === item.key && dateKey === item.dateKey)) {
         suggestions.update((all) => [...all, item].sort((a, b) => a.start - b.start));
       }
-      await setDismissed(dismissed().filter((other) => other !== id));
+      setDismissed(dismissed().filter((other) => other !== id));
     };
   };
 
