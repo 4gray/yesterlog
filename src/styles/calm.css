@@ -41,6 +41,45 @@
   color: var(--blue);
 }
 
+/*
+ * Collapsed: the rail is as wide as the macOS window buttons (they end at 72px),
+ * so the sheet starts to the right of them, and every item is a 44px square.
+ */
+@media (min-width: 701px) {
+  .sidebar.collapsed {
+    width: 84px;
+  }
+
+  .sidebar.collapsed .nav-item,
+  .sidebar.collapsed .sb-synced {
+    width: 44px;
+    height: 44px;
+    margin-inline: 8px;
+    padding: 0 12px;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .sidebar.collapsed .nav-item svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .sidebar.collapsed .nav-item {
+    border-radius: var(--radius-lg);
+  }
+
+  .sidebar.collapsed .sb-sync-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .sidebar.collapsed .sb-sync-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
 @media (max-width: 700px) {
   .main-area {
     margin: 0;
@@ -1058,10 +1097,36 @@
   box-shadow: var(--ring-card);
 }
 
+.touched-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.touched-line .ticket-key-inline,
+.touched-line > .touched-key {
+  flex: none;
+}
+
 .touched-meta {
-  margin-top: 2px;
+  min-width: 0;
+  margin-top: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-sans);
   font-size: 12px;
+}
+
+.touched-title {
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
 }
 
 .touched-add {
@@ -1174,15 +1239,31 @@
   box-shadow: none;
 }
 
-.cal-block--recurring-pending {
-  border: 1px dashed var(--purple);
+/* Time that is only proposed: a quiet dash around an almost empty block, so it
+   never looks logged and never outshines what is. The fill is opaque because a
+   planned meeting can lie over a logged block. */
+.cal-block--recurring-pending,
+.cal-block--ghost,
+.cal--embedded .cal-block--ghost {
+  --proposed: var(--blue);
+  border: 1px dashed color-mix(in srgb, var(--proposed) 42%, transparent);
+  background: color-mix(in srgb, var(--proposed) 5%, var(--bg));
   box-shadow: none;
 }
 
+.cal-block--recurring-pending {
+  --proposed: var(--purple);
+}
+
 .cal-block--ghost {
-  border: 1px dashed var(--border-strong);
   border-radius: var(--radius-md);
-  box-shadow: none;
+}
+
+.cal-block--recurring-pending:hover,
+.cal-block--ghost:hover,
+.cal--embedded .cal-block--ghost:hover {
+  border-color: color-mix(in srgb, var(--proposed) 75%, transparent);
+  background: color-mix(in srgb, var(--proposed) 12%, var(--bg));
 }
 
 .cal-block--draft {
@@ -1890,4 +1971,115 @@
   color: var(--blue);
   font-family: var(--font-sans);
   font-weight: 600;
+}
+
+/* ---------------------------- ticket preview ---------------------------- */
+/* One card for calendar blocks, suggestions and ticket rows (TicketPreview). */
+.ticket-preview {
+  width: 320px;
+  max-width: calc(100vw - 20px);
+  padding: 14px 16px 15px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ticket-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ticket-preview-key {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--blue-soft);
+}
+
+.ticket-preview-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--control);
+  font-size: 11.5px;
+  color: var(--text-strong);
+}
+
+.ticket-preview-duration {
+  margin-left: auto;
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-bright);
+}
+
+.ticket-preview-title {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-bright);
+  overflow-wrap: anywhere;
+}
+
+/* Without a ticket key the title shares the first line with the duration. */
+.ticket-preview-head .ticket-preview-title {
+  min-width: 0;
+  margin-top: 0;
+}
+
+.ticket-preview-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.ticket-preview-note,
+.ticket-preview-description {
+  display: -webkit-box;
+  margin: 10px 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.ticket-preview-note {
+  -webkit-line-clamp: 3;
+  color: var(--text);
+}
+
+.ticket-preview-description {
+  -webkit-line-clamp: 5;
+  color: var(--muted);
+  white-space: pre-line;
+}
+
+.ticket-preview-loading {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ticket-preview-loading span {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--control);
+}
+
+.ticket-preview-loading span:last-child {
+  width: 65%;
+}
+
+.ticket-preview-hint {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
 }

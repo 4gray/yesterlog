@@ -726,6 +726,18 @@ describe("fetchJiraIssueDetails", () => {
     vi.unstubAllGlobals();
   });
 
+  it("reads only the issue when the caller does not need logged time", async () => {
+    const fetchMock = vi.fn(async (_url: string | URL | Request) =>
+      jsonResponse({ id: "10001", key: "OPS-77", fields: { summary: "Pair on incident review notes" } })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchJiraIssueDetails({ settings, issueKey: "OPS-77", withoutWorklogs: true });
+
+    expect(fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual(["/rest/api/3/issue/OPS-77"]);
+    expect(result).toMatchObject({ summary: "Pair on incident review notes", myWorklogCount: 0 });
+  });
+
   it("requests Jira issue basics and sums only the current user's worklogs", async () => {
     const fetchMock = vi.fn(async (url: string | URL | Request) => {
       const requestedUrl = new URL(String(url));

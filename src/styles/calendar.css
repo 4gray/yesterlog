@@ -161,15 +161,10 @@
   font-weight: 600;
 }
 
-/* Pending recurring — a scheduled ritual you haven't confirmed yet. Dashed + translucent
-   so it reads as a suggestion, sits behind committed blocks (earlier in the DOM), and
-   click-to-confirms. The ↻ marks it as recurring; a corner ✗ skips it for the day. */
+/* Pending recurring — a scheduled ritual you haven't confirmed yet. Click to
+   confirm; a corner ✗ skips it for the day, and the ↻ marks it as recurring. calm.css
+   draws it, together with the ghost blocks, as proposed time. */
 .cal-block--recurring-pending {
-  border: 1px dashed var(--purple);
-  /* Opaque tinted card: overlays the committed lane so it stays visible even when a
-     worklog shares its slot, and reads as its own suggestion rather than jumbling with
-     the block underneath. */
-  background: color-mix(in srgb, var(--purple) 16%, var(--bg));
   color: var(--dim);
   cursor: pointer;
 }
@@ -181,10 +176,6 @@
   content: " ↻";
   color: var(--purple);
   font-weight: 600;
-}
-.cal-block--recurring-pending:hover {
-  background: color-mix(in srgb, var(--purple) 16%, transparent);
-  border-style: solid;
 }
 .cal-pending-skip {
   position: absolute;
@@ -216,25 +207,9 @@
 
 /* Ghost layer — detected-but-unlogged activity, click to promote to a worklog. */
 .cal-block--ghost {
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
   color: var(--dim);
   z-index: 3;
   cursor: pointer;
-}
-
-/* Week suggestions sit alone in free time, so they can be see-through. */
-.cal--embedded .cal-block--ghost {
-  background: color-mix(in srgb, var(--blue) 8%, transparent);
-}
-
-.cal-block--ghost.is-confidence-high {
-  border-color: var(--blue);
-}
-
-.cal-block--ghost.is-confidence-low {
-  border-style: dotted;
 }
 
 .cal-block--ghost .cal-block-title {
@@ -257,11 +232,6 @@
   opacity: 0;
   transition: opacity 120ms ease;
   padding-left: 6px;
-  background: var(--bg-raised);
-}
-
-.cal-block--ghost:hover {
-  border-color: var(--blue);
   background: var(--bg-raised);
 }
 
@@ -355,9 +325,9 @@
   top: 0;
   height: 100%;
 }
+/* No room for "+ log" beside the duration; the preview card says what a click does. */
 .cal-block.is-tiny.cal-block--ghost::after {
-  top: 0;
-  line-height: 1.1;
+  display: none;
 }
 
 .cal-block.is-draggable {
@@ -596,7 +566,7 @@ body.cal-duplicating .cal-block.is-dragging {
 }
 
 .cal-block.is-duplicate-preview {
-  border-style: dashed;
+  border: 1px dashed var(--border-strong);
 }
 
 .cal-block-allocation.is-book {

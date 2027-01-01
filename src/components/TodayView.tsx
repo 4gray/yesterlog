@@ -25,9 +25,10 @@ import { DayRing } from "./DayRing";
 import { RecapCard } from "./RecapCard";
 import { TimeSplit } from "./TimeSplit";
 import { TicketKeyLink } from "./TicketKeyLink";
+import { useTicketPreview } from "./TicketPreview";
 import { DayCalendar } from "./DayCalendar";
 import { EmptyState } from "./EmptyState";
-import { ghostPrefill } from "./ghostPrefill";
+import { CONFIDENCE_LABEL, ghostPrefill } from "./ghostPrefill";
 import type { AddTimePrefill } from "./AddTimeModal";
 import { ActiveWorkDock } from "./ActiveWorkDock";
 import { useActiveWorkDock } from "./useActiveWorkDock";
@@ -104,6 +105,7 @@ export const TodayView = ({
 }: TodayViewProps) => {
   // Memoized so the ghosts array keeps its identity across unrelated re-renders — a fresh
   // array would defeat DayCalendar's `layoutColumns` memo keyed on it.
+  const cardProps = useTicketPreview();
   const nowMin = Math.floor(minutesFromMidnight(date) / 5) * 5;
   const suggestionsEnabled = settings.suggestionsEnabled ?? true;
   const ghosts = useMemo(
@@ -243,10 +245,24 @@ export const TodayView = ({
               <div className="rail-label">Suggested, no free time</div>
               <div>
                 {unplaced.map(({ id, startMin, signal }) => (
-                  <div className="touched" key={id} title={signal!.sub}>
+                  <div
+                    className="touched"
+                    key={id}
+                    {...cardProps({
+                      issueKey: signal!.key || undefined,
+                      title: signal!.title,
+                      duration: `~${formatClock(signal!.durationMinutes * 60)}`,
+                      meta: `Suggested, ${CONFIDENCE_LABEL[signal!.confidence]}`,
+                      note: signal!.sub,
+                      side: "left"
+                    })}
+                  >
                     <div className="touched-main">
-                      <span className="touched-key">{signal!.key || signal!.title}</span>
-                      <div className="touched-meta">~{formatClock(signal!.durationMinutes * 60)}</div>
+                      <div className="touched-line">
+                        {signal!.key && <span className="touched-key">{signal!.key}</span>}
+                        <span className="touched-meta">~{formatClock(signal!.durationMinutes * 60)}</span>
+                      </div>
+                      <div className="touched-title">{signal!.title}</div>
                     </div>
                     <button
                       type="button"
@@ -267,16 +283,23 @@ export const TodayView = ({
               <EmptyState compact title="Everything assigned is logged." />
             ) : (
               touchedNotLogged.slice(0, 4).map((ticket) => (
-                <div className="touched" key={ticket.key}>
+                <div
+                  className="touched"
+                  key={ticket.key}
+                  {...cardProps({ issueKey: ticket.key, title: ticket.summary, statusName: ticket.statusName, side: "left" })}
+                >
                   <div className="touched-main">
-                    <TicketKeyLink
-                      issueKey={ticket.key}
-                      url={ticket.url}
-                      issueType={ticket.issueType}
-                      epic={ticket.epic}
-                      keyClassName={`touched-key ${ticket.projectKey === "YLOG" ? "" : "is-amber"}`}
-                    />
-                    <div className="touched-meta">{ticket.statusName}</div>
+                    <div className="touched-line">
+                      <TicketKeyLink
+                        issueKey={ticket.key}
+                        url={ticket.url}
+                        issueType={ticket.issueType}
+                        epic={ticket.epic}
+                        keyClassName={`touched-key ${ticket.projectKey === "YLOG" ? "" : "is-amber"}`}
+                      />
+                      <span className="touched-meta">{ticket.statusName}</span>
+                    </div>
+                    <div className="touched-title">{ticket.summary}</div>
                   </div>
                   <button
                     type="button"

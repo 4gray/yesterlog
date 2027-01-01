@@ -242,7 +242,7 @@ A warm, low-chroma neutral ladder with a handful of accents that each carry one 
 
 ## Layout
 
-A fixed 196px sidebar (`sidebar-sepia`, hairline right border, collapsing to a 53px icon rail) beside a single scrolling main view. The week view opens with the compact toolbar (see Components); the other views still use the taller headers described here until they are migrated. Each view opens with a header padded by `--header-pad-x` (48px, tightening to 28px under ~1200px on dense views) and separated from content by a `rule-line` border; header controls sit right-aligned and wrap under the figure when space runs out.
+A fixed 196px sidebar (`sidebar-sepia`, hairline right border, collapsing to an 84px icon rail as wide as the macOS window buttons) beside a single scrolling main view. The week view opens with the compact toolbar (see Components); the other views still use the taller headers described here until they are migrated. Each view opens with a header padded by `--header-pad-x` (48px, tightening to 28px under ~1200px on dense views) and separated from content by a `rule-line` border; header controls sit right-aligned and wrap under the figure when space runs out.
 
 Spacing follows the 4px-based scale `--space-1…8` (4, 8, 12, 16, 24, 32, 48, 64). New and edited rules use it; older literal values are not rewritten retroactively. Settings panels stack with 18px gaps and are separated by a 28px top pad plus a hairline.
 
@@ -262,7 +262,7 @@ Flat by default. Depth comes from tonal steps (canvas → raised → card → ac
 
 ## Shapes
 
-Text buttons are pills and icon buttons are round; everything else is gently rounded. Radii come only from the scale: `xs` 4px (chips, micro elements), `sm` 6px (icon buttons, segments, menu items), `md` 8px (buttons, inputs, nav items, menus), `lg` 10px (large buttons, framed empty states), `xl` 14px (modals), `2xl` 20px (large sheets), `pill` for switches. 2–3px micro-bars stay literal. Borders are 1px; dashed borders mean "empty slot".
+Text buttons are pills and icon buttons are round; everything else is gently rounded. Radii come only from the scale: `xs` 4px (chips, micro elements), `sm` 6px (icon buttons, segments, menu items), `md` 8px (buttons, inputs, nav items, menus), `lg` 10px (large buttons, framed empty states), `xl` 14px (modals), `2xl` 20px (large sheets), `pill` for switches. 2–3px micro-bars stay literal. Borders are 1px; a dashed border means an empty slot, or time that is proposed and not logged.
 
 The diagonal hatch (`--local-hatch`, amber stripes at 115°) is the one recurring pattern. It always means "logged locally, not yet in Jira".
 
@@ -285,7 +285,7 @@ One `Button` component (`src/components/Button.tsx`) with four variants, three s
 - **Settings fields autosave**; there is no Save button, only a quiet "Changes save automatically" / "Saving…" status.
 
 ### Navigation
-- **Sidebar:** 196px, 32px rows, `sm` radius, 13px/500 labels with a leading 16px icon and the row's ⌘-number in mono at the end. Idle `text-muted`; hover `hover-sepia` + `text-strong`; active `active-sepia` + `text-bright` at 600. Collapsed, only the icons remain, each with a side tooltip. The last row is the sync status and doubles as "Sync now". No badges or counters. Reports, Review and Recap are Labs features and stay out of a fresh install's sidebar.
+- **Sidebar:** 196px, 32px rows, `sm` radius, 13px/500 labels with a leading 16px icon and the row's ⌘-number in mono at the end. Idle `text-muted`; hover `hover-sepia` + `text-strong`; active `active-sepia` + `text-bright` at 600. Collapsed, only the 20px icons remain in 44px squares, each with a side tooltip. The last row is the sync status and doubles as "Sync now". No badges or counters. Reports, Review and Recap are Labs features and stay out of a fresh install's sidebar.
 - **Tabs (`ViewTabs`):** a segmented track above the page head, the same control as any other single choice.
 
 ### Segmented control and Switch
@@ -298,6 +298,8 @@ One row (`src/styles/toolbar.css`, restyled in `src/styles/calm.css`) with no ru
 ### Calm workspace
 The app has one style, calm workspace, in light and dark. Every view is a rounded sheet (`--bg`, `xl` radius, `--ring-sheet`) lying on the window (`--bg-sidebar`); the sidebar sits on the window with no border. Surfaces are separated by tone and air, not by rules. Resting cards get `--ring-card` instead of a border, and lift with `--shadow-card` on hover. `--bg-soft` is for quiet rows, trays and inset fields; `--bg-wash` is the accent diluted, used for today.
 
+**Preview card** (`TicketPreview`, on `HoverCard`): a short block or row shows its key and title; hovering for a moment, or focusing it, opens a 320px card beside it with the full title, time, note and the first lines of the Jira description. It is read-only and never a click target. Use it instead of a native `title` for anything that stands for a ticket, note or meeting.
+
 There is one accent, a muted sage. It lives on the `--blue` token (the name is historical) with `--accent-soft` behind accent text and `--on-accent` on solid fills. It marks the primary action, progress, focus and today. `--owed` is a warm rust and is only for time that still has to be logged or sent to Jira. Ticket colors appear as small round dots and as the color of the ticket key, never as fills.
 
 Primary actions and the search field are pills (17px radius on a 34px control). Figures use the normal width with tabular numerals.
@@ -306,9 +308,11 @@ Primary actions and the search field are pills (17px radius on a 34px control). 
 Same pattern as the week toolbar: a 44px ring, a 20px sentence-case title (weekday with the date beside it, or "June 2026"), and one 12.5px line of figures under it ("8h of 8h", then what is left; hours that still need a Jira ticket in `--owed`). No bottom border and no uppercase mono eyebrow. Month shows its two extra figures as small `--bg-soft` chips under the head. Month day cells are ring-edged cards: a gap day keeps a white card and shows its hours in `--owed`, today gets a 1.5px accent ring, upcoming days are flat `--bg-soft` cells, and weeks are separated by space, with a `--bg-wash` band behind the current week. Today timeline blocks are cards tinted by the kind of time; the rail uses soft cards and a round add button on `--accent-soft`.
 
 ### Suggestions and drag
-The timelines show at most one suggestion per ticket and day, as a dashed block at its true height; a quarter hour gets one small row (`.is-tiny`) and never grows over its neighbour. A suggestion with no free time near its activity stays off the timeline.
+The timelines show at most one suggestion per ticket and day, as a quiet dashed block at its true height; a quarter hour gets one small row (`.is-tiny`) and never grows over its neighbour. A suggestion with no free time near its activity stays off the timeline.
 
-A suggestion is an `--accent-soft` card without a border: sparkle and key, the title, one line of meta (time, duration, confidence) and a round accept button on the right. Low confidence is a paler wash, never a dotted border. While a dock card is dragged, its place in the tray stays as an outlined hole and the lifted copy is tilted 2 degrees. The week Timeline uses the Summary day heads and has no rules between columns.
+On a timeline, proposed time (suggestions and planned meetings that are not confirmed) has a 1px dash at 42% of its colour over an opaque 5% wash, stronger only on hover. The dash must stay fainter than any logged block. A solid outline or a plain tint reads as logged, so neither is used for proposed time.
+
+In the Week summary a suggestion is an `--accent-soft` card without a border: sparkle and key, the title, one line of meta (time, duration, confidence) and a round accept button on the right. Low confidence is a paler wash, never a dotted border. While a dock card is dragged, its place in the tray stays as an outlined hole and the lifted copy is tilted 2 degrees. The week Timeline uses the Summary day heads and has no rules between columns.
 
 ### Log time dialog
 Fields sit on `--bg-soft` with no border until focused. Choices (entry type, day, duration) are soft chips; the chosen one is solid accent, or a raised segment for the entry type. The right-hand pane is the day map: the day as it will be with this entry. Its head gives the range, then "logged → with this entry / target" over a two-tone bar. Existing entries are quiet cards; the new entry is the one solid accent block, dragged to move, with a short bar on each edge to resize. The footer has no fill: a text Cancel and one pill for the action.

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Tooltip } from "./Tooltip";
 import { Button } from "./Button";
+import { useTicketPreview } from "./TicketPreview";
 import { Check, Pencil, Repeat2, Trash2, X } from "lucide-react";
 import type { PendingRecurringOccurrence, RecurringEntry } from "../../shared/types";
 
@@ -130,6 +131,7 @@ interface RecurringEntryRowProps {
 }
 
 export const RecurringEntryRow = ({ entry, onSave, onDelete }: RecurringEntryRowProps) => {
+  const previewProps = useTicketPreview();
   const initialMinutes = Math.round(entry.timeSpentSeconds / 60);
   const [editing, setEditing] = useState(false);
   const [minutes, setMinutes] = useState(initialMinutes);
@@ -198,7 +200,15 @@ export const RecurringEntryRow = ({ entry, onSave, onDelete }: RecurringEntryRow
   }
 
   return (
-    <div className="day-note-row day-rec-entry">
+    <div
+      className="day-note-row day-rec-entry"
+      {...previewProps({
+        title: entry.title,
+        duration: formatWeekRecurringMinutes(initialMinutes),
+        meta: `${entry.localTime} · meeting, kept on this device`,
+        note: entry.note
+      })}
+    >
       <div className="day-log-head">
         <Repeat2 size={12} stroke="var(--dim)" strokeWidth={1.9} />
         <span className="local-note-label">Event</span>

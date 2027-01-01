@@ -10,7 +10,7 @@ interface HoverCardProps {
   /** Lets the anchor point at the card with aria-describedby. */
   id?: string;
   className?: string;
-  side?: "top" | "bottom";
+  side?: "top" | "bottom" | "left" | "right";
   sideOffset?: number;
   children: ReactNode;
 }
