@@ -19,7 +19,8 @@ export interface Client extends Remote {
   /** My worklogs of last week and this one. */
   entries(): Promise<Entry[]>;
   tickets(): Promise<Ticket[]>;
-  suggestions(entries: Entry[]): Promise<Suggestion[]>;
+  /** Dismissed tickets leave their time to other suggestions. */
+  suggestions(entries: Entry[], isDismissed: (dateKey: string, key: string) => boolean): Promise<Suggestion[]>;
   find(words: string[], projects: string[]): Promise<Ticket[]>;
   add(entry: Pending): Promise<string>;
   update(entry: Entry): Promise<void>;

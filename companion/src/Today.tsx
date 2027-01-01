@@ -3,12 +3,14 @@ import { addDays, fromLocalDateKey, SHORT_WEEKDAY_LABELS, startOfWeekMonday, toL
 import checkIcon from "../assets/check.svg";
 import cloudIcon from "../assets/cloud.svg";
 import gearIcon from "../assets/gear.svg";
+import refreshIcon from "../assets/refresh.svg";
 import plusIcon from "../assets/plus.svg";
 import searchIcon from "../assets/search.svg";
-import { draft, logNow, nav, selectedDay, store } from "./app";
+import { draft, nav, selectedDay, store } from "./app";
 import type { Block } from "./store";
 import { dayName, duration, span } from "./time";
-import { Heading, Icon, IconButton, Notice, page, Pill, TextButton, TicketKey } from "./ui";
+import { Heading, Icon, IconButton, Notice, page, TextButton, TicketKey } from "./ui";
+import { SuggestionCard } from "./SuggestionCard";
 import { color } from "./theme";
 
 const target = () => store().dayTarget;
@@ -170,26 +172,20 @@ export const Today = () => {
           </Text>
         </If>
 
-        <If when={suggestions().length > 0}>
-          <View style={{ marginTop: 18, gap: 8 }}>
-            <Heading>Suggested</Heading>
-            <Each of={suggestions()} key={(item) => item.key}>
-              {(item) => (
-                <View style={{ gap: 10, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 16, backgroundColor: color.card, boxShadow: color.shadow }}>
-                  <View style={{ gap: 4 }}>
-                    <TicketKey value={item().key} />
-                    <Text style={{ fontSize: 15, fontWeight: "500", color: color.strong, numberOfLines: 1 }}>{item().title}</Text>
-                  </View>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={{ fontSize: 13, color: color.muted, fontVariant: ["tabular-nums"] }}>{span(item().start, item().length)}</Text>
-                      <Text style={{ fontSize: 13, color: color.muted, numberOfLines: 1 }}>{item().reason}</Text>
-                    </View>
-                    <Pill label={`Log ${duration(item().length)}`} onPress={() => void logNow(item(), item().dateKey, item(), item().note)} />
-                  </View>
-                </View>
-              )}
-            </Each>
+        <If when={suggestions().length > 0 || day() === store().todayKey()}>
+          <View style={{ marginTop: 8, gap: 2 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginRight: -10 }}>
+              <Heading>Suggested</Heading>
+              <IconButton src={refreshIcon} label="Look for new suggestions" disabled={store().isLoading()} onPress={() => void store().refresh()} />
+            </View>
+            <View style={{ gap: 8 }}>
+              <Each of={suggestions()} key={(item) => item.key}>{(item) => <SuggestionCard item={item()} />}</Each>
+            </View>
+            <If when={suggestions().length === 0}>
+              <Text testID="nothing" style={{ paddingHorizontal: 2, fontSize: 15, color: color.muted }}>
+                {store().isLoading() ? "Looking in Jira…" : "Nothing right now. Suggestions come from your comments and changes in Jira."}
+              </Text>
+            </If>
           </View>
         </If>
 

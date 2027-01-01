@@ -122,14 +122,14 @@ export const createJira = (login: SavedLogin): Client => {
       return [...inProgress, ...touched, ...recentlyClosed].map(toTicket);
     },
 
-    async suggestions() {
+    async suggestions(_, isDismissed) {
       const now = new Date();
       const todayKey = toLocalDateKey(now);
       const activity: JiraActivitySyncResult = await syncJiraActivity(weekRequest(settings, startOfWeekMonday(now)));
       return previousDays(todayKey, 2).flatMap((dateKey): Suggestion[] => {
         const worklogs = raw.filter((worklog) => toLocalDateKey(new Date(worklog.started)) === dateKey);
         return buildDaySuggestions(
-          buildDaySignals(dateKey, undefined, activity),
+          buildDaySignals(dateKey, undefined, activity).filter(({ key }) => !key || !isDismissed(dateKey, key)),
           worklogs,
           buildCommittedItems(worklogs, []),
           dateKey === todayKey ? minuteOf(now) : undefined

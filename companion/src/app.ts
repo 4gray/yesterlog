@@ -1,6 +1,6 @@
 import { batch, platform, signal } from "nsh";
 import { createNavStack } from "nsh/base";
-import type { Client } from "./client";
+import type { Client, Suggestion } from "./client";
 import { createDemo } from "./demo";
 import { createJira, verifyLogin, type Login } from "./jira";
 import type { PairingCode } from "../../shared/phonePairing";
@@ -92,6 +92,19 @@ export const logNow = async (ticket: { key: string; title: string }, dateKey: st
     undo: async () => {
       current.done.set(undefined);
       await undo();
+    }
+  });
+};
+
+export const dismiss = async (item: Suggestion) => {
+  const current = store();
+  const restore = await current.dismiss(item);
+  current.done.set({
+    title: `Dismissed ${item.key}`,
+    detail: item.dateKey === current.todayKey() ? "Not suggested again today." : "Not suggested again for this day.",
+    undo: async () => {
+      current.done.set(undefined);
+      await restore();
     }
   });
 };
