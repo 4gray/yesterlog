@@ -38,6 +38,7 @@ const parseArgs = (argv) => {
     scale: 1,
     clip: undefined,
     headed: false,
+    whatsNew: false,
     baseUrl: undefined,
     reportTab: undefined,
     reviewTab: undefined
@@ -83,6 +84,8 @@ const parseArgs = (argv) => {
     } else if (arg === "--clip" && next) {
       options.clip = parseClip(next);
       index += 1;
+    } else if (arg === "--whats-new") {
+      options.whatsNew = true;
     } else if (arg === "--headed") {
       options.headed = true;
     } else if (arg === "--help" || arg === "-h") {
@@ -151,6 +154,7 @@ Options:
   --full-page           Capture full-page screenshots instead of the viewport
   --scale <1|2|3>       Device pixel ratio. Default: 1
   --clip <x,y,w,h>      Capture only this part of the viewport, in CSS pixels
+  --whats-new           Save the pictures of the newest What's new entry instead of views
   --headed              Show the browser while capturing
 `);
 };
@@ -346,6 +350,26 @@ const captureOne = async ({ browser, options, baseUrl, view, theme }) => {
   return filePath;
 };
 
+/** The pictures of the in-app "What's new", for release notes and the landing page. */
+const captureWhatsNew = async ({ browser, options, baseUrl, theme }) => {
+  const context = await browser.newContext({ deviceScaleFactor: 2, viewport: options.viewportSize });
+  const page = await context.newPage();
+  const params = new URLSearchParams({ demo: "1", view: "settings", theme, whatsNew: "all" });
+  await page.goto(`${baseUrl}/?${params}`, { waitUntil: "networkidle" });
+  await page.locator(".whats-new-items [data-picture]").first().waitFor({ timeout: 10000 });
+  await page.evaluate(() => document.fonts?.ready);
+
+  const written = [];
+  for (const picture of await page.locator(".whats-new-items [data-picture]").all()) {
+    const id = await picture.getAttribute("data-picture");
+    const filePath = path.join(options.outDir, `${theme}-whats-new-${id}.png`);
+    await writeFile(filePath, await sharp(await picture.screenshot()).png({ palette: true, quality: 90 }).toBuffer());
+    written.push(filePath);
+  }
+  await context.close();
+  return written;
+};
+
 const main = async () => {
   const options = parseArgs(process.argv.slice(2));
   await mkdir(options.outDir, { recursive: true });
@@ -365,6 +389,13 @@ const main = async () => {
     const written = [];
 
     for (const theme of options.themes) {
+      if (options.whatsNew) {
+        for (const filePath of await captureWhatsNew({ browser, options, baseUrl: server.baseUrl, theme })) {
+          written.push(filePath);
+          console.log(`Saved ${path.relative(repoRoot, filePath)}`);
+        }
+        continue;
+      }
       for (const view of options.views) {
         const filePath = await captureOne({ browser, options, baseUrl: server.baseUrl, view, theme });
         written.push(filePath);

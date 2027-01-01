@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Sidebar, type AppView, type ThemeMode } from "../components/Sidebar";
 import type { AppSyncState } from "./useSyncControls";
 
@@ -17,6 +17,7 @@ export interface AppShellFrameProps {
   onSync?: () => void;
   canSync?: boolean;
   hiddenViews?: ReadonlySet<AppView>;
+  phoneHint?: ComponentProps<typeof Sidebar>["phoneHint"];
 }
 
 export const AppShellFrame = ({
@@ -33,7 +34,8 @@ export const AppShellFrame = ({
   syncState,
   onSync,
   canSync,
-  hiddenViews
+  hiddenViews,
+  phoneHint
 }: AppShellFrameProps) => (
   <div
     className="app-shell"
@@ -53,6 +55,7 @@ export const AppShellFrame = ({
         onSync={onSync}
         canSync={canSync}
         hiddenViews={hiddenViews}
+        phoneHint={phoneHint}
       />
 
       {children}

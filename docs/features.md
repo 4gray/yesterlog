@@ -198,6 +198,7 @@ dark, or system appearance.
 - Native reminder notifications.
 - Sync, save, and update notifications.
 - In-app release notes and update handling.
+- A short, closable "What's new" card after an update; every version stays in Settings › About.
 - Remembered window position and size.
 - Portable full-data backup and restore, plus legacy CSV personal-note import.
 

@@ -5,12 +5,12 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
-  FileText,
   Loader2,
   Minus,
   Pencil,
   Plus,
   RefreshCw,
+  Sparkles,
   ShieldCheck,
   TestTube2,
   Trash2,
@@ -27,6 +27,7 @@ import type {
   WeekdayNumber
 } from "../../shared/types";
 import { ALL_LABS_ON, LABS_FEATURES } from "../domain/labs";
+import { PHONE_APP_PUBLISHED } from "../domain/phoneApp";
 import { DEFAULT_WORKING_DAYS, WEEKDAY_OPTIONS, normalizeWorkingDays } from "../../shared/weekdays";
 import { aiConnectionFromSettings, probeOllama, type OllamaStatus } from "../api/ollama";
 import { Button } from "./Button";
@@ -61,7 +62,7 @@ interface SettingsViewProps {
   updateInfo?: AppUpdateInfo;
   isCheckingUpdates: boolean;
   onCheckForUpdates: () => void;
-  onShowReleaseNotes: () => void;
+  onShowWhatsNew: () => void;
   onDownloadUpdate: () => void;
   onInstallUpdate: () => void;
   onOpenReleasePage: (url?: string) => void;
@@ -325,7 +326,7 @@ export const SettingsView = ({
   updateInfo,
   isCheckingUpdates,
   onCheckForUpdates,
-  onShowReleaseNotes,
+  onShowWhatsNew,
   onDownloadUpdate,
   onInstallUpdate,
   onOpenReleasePage,
@@ -471,7 +472,7 @@ export const SettingsView = ({
     closeRecurringForm();
   };
 
-  const sections = SECTIONS.filter(({ id }) => id !== "phone" || labs.phone);
+  const sections = SECTIONS.filter(({ id }) => id !== "phone" || PHONE_APP_PUBLISHED || labs.phone);
   const active = sections.find((section) => section.id === activeSection) ?? sections[0];
 
   const renderJira = () => (
@@ -1082,9 +1083,9 @@ export const SettingsView = ({
           <ExternalLink size={16} />
           GitHub Releases
         </Button>
-        <Button variant="secondary" onClick={onShowReleaseNotes}>
-          <FileText size={16} />
-          Current notes
+        <Button variant="secondary" onClick={onShowWhatsNew}>
+          <Sparkles size={16} />
+          What's new
         </Button>
         {updateInfo?.updateAvailable ? (
           <>
