@@ -28,7 +28,7 @@ const formatTime = (time: number) =>
 const RESULT: Partial<Record<PhonePairingState["status"], (device: string) => { title: string; detail: string }>> = {
   sent: (device) => ({ title: `Sent to ${device}`, detail: "The phone is signing in to Jira and shows the result." }),
   connected: (device) => ({ title: `${device} is connected`, detail: "It talks to Jira directly from now on." }),
-  rejected: (device) => ({ title: `Jira did not accept the token on ${device}`, detail: "Check the token above, then show a new code." }),
+  rejected: (device) => ({ title: `Jira did not accept the login on ${device}`, detail: "Check the Jira site and the token, then show a new code." }),
   blocked: () => ({ title: "Five wrong keys", detail: "The code no longer works. Show a new one to try again." }),
   expired: () => ({ title: "The code ran out", detail: "Show a new one when your phone is ready." })
 };

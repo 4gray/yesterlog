@@ -7,7 +7,7 @@ const now = new Date("2026-06-17T18:40:00Z");
 const login = { site: "https://example.atlassian.net", email: "me@example.com", token: "secret-token", weeklyTargetHours: 30, workingDays: [1, 2, 3, 4, 5] };
 
 /** Stands in for the desktop app, with the messages of electron/phonePairing.ts. */
-const fakeComputer = async ({ key = "K7QF", isTokenGood = true, isThere = true, bitbucket = undefined as PhoneBitbucket | undefined } = {}) => {
+const fakeComputer = async ({ key = "K7QF", isTokenGood = true, isSiteGood = true, isThere = true, bitbucket = undefined as PhoneBitbucket | undefined } = {}) => {
   const keys = await createPairingKeys();
   const heard: PhoneMessage[] = [];
   let attemptsLeft = 5;
@@ -30,7 +30,7 @@ const fakeComputer = async ({ key = "K7QF", isTokenGood = true, isThere = true, 
         return { body: { sealed: await channel.seal(reply(message)) } };
       },
       "POST http://10.0.0.4:5000/pair": { error: "no route" },
-      [`GET ${site}/myself`]: isTokenGood ? { body: { accountId: "me", displayName: "Me" } } : { status: 401, body: {} },
+      [`GET ${site}/myself`]: !isSiteGood ? { status: 404, body: {} } : isTokenGood ? { body: { accountId: "me", displayName: "Me" } } : { status: 401, body: {} },
       [`GET ${site}/*`]: { body: { values: [], worklogs: [], comments: [], issues: [], total: 0, lastPage: true } },
       [`POST ${site}/*`]: { body: [] }
     }
@@ -75,6 +75,15 @@ test("a token Jira refuses is reported to the computer", async () => {
   await app.type("id:key", "K7QF");
   await app.clock!.runFor(3000);
   expect(app.shows("text:Not connected")).toBe(true);
+  expect(computer.heard.at(-1)).toEqual({ type: "result", ok: false });
+});
+
+test("a site without a Jira is named and reported to the computer", async () => {
+  const computer = await fakeComputer({ isSiteGood: false });
+  const app = await scan(computer);
+  await app.type("id:key", "K7QF");
+  await app.clock!.runFor(3000);
+  expect(app.shows("text:There is no Jira at example.atlassian.net. Check the address.")).toBe(true);
   expect(computer.heard.at(-1)).toEqual({ type: "result", ok: false });
 });
 
