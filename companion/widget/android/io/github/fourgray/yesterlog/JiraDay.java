@@ -40,12 +40,17 @@ final class JiraDay {
         // Jira reads the dates in its own time zone for the person, so a day is added on either side.
         String jql = "worklogAuthor = currentUser() AND worklogDate >= \"" + Day.key(shifted(start, -1))
                 + "\" AND worklogDate <= \"" + Day.key(end) + "\"";
-        JSONArray issues = read("/rest/api/3/search/jql?maxResults=100&fields=summary&jql=" + URLEncoder.encode(jql, "UTF-8"))
-                .getJSONArray("issues");
+        String search = "/rest/api/3/search/jql?maxResults=100&fields=summary&jql=" + URLEncoder.encode(jql, "UTF-8");
         long seconds = 0;
-        for (int i = 0; i < issues.length(); i++) {
-            seconds += secondsOn(issues.getJSONObject(i).getString("key"), start.getTimeInMillis(), end.getTimeInMillis());
-        }
+        String next = "";
+        do {
+            JSONObject page = read(next.isEmpty() ? search : search + "&nextPageToken=" + URLEncoder.encode(next, "UTF-8"));
+            JSONArray issues = page.getJSONArray("issues");
+            for (int i = 0; i < issues.length(); i++) {
+                seconds += secondsOn(issues.getJSONObject(i).getString("key"), start.getTimeInMillis(), end.getTimeInMillis());
+            }
+            next = page.isNull("nextPageToken") ? "" : page.getString("nextPageToken");
+        } while (!next.isEmpty());
         return Math.round(seconds / 60f);
     }
 

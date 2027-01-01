@@ -2,6 +2,8 @@ import Foundation
 
 /// What the widget knows about today. The app writes it (src/widget.ts), `readJiraDay` renews it.
 struct Day: Codable, Equatable {
+    /// Not used here, but the app takes a reading back only from the site it is connected to.
+    var site: String
     var day: String
     var minutes: Int
     var waiting: Int

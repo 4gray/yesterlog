@@ -3,6 +3,7 @@ import Foundation
 private struct Issues: Decodable {
     struct Issue: Decodable { let key: String }
     let issues: [Issue]
+    let nextPageToken: String?
 }
 
 private struct Worklogs: Decodable {
@@ -23,10 +24,18 @@ func readJiraDay(_ login: Shared.Login, now: Date) async throws -> Int {
 
     // Jira reads the dates in its own time zone for the person, so a day is added on either side.
     let jql = "worklogAuthor = currentUser() AND worklogDate >= \"\(Day.key(before))\" AND worklogDate <= \"\(Day.key(end))\""
-    let found: Issues = try await read(login, "/rest/api/3/search/jql", ["jql": jql, "maxResults": "100", "fields": "summary"])
+    var issues: [Issues.Issue] = []
+    var next: String?
+    repeat {
+        var query = ["jql": jql, "maxResults": "100", "fields": "summary"]
+        query["nextPageToken"] = next
+        let page: Issues = try await read(login, "/rest/api/3/search/jql", query)
+        issues += page.issues
+        next = page.nextPageToken
+    } while next != nil
 
     var seconds = 0
-    for issue in found.issues {
+    for issue in issues {
         var count = 0
         while true {
             let page: Worklogs = try await read(login, "/rest/api/3/issue/\(issue.key)/worklog", [
