@@ -40,7 +40,7 @@ interface RawWorklog {
 
 const fail = (message: string, status?: number) => Object.assign(new Error(message), { status });
 
-const siteUrl = (site: string) => {
+export const siteUrl = (site: string) => {
   const trimmed = site.trim().replace(/\/+$/, "").replace(/^https?:\/\//, "");
   return `https://${trimmed.includes(".") ? trimmed : `${trimmed}.atlassian.net`}`;
 };
@@ -69,7 +69,7 @@ const weekRequest = (settings: AppSettings, weekStart: Date): SyncRequest => ({
   weekEndExclusiveISO: addDays(weekStart, 7).toISOString()
 });
 
-const settingsFor = (login: Login): AppSettings => ({
+export const settingsFor = (login: Login): AppSettings => ({
   ...DEFAULT_SETTINGS,
   jiraBaseUrl: siteUrl(login.site),
   jiraEmail: login.email.trim(),

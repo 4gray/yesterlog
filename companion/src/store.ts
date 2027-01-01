@@ -22,6 +22,7 @@ export interface Done {
 
 interface Saved {
   entries: Entry[];
+  sent?: Sent[];
   tickets: Ticket[];
   suggestions: Suggestion[];
   loadedAt?: number;
@@ -51,6 +52,8 @@ export const createStore = (client: Client, scope: string) => {
   /** `day:ticket` of suggestions swiped away. They stay away for that day. */
   const dismissed = signal<string[]>([]);
   const loadedAt = signal<number | undefined>(undefined);
+  /** When `entries` last matched Jira: read from it, or written to it. */
+  const knownAt = signal(0);
   const isLoading = signal(false);
   const problem = signal<string | undefined>(undefined);
   const needsSignIn = signal(false);
@@ -124,7 +127,7 @@ export const createStore = (client: Client, scope: string) => {
   const projects = computed(() => [...new Set(index().map((ticket) => ticket.key.split("-")[0]))].slice(0, 10));
 
   const saveCache = () => {
-    const saved: Saved = { entries: loaded(), tickets: tickets(), suggestions: suggestions(), loadedAt: loadedAt() };
+    const saved: Saved = { entries: loaded(), sent: sent(), tickets: tickets(), suggestions: suggestions(), loadedAt: loadedAt() };
     return Storage.setItem(cacheKey, JSON.stringify(saved)).catch((error) => console.warn("cache", error));
   };
   const setQueue = (next: Pending[]) => {
@@ -138,9 +141,11 @@ export const createStore = (client: Client, scope: string) => {
       if (cache) {
         const saved = JSON.parse(cache) as Saved;
         loaded.set(saved.entries);
+        sent.set(saved.sent ?? []);
         tickets.set(saved.tickets);
         suggestions.set(saved.suggestions);
         loadedAt.set(saved.loadedAt);
+        knownAt.set(saved.loadedAt ?? 0);
       }
       if (queued) queue.set(JSON.parse(queued) as Pending[]);
       if (away) dismissed.set(JSON.parse(away) as string[]);
@@ -157,8 +162,14 @@ export const createStore = (client: Client, scope: string) => {
       const { key, title, started, seconds, comment } = pending;
       const entry = { id: outcome.id, key, title, started, seconds, comment };
       delivered.set(pending.localId, entry);
-      sent.update((all) => [...all, { ...entry, sentAt: Date.now() }]);
-      return setQueue(without);
+      return batch(() => {
+        loaded.update((all) => [...all, entry]);
+        sent.update((all) => [...all, { ...entry, sentAt: Date.now() }]);
+        knownAt.set(Date.now());
+        // Before it leaves the queue, or a closed app would forget it until Jira is read again.
+        void saveCache();
+        return setQueue(without);
+      });
     }
     if (outcome.kind === "gone") return setQueue(without);
     if (outcome.kind === "signIn") needsSignIn.set(true);
@@ -214,6 +225,7 @@ export const createStore = (client: Client, scope: string) => {
       batch(() => {
         loaded.set(fresh);
         loadedAt.set(Date.now());
+        knownAt.set(Date.now());
         problem.set(undefined);
         needsSignIn.set(false);
       });
@@ -285,13 +297,19 @@ export const createStore = (client: Client, scope: string) => {
   };
 
   const forget = (id: string) => {
-    loaded.update((all) => all.filter((item) => item.id !== id));
-    sent.update((all) => all.filter((item) => item.id !== id));
+    batch(() => {
+      loaded.update((all) => all.filter((item) => item.id !== id));
+      sent.update((all) => all.filter((item) => item.id !== id));
+      knownAt.set(Date.now());
+    });
     return saveCache();
   };
   const replace = (next: Entry) => {
-    loaded.update((all) => all.map((item) => (item.id === next.id ? next : item)));
-    sent.update((all) => all.map((item) => (item.id === next.id ? { ...item, ...next } : item)));
+    batch(() => {
+      loaded.update((all) => all.map((item) => (item.id === next.id ? next : item)));
+      sent.update((all) => all.map((item) => (item.id === next.id ? { ...item, ...next } : item)));
+      knownAt.set(Date.now());
+    });
     return saveCache();
   };
 
@@ -338,6 +356,8 @@ export const createStore = (client: Client, scope: string) => {
     index,
     isLoading,
     loadedAt,
+    knownAt,
+    ready,
     problem,
     needsSignIn,
     done,
