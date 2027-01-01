@@ -17,12 +17,23 @@ export const PAIRING_KEY_LENGTH = 4;
 export const PAIRING_KEY_ALPHABET = "23456789ABCDEFGHJKMNPQRSTWXYZ";
 export const PAIRING_ATTEMPTS = 5;
 
+/** Read-only access to Bitbucket, for suggestions from commits and reviews. */
+export interface PhoneBitbucket {
+  email: string;
+  token: string;
+  workspace: string;
+  /** Slugs as typed in Settings, separated by commas or lines. */
+  repositories: string;
+}
+
 export interface PhoneLogin {
   site: string;
   email: string;
   token: string;
   weeklyTargetHours: number;
   workingDays: WeekdayNumber[];
+  /** Only when Bitbucket is connected on the computer and the user left it ticked. */
+  bitbucket?: PhoneBitbucket;
 }
 
 export interface PairingCode {

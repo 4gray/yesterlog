@@ -28,7 +28,7 @@ Both devices need to be on the same network, and the computer's firewall has to 
 
 - The code holds the computer's local address and a public key made for this one pairing, never the token. Messages are encrypted between the two devices (X25519, HKDF, AES-GCM; `shared/phonePairing.ts`).
 - The computer listens only while the code is shown: at most five minutes, five wrong keys or one phone.
-- The phone gets the Jira site, email, token, weekly target and working days. A separate token for the phone can be entered first, so a lost phone can be revoked alone.
+- The phone gets the Jira site, email, token, weekly target and working days, and the Bitbucket email, token, workspace and repositories if they are set up and **Include Bitbucket** is on. A separate Jira token for the phone can be entered first, so a lost phone can be revoked alone.
 - The login stays on this phone only: in the Keychain on iOS, and on Android in a file encrypted with a key from the Android Keystore and left out of backups.
 
 ## How it stays in step with the computer
@@ -38,7 +38,15 @@ Jira is the only shared state. The phone shows its last copy at once, reads Jira
 - A new entry is stored on the phone before it is sent. After a lost answer the ticket's worklogs are read first, so the entry is not logged twice.
 - A change is compared with Jira's current version and asks before overwriting a newer one.
 
+## Suggestions
+
+They are worked out on the phone from your own comments and changes in Jira and, once the computer has handed Bitbucket over, from your commits and reviews of today and yesterday, with the desktop's rules. Swipe one to either side to dismiss it for that day; the refresh button reads both again and fills the freed time. When Bitbucket is slow or refuses the token, Jira's suggestions still appear and Settings says what is wrong (`src/bitbucket.ts`). A phone connected before this existed has to scan the code again.
+
+## Themes
+
+The app follows the phone's light or dark appearance; Settings › Theme can fix one of them and offers the desktop themes that exist in both modes (`src/theme.ts`, palettes from `../src/domain/themes.ts`).
+
 ## Not there yet
 
-- The desktop's private notes and commit suggestions.
+- The desktop's private notes.
 - Checks on a real iPhone or Android device, including the camera, and against a real Jira site.

@@ -26,6 +26,7 @@ import type {
   RecurringEvent,
   WeekdayNumber
 } from "../../shared/types";
+import { isBitbucketConfigured } from "../domain/bitbucketReview";
 import { ALL_LABS_ON, LABS_FEATURES } from "../domain/labs";
 import { PHONE_APP_PUBLISHED } from "../domain/phoneApp";
 import { DEFAULT_WORKING_DAYS, WEEKDAY_OPTIONS, normalizeWorkingDays } from "../../shared/weekdays";
@@ -1324,7 +1325,15 @@ export const SettingsView = ({
               email: draft.jiraEmail,
               token: draft.jiraApiToken,
               weeklyTargetHours: draft.weeklyTargetHours,
-              workingDays: normalizeWorkingDays(draft.workingDays)
+              workingDays: normalizeWorkingDays(draft.workingDays),
+              bitbucket: isBitbucketConfigured(draft)
+                ? {
+                    email: draft.bitbucketEmail,
+                    token: draft.bitbucketApiToken,
+                    workspace: draft.bitbucketWorkspace,
+                    repositories: draft.bitbucketRepositories
+                  }
+                : undefined
             }}
             tokenUrl={API_TOKEN_URL}
           />

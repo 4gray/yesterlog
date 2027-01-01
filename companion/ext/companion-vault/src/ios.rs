@@ -9,7 +9,7 @@ use security_framework::{
     },
 };
 
-const SERVICE: &str = "com.4gray.yesterlog.companion";
+const SERVICE: &str = "io.github.fourgray.yesterlog.companion";
 const ACCOUNT: &str = "jira-login";
 /// `errSecItemNotFound`.
 const NOT_FOUND: i32 = -25300;

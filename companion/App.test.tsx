@@ -20,6 +20,44 @@ test("a suggestion is logged in one tap and can be taken back", async () => {
   expect(app.texts("id:left")).toEqual(["4h 10m to log"]);
 });
 
+test("a suggestion is swiped away, stays away and can be taken back", async () => {
+  const app = await start();
+  await app.drag("id:suggestion:WEB-88", { x: 40, y: 0 });
+  await app.clock!.runFor(1000);
+  expect(app.shows("id:suggestion:WEB-88")).toBe(true);
+
+  await app.drag("id:suggestion:WEB-88", { x: -200, y: 0 });
+  await app.waitFor("text:Dismissed WEB-88");
+  expect(app.shows("id:suggestion:WEB-88")).toBe(false);
+  await app.press("text:Undo");
+  await app.waitFor("id:suggestion:WEB-88");
+
+  await app.drag("id:suggestion:WEB-88", { x: 200, y: 0 });
+  await app.waitFor("text:Dismissed WEB-88");
+  // Its place goes to the next one Jira has.
+  expect(app.shows("id:suggestion:OPS-81")).toBe(false);
+  await app.press("label:Look for new suggestions");
+  await app.waitFor("id:suggestion:OPS-81");
+  await app.press("text:Undo");
+  await app.waitFor("id:suggestion:WEB-88");
+
+  await app.drag("id:suggestion:WEB-88", { x: 200, y: 0 });
+  await app.waitFor("text:Dismissed WEB-88");
+  const again = await open("./App.tsx", { ...evening, storage: app.storage() });
+  await again.waitFor("id:suggestion:OPS-77");
+  await again.clock!.runFor(2000);
+  expect(again.shows("id:suggestion:WEB-88")).toBe(false);
+});
+
+test("without suggestions the day says where they come from", async () => {
+  const app = await start();
+  for (const key of ["WEB-88", "OPS-77"]) {
+    await app.drag(`id:suggestion:${key}`, { x: 200, y: 0 });
+    await app.waitFor(`text:Dismissed ${key}`);
+  }
+  expect(app.texts("id:nothing")[0]).toContain("your comments and changes in Jira");
+});
+
 test("forgotten time is found by number and logged from the search", async () => {
   const app = await start();
   await app.press("text:Find a ticket");

@@ -168,6 +168,7 @@ const parseBitbucketError = async (response: Response) => {
 
 const BITBUCKET_RATE_LIMIT_ATTEMPTS = 3;
 const MAX_RATE_LIMIT_WAIT_MS = 15_000;
+const REQUEST_TIMEOUT_MS = 30_000;
 
 const rateLimitDelayMs = (response: Response, attempt: number) => {
   const raw = response.headers.get("Retry-After")?.trim();
@@ -198,7 +199,8 @@ const bitbucketRequest = async <T>(settings: AppSettings, pathOrUrl: string) => 
       headers: {
         Accept: "application/json",
         Authorization: authHeader(settings)
-      }
+      },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     }));
 
     if (response.status !== 429) {

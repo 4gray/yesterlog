@@ -8,7 +8,8 @@ import { draft, logNow, nav, selectedDay, store } from "./app";
 import { parseQuery, type Ticket } from "./ticketSearch";
 import { dayName, duration, shiftDay, span } from "./time";
 import type { Slot } from "./timeline";
-import { color, Heading, Icon, IconButton, Notice, page, Pill, TextButton, TicketKey } from "./ui";
+import { Heading, Icon, IconButton, Notice, page, Pill, TextButton, TicketKey } from "./ui";
+import { color } from "./theme";
 
 interface Row {
   ticket: Ticket;
@@ -99,7 +100,7 @@ export const Search = (props: { forDraft: boolean }) => {
   };
 
   return (
-    <View style={{ ...page, paddingBottom: "env(keyboard-inset-height)" }}>
+    <View style={{ ...page(), paddingBottom: "env(keyboard-inset-height)" }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingTop: 8, paddingLeft: 16, paddingRight: 8 }}>
         <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, height: 48, paddingLeft: 16, paddingRight: 2, borderRadius: 24, backgroundColor: color.soft }}>
           <Icon src={searchIcon} />
@@ -164,7 +165,7 @@ export const Search = (props: { forDraft: boolean }) => {
                         when={!props.forDraft && row().slot}
                         else={
                           <View role="button" accessibilityLabel="Choose a time" onPress={() => choose(row())} activeStyle={{ opacity: 0.6 }} style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: color.accentSoft }}>
-                            <Icon src={plusIcon} size={18} tint={color.accent} />
+                            <Icon src={plusIcon} size={18} tint={color.accentText} />
                           </View>
                         }
                       >

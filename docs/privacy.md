@@ -22,11 +22,14 @@ Jira and Bitbucket credentials, synced history, settings, and drafts are stored
 in local IndexedDB. Yesterlog does not relay those credentials through a
 Yesterlog-operated server.
 
-Yesterlog can also hand the Jira login to its phone companion, which is in early
+Yesterlog can also hand its logins to the phone companion, which is in early
 testing. This is off until you turn on "Phone companion" in Settings › Labs, and
 happens only when you show the code in Settings › Phone, scan it and type the key:
-the site, email, token, weekly target and working days then go to that phone over
-the local network, encrypted.
+the Jira site, email, token, weekly target and working days then go to that phone
+over the local network, encrypted. If Bitbucket is connected, its email, token,
+workspace and repositories go along, unless you switch off "Include Bitbucket"
+there. The phone keeps them in its Keychain or Keystore and then talks to Jira and
+Bitbucket directly.
 
 IndexedDB stores:
 
