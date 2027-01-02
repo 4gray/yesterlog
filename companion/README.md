@@ -21,7 +21,7 @@ It opens with sample data. Settings connects a real Jira; entries are then reall
 
 ### On an Android phone
 
-Releases attach `Yesterlog-X.Y.Z-android.apk` once the release key is set up ([docs/releasing.md](../docs/releasing.md#phone-app-for-android)). Open it on the phone and allow the browser to install apps when Android asks. Later versions install over it and keep the login. It needs Android 8 or newer.
+Releases attach `Yesterlog-X.Y.Z-android.apk` once the release key is set up ([docs/releasing.md](../docs/releasing.md#phone-app-for-android)). Open it on the phone and allow the browser to install apps when Android asks. Later versions install over it and keep the login. It needs a 64-bit Android 8 or newer, which covers nearly all phones sold since 2018.
 
 ## Connect it to the computer
 
