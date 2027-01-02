@@ -226,13 +226,30 @@ jobs:
           path: ${{ steps.snapcraft.outputs.snap }}
           if-no-files-found: error
 
+  companion:
+    name: Phone app
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v') && vars.COMPANION_APK_ENABLED == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/companion.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+
   publish:
     name: Publish GitHub release
     needs:
       - build
       - snap
+      - companion
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Waits for the phone app, but a desktop release does not fail with it.
+    if: >-
+      !cancelled() && startsWith(github.ref, 'refs/tags/v') &&
+      needs.build.result == 'success' && needs.snap.result == 'success'
     steps:
       - name: Download package artifacts
         uses: actions/download-artifact@v4

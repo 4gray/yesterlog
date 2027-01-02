@@ -12,8 +12,8 @@ on:
       - ".github/workflows/companion.yml"
   workflow_call:
     inputs:
-      version:
-        description: Version of the release, such as 4.3.0. Without it nothing is signed or uploaded.
+      tag:
+        description: Tag of the release, such as v4.3.0. Without it nothing is signed or uploaded.
         type: string
         default: ""
     secrets:
@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      VERSION: ${{ inputs.version }}
+      TAG: ${{ inputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -73,10 +73,11 @@ jobs:
         run: |
           set -euo pipefail
           options=()
-          if [ -n "$VERSION" ]; then
-            IFS=. read -r major minor patch <<< "$VERSION"
+          if [ -n "$TAG" ]; then
+            version="${TAG#v}"
+            IFS=. read -r major minor patch <<< "$version"
             # Android only installs an update whose build number is higher.
-            options=(--app-version "$VERSION" --build "$((major * 10000 + minor * 100 + patch))")
+            options=(--app-version "$version" --build "$((major * 10000 + minor * 100 + patch))")
           fi
           nsh package companion/App.tsx --target android "${options[@]}"
           find companion/.nsh -name '*.apk' -exec ls -l {} +
@@ -86,7 +87,7 @@ jobs:
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
 
       - name: Sign the APK with the release key
-        if: inputs.version != ''
+        if: inputs.tag != ''
         env:
           APK: ${{ steps.build.outputs.apk }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -100,14 +101,15 @@ jobs:
           keystore="$RUNNER_TEMP/companion.jks"
           trap 'rm -f "$keystore"' EXIT
           (umask 077; base64 --decode <<< "$ANDROID_KEYSTORE_BASE64" > "$keystore")
+          signed="release/Yesterlog-${TAG#v}-android.apk"
           mkdir -p release
           signer="$(ls -d "$ANDROID_HOME"/build-tools/36.* | tail -1)/apksigner"
           "$signer" sign --ks "$keystore" --ks-key-alias yesterlog --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
-            --v4-signing-enabled false --out "release/Yesterlog-$VERSION-android.apk" "$APK"
-          "$signer" verify --print-certs "release/Yesterlog-$VERSION-android.apk"
+            --v4-signing-enabled false --out "$signed" "$APK"
+          "$signer" verify --print-certs "$signed"
 
       - name: Upload the signed APK
-        if: inputs.version != ''
+        if: inputs.tag != ''
         uses: actions/upload-artifact@v4
         with:
           name: yesterlog-android
