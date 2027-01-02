@@ -102,6 +102,41 @@ Test both Wayland and X11. Verify launch and icon integration, Jira reads and
 writes, Bitbucket sync, optional AI, links, reminders, clipboard, import/export,
 settings persistence, and Snap-managed update behavior.
 
+## Phone app for Android
+
+[`companion.yml`](../.github/workflows/companion.yml) tests the phone app and
+builds its APK on pull requests that touch it. With the repository variable
+`COMPANION_APK_ENABLED=true`, a version tag also signs the APK with the release
+key and attaches it to the draft as `Yesterlog-X.Y.Z-android.apk`. It takes the
+version of the desktop app. When this job fails, the desktop release still comes
+out, without an APK.
+
+To try a signed APK without a release, run the workflow by hand on GitHub and
+download `yesterlog-android` from that run.
+
+The release key exists since January 2027. Its certificate is pinned as
+`CERTIFICATE_SHA256` in the workflow, which fails with any other key. It was
+set up like this:
+
+```bash
+keytool -genkeypair -keystore yesterlog-android.jks -alias yesterlog \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Yesterlog"
+base64 < yesterlog-android.jks | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD
+gh variable set COMPANION_APK_ENABLED --body true
+```
+
+- **Keep a copy of the key and its password outside GitHub.** Android installs an
+  update only when it is signed with the same key. Without it, everyone has to
+  remove the app first and loses what is waiting to be sent.
+- **Google Play:** before the first open test or production release, give Play
+  this key as the app signing key ("use your own key"). Then the APK from GitHub
+  and the app from Play can update each other.
+- **Developer verification:** Google plans to extend it to all countries in 2027.
+  After that an APK from an unregistered developer needs extra steps to install.
+  Register the app ID and this key in Play Console before then.
+  See [Google's guide](https://developer.android.com/developer-verification/guides).
+
 ## Release screenshots
 
 Generate deterministic light and dark screenshots:

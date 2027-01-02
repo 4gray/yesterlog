@@ -19,6 +19,10 @@ Phone builds also need a [Rust toolchain](https://rustup.rs) with the targets `a
 
 It opens with sample data. Settings connects a real Jira; entries are then really logged there.
 
+### On an Android phone
+
+Releases attach `Yesterlog-X.Y.Z-android.apk` once the release key is set up ([docs/releasing.md](../docs/releasing.md#phone-app-for-android)). Open it on the phone and allow the browser to install apps when Android asks. Later versions install over it and keep the login. It needs a 64-bit Android 8 or newer, which covers nearly all phones sold since 2018.
+
 ## Connect it to the computer
 
 1. On the computer, turn on **Phone companion** in Settings › Labs, then open **Settings › Phone** and choose **Show code**.

@@ -1,0 +1,150 @@
+name: Companion
+
+# The phone app: its tests, and the Android build that releases attach.
+# Runs on main so that pull requests and tags find its build cache.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "companion/**"
+      - "shared/**"
+      - "electron/bitbucket*.ts"
+      - "electron/jira.ts"
+      - "src/domain/**"
+      - ".github/workflows/companion.yml"
+  pull_request:
+    paths:
+      - "companion/**"
+      - "shared/**"
+      - "electron/bitbucket*.ts"
+      - "electron/jira.ts"
+      - "src/domain/**"
+      - ".github/workflows/companion.yml"
+  # By hand with a tag such as v4.3.0: a signed APK to try, without a release.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version to put on the signed APK, such as v4.3.0
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag of the release, such as v4.3.0. Without it nothing is signed or uploaded.
+        type: string
+        default: ""
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  NSH_VERSION: v0.12.0
+  # The release key's certificate. Another key could not update installed apps.
+  CERTIFICATE_SHA256: 9dbf9490e555a71708546be801c0235eae7e8a7deb521bc7efec76674bb1c008
+  NSH_SHA256: 51bfac1ad4a0cda659142aa786fb90de2f141ef26c8c93571348c13a9a693cb0
+
+jobs:
+  android:
+    name: Companion for Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TAG: ${{ inputs.tag }}
+      CARGO_TARGET_DIR: ${{ github.workspace }}/companion/target
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Native Shell
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/nsh.tar.gz"
+          curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/nsh-linux-x86_64.tar.gz" -o "$archive"
+          echo "$NSH_SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
+          rustup target add aarch64-linux-android
+
+      # Compiling the runtime takes about ten minutes without it.
+      - name: Cache the Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            companion/target
+          key: companion-android-${{ env.NSH_VERSION }}-${{ hashFiles('companion/ext/**/Cargo.lock') }}-${{ hashFiles('companion/ext/**/*.rs') }}
+          restore-keys: |
+            companion-android-${{ env.NSH_VERSION }}-${{ hashFiles('companion/ext/**/Cargo.lock') }}-
+
+      - name: Run companion tests
+        run: nsh test companion
+
+      - name: Build the widget
+        if: hashFiles('companion/widget/build.mjs') != ''
+        run: node companion/widget/build.mjs android
+
+      # Without the release key: everything this step downloads and runs stays away from it.
+      - name: Build the APK
+        id: build
+        run: |
+          set -euo pipefail
+          options=()
+          if [ -n "$TAG" ]; then
+            version="${TAG#v}"
+            IFS=. read -r major minor patch <<< "$version"
+            # Android only installs an update whose build number is higher.
+            options=(--app-version "$version" --build "$((major * 10000 + minor * 100 + patch))")
+          fi
+          # Every phone with a 64-bit Android. A second ABI would double the download.
+          nsh package companion/App.tsx --target android --abi arm64-v8a "${options[@]}"
+          apk=.nsh/out/Yesterlog.apk
+          ls -l "$apk"
+          "$(ls -d "$ANDROID_HOME"/build-tools/36.* | tail -1)/aapt2" dump badging "$apk" | sed -n 1,40p
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+
+      - name: Sign the APK with the release key
+        if: inputs.tag != ''
+        env:
+          APK: ${{ steps.build.outputs.apk }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Set the secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD, see docs/releasing.md."
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/companion.jks"
+          trap 'rm -f "$keystore"' EXIT
+          (umask 077; base64 --decode <<< "$ANDROID_KEYSTORE_BASE64" > "$keystore")
+          signed="release/Yesterlog-${TAG#v}-android.apk"
+          mkdir -p release
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/36.* | tail -1)/apksigner"
+          "$signer" sign --ks "$keystore" --ks-key-alias yesterlog --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --v4-signing-enabled false --out "$signed" "$APK"
+          "$signer" verify --print-certs "$signed" | tee "$RUNNER_TEMP/certificate.txt"
+          grep -qF "$CERTIFICATE_SHA256" "$RUNNER_TEMP/certificate.txt"
+
+      - name: Upload the signed APK
+        if: inputs.tag != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: yesterlog-android
+          path: release/*.apk
+          if-no-files-found: error
