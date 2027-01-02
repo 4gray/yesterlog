@@ -111,7 +111,12 @@ key and attaches it to the draft as `Yesterlog-X.Y.Z-android.apk`. It takes the
 version of the desktop app. When this job fails, the desktop release still comes
 out, without an APK.
 
-One-time setup of the release key:
+To try a signed APK without a release, run the workflow by hand on GitHub and
+download `yesterlog-android` from that run.
+
+The release key exists since January 2027. Its certificate is pinned as
+`CERTIFICATE_SHA256` in the workflow, which fails with any other key. It was
+set up like this:
 
 ```bash
 keytool -genkeypair -keystore yesterlog-android.jks -alias yesterlog \
